@@ -57,6 +57,21 @@ El plan y la lista de 51 pedidos están en la sección "Ronda 6" de `docs/plan-r
 - Las pruebas que dependen del día (lista por período, Para mañana, Armame, antigüedad de precios) fijan la fecha: `R6H().fijarFecha("2026-11-26")` en `pruebas/r6_base.js`, o `armarFijo` en `pruebas/e20_un_costo.js`.
 - Antes de cerrar cada etapa, la batería completa también se corre con DejaVu: `FONTCONFIG_FILE=$PWD/herramientas/fuentes-dejavu.conf node herramientas/probar.mjs`.
 
+## Ronda 7 (Etapas 56 a 64): rediseño "Recetario de barrio"
+
+El plan y la lista de 37 pedidos están en la sección "Ronda 7" de `docs/plan-rediseno.md`; la especificación visual (colores, letra, formas, cada pantalla), en `docs/diseno-ronda-7.md`; el control ítem por ítem, en `docs/ronda-7-lista.md`. Cambia cómo se ve y cómo se usa la app, sin cambiar lo que hace. Valen las reglas de la Ronda 5 (sin listas desplegables salvo las cuatro excepciones, también en lo nuevo; "Lo comí" en toda la app; IA solo con clave) y estas, que pisan a las de arriba donde chocan:
+
+- **No se elimina ninguna función.** Lo que deja la vista principal pasa a ⋯, a una hoja o a Más, a un toque.
+- **La regla 7 cambia:** la acción principal es tomate (#C8442B, texto blanco), una sola llena por pantalla; las secundarias van con borde de tinta y las terciarias como texto. Borrar es rojo oscuro (#9F1D1D), siempre con borde y nunca lleno. Siguen los objetivos de 44 px y el tema claro y oscuro. `pruebas/d01_diseno.js` lo mide en todas las pantallas.
+- **Colores solo como variables** (`--papel`, `--superficie`, `--tinta`, `--accion`…): los dos únicos lugares donde aparece un color son los bloques `:root` y `[data-theme="dark"]` del principio de `fuente/estilos.css`. Nombres anteriores (`--green`, `--bg`…) quedan como alias.
+- **Datos:** ninguna clave `miPlatoFacil_*` cambia. Lo nuevo de la interfaz va en claves `miPlatoFacil_<nombre>_v1`, opcionales en el respaldo.
+- **Tipografía sin internet:** Fraunces (licencia OFL, `fuente/fuentes/`) para títulos y nombres de comida, en woff2 latino, incrustada en `index.html` al construir. No es una dependencia. El cuerpo usa la letra del sistema. Topes de `index.html`: 1,2 MB y 340 KB con gzip.
+- **Emojis fuera de botones, pestañas y títulos:** los reemplazan los íconos de trazo de `fuente/iconos.json` (`Iconos.svg("nombre")` o `<svg class="ico"><use href="#i-nombre"/></svg>`). Los emojis que escribió el usuario en sus comidas se respetan. El platito (`Platito.svg(comida)`) es el anillo de 4 grupos.
+- Rutas viejas: `openTab("compras")`, `openTab("miscomidas")` y `openTab("mas")` siguen andando (llevan a Lista, Recetas y la pantalla Más).
+- Ramas: integración `rediseno-7` desde `main`; cada etapa en `rediseno-7-etapa-N-tema`; sin tags. Versión 21.0.0 en la Etapa 56, después 21.1.0, 21.2.0… Registro en la sección "Registro de la Ronda 7" del plan.
+- Cada ítem tiene un control `R7-<ID>` en `docs/validacion/criterios.json` y una prueba cuyo nombre empieza con `R7-<ID> ` que mira la pantalla (colores calculados, tamaños, textos visibles, contraste medido). `validar-etapa.mjs N` exige que los ítems de la etapa N estén en ✅ en `docs/ronda-7-lista.md` (o en ⚠️ con motivo y 2 opciones). Capturas por ítem: `node herramientas/capturas.mjs --r7 antes|despues [--ids H-01] [--raiz <copia con el código de antes>] [--salida docs/capturas-ronda-7]` (las escenas están en `herramientas/r7-escenas.mjs`); `node herramientas/marcar-items-r7.mjs N` llena la lista con las capturas.
+- Las pruebas que dependen del día fijan la fecha (`R6H().fijarFecha("2026-11-26")`). La batería completa tarda unos 15 minutos: durante una etapa se corren las baterías de la etapa (`--suites`) y la completa, con la tipografía del entorno y con DejaVu, solo antes de cerrar.
+
 ## Ciclo de cada etapa (modo autónomo)
 
 1. `git switch -c rediseno-etapa-N-tema rediseno` (no `rediseno/…`: git no deja tener a la vez la rama `rediseno` y ramas debajo de ese nombre).

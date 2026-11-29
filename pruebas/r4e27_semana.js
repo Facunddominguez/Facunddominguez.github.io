@@ -69,8 +69,8 @@
   cargar({ ...MARCA, ...PRES(90000) }); await abrir(390); await armar();
   const etiquetas = [...doc().querySelectorAll("#planList .hueco__comida")].map(e => e.textContent), nombres = [...doc().querySelectorAll("#planList .hueco__plato")].map(e => e.textContent);
   const conEmoji = nombres.filter(n => /^[\p{Extended_Pictographic}⭐]/u.test(n));
-  ok("R4-27-iconos ningún nombre de comida empieza con emoji y la merienda lleva ☕ en su etiqueta",
-    etiquetas.length === 4 && conEmoji.length === 0 && etiquetas.some(e => /^☕ Merienda/.test(e)) && etiquetas.some(e => /^🍳 Desayuno/.test(e)) && nombres.length === 4, JSON.stringify({ etiquetas, nombres }));
+  ok("R4-27-iconos ningún nombre de comida ni etiqueta de hueco lleva emoji (R7-V-03: la merienda y el desayuno ya no llevan ☕ ni 🍳)",
+    etiquetas.length === 4 && conEmoji.length === 0 && etiquetas.some(e => /^Merienda/.test(e)) && etiquetas.some(e => /^Desayuno/.test(e)) && etiquetas.every(e => !/\p{Extended_Pictographic}/u.test(e)) && nombres.length === 4, JSON.stringify({ etiquetas, nombres }));
 
   // R4-27-objetivos: con "pescado: 2" y $200.000, en 10 semanas distintas siempre hay 2 o más comidas con pescado; con $20.000, el detalle nombra el objetivo que falló.
   cargar({ ...MARCA, ...PRES(200000), ...METAS({ pescado: 2 }) }); await abrir(390);

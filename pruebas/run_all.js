@@ -4,6 +4,7 @@
   await load("r2_fixtures.js");
   await load("r5_base.js");
   await load("r6_base.js");
+  await load("r7_base.js");
   // Etapa 46: "Esta semana" de la lista cuenta de hoy al domingo (R6-L-02). Estas baterías (de las Rondas 1 a 5) arman el plan con comidas del
   // lunes y miraban la lista entera: para que no dependan del día de la semana en que se corren, corren un lunes: el de la semana de hoy (así las
   // claves por semana no cambian), tanto en la página como en cada marco de la app que abre la batería. Las demás siguen con la fecha real y

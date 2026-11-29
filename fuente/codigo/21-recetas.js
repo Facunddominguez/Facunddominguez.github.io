@@ -542,10 +542,10 @@ function renderRecipeCatalog(){
   box.replaceChildren();
   if(recipeReadId&&(!Object.prototype.hasOwnProperty.call(own,recipeReadId)))closeRecipeRead();
   for(const entry of entries.slice(recipeCatalogPage*pageSize,(recipeCatalogPage+1)*pageSize)){
-    // Tarjeta compacta: una fila con el nombre y "⏱ N min · ≈ $precio · método", y el botón al lado.
+    // Tarjeta compacta: una fila con el nombre y "N min · ≈ $precio · método", y el botón al lado.
     const card=ce("div","recipe-catalog-card"),info=ce("div","recipe-catalog-card__info"),precio=precioDe(entry),partes=[];
     info.append(ce("strong",null,entry.kind==="idea"&&entry.item&&entry.item.corto?entry.item.corto:entry.title));
-    if(entry.minutes)partes.push("⏱ "+entry.minutes+" min");
+    if(entry.minutes)partes.push(""+entry.minutes+" min");
     if(precio)partes.push("≈ $"+Math.round(precio).toLocaleString("es-AR"));
     if(entry.kind==="propia")partes.push("Mi receta");
     if(recommend){
@@ -563,7 +563,7 @@ function renderRecipeCatalog(){
     if(recommend){
       const score=scores.get(entry.kind+":"+entry.key),cost=costs.get(entry.kind+":"+entry.key);
       if(score&&score.known&&entry.kind==="propia"){
-        info.append(ce("span","screen__hint",score.complete?"✅ Cantidades suficientes registradas":"Cantidades suficientes: "+score.have+" de "+score.total));
+        info.append(ce("span","screen__hint",score.complete?"Cantidades suficientes registradas":"Cantidades suficientes: "+score.have+" de "+score.total));
         if(score.missing.length)info.append(ce("span","screen__hint","Faltantes: "+score.missing.join("; ")));
         if(score.subs&&score.subs.length)info.append(ce("span","screen__hint","Reemplazos disponibles: "+score.subs.join("; ")));
         if(score.unknown.length)info.append(ce("span","screen__hint","Sin datos suficientes: "+score.unknown.join("; ")))

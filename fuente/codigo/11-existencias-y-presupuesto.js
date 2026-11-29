@@ -116,10 +116,10 @@ function renderPresupuestoCompras(){
   if(pref)pref.hidden=!on;
   const budget=shoppingBudgetRead(),fmt=n=>(budget&&budget.currency==="USD"?"US$":"$")+Math.round(n).toLocaleString("es-AR");
   // Fila de Preferencias: el presupuesto guardado, sin cálculos (abre el mismo panel).
-  if(pref)pref.textContent=budget?"💰 Presupuesto: "+fmt(budget.limit)+" por "+(budget.period==="mes"?"mes":"semana")+" · Cambiar":"💰 Poner un presupuesto";
+  if(pref)pref.textContent=budget?"Presupuesto: "+fmt(budget.limit)+" por "+(budget.period==="mes"?"mes":"semana")+" · Cambiar":"Poner un presupuesto";
   if(!on)return;
   if(!budget){
-    bar.textContent="💰 Poner un presupuesto";
+    bar.textContent="Poner un presupuesto";
     return
   }
   let e;
@@ -129,11 +129,11 @@ function renderPresupuestoCompras(){
       estimated:auto.total,unpriced:auto.faltan,otherCurrency:0,alMenos:auto.sinEstimar!==undefined?auto.sinEstimar>0:auto.faltan*2>auto.pendientes
     }:Existencias.estimadoDeLaLista(shoppingMissingRows(),budget.currency)
   }catch(err){
-    bar.textContent="💰 Presupuesto "+fmt(budget.limit);
+    bar.textContent="Presupuesto "+fmt(budget.limit);
     return
   }
   const faltan=e.unpriced+e.otherCurrency;
-  bar.textContent="💰 Presupuesto "+fmt(budget.limit)+" · "+(e.alMenos||(e.covered!==undefined&&faltan>e.covered)?"al menos ":"")+"≈ "+fmt(e.estimated)+(faltan?" (faltan "+faltan+" precio"+(faltan===1?"":"s")+")":"");
+  bar.textContent="Presupuesto "+fmt(budget.limit)+" · "+(e.alMenos||(e.covered!==undefined&&faltan>e.covered)?"al menos ":"")+"≈ "+fmt(e.estimated)+(faltan?" (faltan "+faltan+" precio"+(faltan===1?"":"s")+")":"");
   bar.classList.toggle("is-excedido",e.estimated>budget.limit)
 }
 function shoppingBudgetRender(){

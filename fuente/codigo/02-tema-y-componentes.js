@@ -30,9 +30,9 @@ applyTheme(){
   document.documentElement.setAttribute("data-theme",eff);
   const btn=document.getElementById("themeToggle");
   if(btn){
-    const icon=eff==="dark"?"🌙":"☀️",label=mode==="auto"?"Auto":(mode==="dark"?"Oscuro":"Claro");
+    const icon=eff==="dark"?"luna":"sol",label=mode==="auto"?"Auto":(mode==="dark"?"Oscuro":"Claro");
     const ico=btn.querySelector(".tool-button__emoji"),lab=btn.querySelector(".tool-button__label");
-    if(ico&&lab){ico.textContent=icon;lab.textContent="Tema: "+label}else btn.textContent=icon+" "+label;
+    if(ico&&lab){ico.replaceChildren(Iconos.el(icon,"ico--lg"));lab.textContent="Tema: "+label}else btn.textContent=label;
     btn.setAttribute("aria-label","Tema: "+label+". Tocar para cambiar")
   }
 },
@@ -60,7 +60,7 @@ isSimpleMode(){
 },
 emptyState(emoji,title,text,action){
   const w=ce("div","empty-state");
-  w.append(ce("span","empty-state__emoji",emoji),ce("p","empty-state__title",title),ce("p","empty-state__text",text));
+  w.append(Iconos.span("empty-state__emoji",emoji),ce("p","empty-state__title",title),ce("p","empty-state__text",text));
   if(action){
     const b=ce("button","button button--soft",action.label);
     b.type="button";

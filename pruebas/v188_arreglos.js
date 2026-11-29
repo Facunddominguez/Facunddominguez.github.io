@@ -36,7 +36,7 @@
   // V188-tarjetas
   const detalles = [...doc().querySelectorAll("#planList .hueco__detalle")].map(e => e.textContent);
   ok("V188-tarjetas las tarjetas de Semana muestran los minutos de la receta y no las etiquetas del plato",
-    detalles.length > 0 && detalles.some(t => /⏱ \d+ min/.test(t)) && !detalles.some(t => /Fruta:|Proteína:|\(1\/3\)|No elegido/.test(t)), JSON.stringify(detalles));
+    detalles.length > 0 && detalles.some(t => /\d+ min/.test(t)) && !detalles.some(t => /Fruta:|Proteína:|\(1\/3\)|No elegido/.test(t)), JSON.stringify(detalles));
 
   // V188-ajustar
   const totalAntes = ev("costoSemanaPlan().total"), planAntes = localStorage.getItem("miPlatoFacil_plan");

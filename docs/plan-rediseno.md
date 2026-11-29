@@ -3588,4 +3588,17 @@ Recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro:
 
 ## Registro de la Ronda 7
 
-(Vacío: se completa etapa por etapa desde la Etapa 56.)
+Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pruebas); `probar.mjs` tenía un tope de 15 minutos, que se subió a 45. Durante cada etapa se corren las baterías de la etapa (`--suites`) y la completa, con la tipografía del entorno y con DejaVu, solo antes de cerrar.
+
+### Etapa 56 · Sistema visual (v21.0.0, rama `rediseno-7-etapa-56-sistema-visual`)
+
+**Plan corto.** Archivos: `fuente/estilos.css` (bloque único de variables de color; todo color suelto pasó a `var(--…)`; capa final "Ronda 7" con letra, tarjetas, botones, chips, íconos y platito), `fuente/fuentes/` (Fraunces 500 y 700 latino, woff2, con su licencia OFL, sacadas una sola vez de `@fontsource/fraunces` 5.3.0; no es una dependencia), `fuente/iconos.json` (sprite de íconos de trazo), `fuente/codigo/00-iconos.js` (`Iconos`), `fuente/codigo/00-platito.js` (`Platito`), `herramientas/construir.mjs` (incrusta la fuente y el sprite), pantallas HTML y textos de botones sin emojis, `pruebas/d01_diseno.js` y `pruebas/r7e56_sistema.js`. Riesgos para los datos: ninguno (no se toca ninguna clave `miPlatoFacil_*`; el platito solo lee). Pruebas que cambian: D5 y D6 de `d01_diseno.js` (adaptadas a la regla nueva de V-05).
+
+**Decisiones**
+- Decisión: el tope de `index.html` sube a 1,2 MB y el de gzip a 340 KB (la fuente en base64 son unos 48 KB; la instrucción de la ronda permitía subir el de bytes y el de gzip llegó a 300.133). `pruebas/tamano-construccion.mjs` y su criterio R4-25-tamano se actualizaron con los topes nuevos.
+- Decisión: se incrustan Fraunces 700 y 500 (si entra el 500). El "fácil" en cursiva de la marca usa la cursiva sintética de Fraunces 700 (la cursiva real pesa 23 KB más).
+- Decisión: el texto en tomate sobre el papel mide 4,25:1 con el #C8442B de la especificación, así que el texto usa `--accion-texto` (#B03A22) y el relleno sigue en #C8442B. Detalle en `docs/diseno-ronda-7.md`.
+- Decisión: lo elegido (chips, segmentos, día activo) va con tinte suave y borde tomate, no con relleno lleno, para que "una sola acción principal llena por pantalla" valga en todas las pantallas.
+- Decisión: el favorito se marca con ★ (carácter de texto) en vez de ⭐; el marcador 📖 de "copia de receta" y los emojis de los tipos de comida salieron de los nombres. Los nombres de ingredientes de la Despensa y de los huecos del plan salen sin emoji.
+- Las pantallas de armado, Ideas y otras de la Ronda 1 quedan con el estilo nuevo por las variables; su rediseño no está en la lista.
+- Decisión: dos botones "principales" de una misma pantalla pasaron a secundarios (Almuerzo/Cena y Desayuno/Merienda de Al azar, Guardar cambio para esta fecha del calendario y Calcular costo).

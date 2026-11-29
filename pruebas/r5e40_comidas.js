@@ -15,7 +15,7 @@
   };
   const tarjetas = () => [...doc().querySelectorAll("#recipeCatalogResults .recipe-catalog-card")];
   const total = () => Number((($("recipeCatalogCount").textContent.match(/^(\d+) resultado/) || [])[1]) || 0);
-  const minutosDe = c => Number((c.textContent.match(/⏱ (\d+) min/) || [])[1] || 0);
+  const minutosDe = c => Number((c.textContent.match(/(\d+) min/) || [])[1] || 0);
   const precioDe = c => { const m = c.textContent.match(/≈ \$([\d.]+)/); return m ? Number(m[1].replace(/\./g, "")) : null };
   const nombresDe = () => tarjetas().map(c => norm(c.querySelector("strong").textContent));
   const abrirBusqueda = async () => { await ideas(); if ($("recipeDetailsPanel").hidden) await tocar($("recipeBuscarAbrir"), 400) };
@@ -54,7 +54,7 @@
   const antes = { panelOculto: !H.visible($("recipeDetailsPanel")), expandido: abrir.getAttribute("aria-expanded") };
   await tocar(abrir, 400);
   ok("R5-M-03 'Buscar por tiempo y método' es un botón (no un desplegable): al tocarlo se abre la búsqueda; sin <details> en Ideas",
-    abrir.tagName === "BUTTON" && /^🔎 Buscar por tiempo y método$/.test(norm(abrir.textContent)) && antes.panelOculto && antes.expandido === "false"
+    abrir.tagName === "BUTTON" && /^Buscar por tiempo y método$/.test(norm(abrir.textContent)) && antes.panelOculto && antes.expandido === "false"
     && H.visible($("recipeDetailsPanel")) && abrir.getAttribute("aria-expanded") === "true" && $("recipeDetailsPanel").tagName !== "DETAILS" && pantIdeas.querySelectorAll("details,summary").length === 0 && !/Buscar con filtros/.test(pantIdeas.textContent));
 
   // R5-M-04: se eliminan los botones y textos de la búsqueda vieja.
@@ -190,7 +190,7 @@
   const tarjetaAsistente = doc().getElementById("aiSettingsOpen");
   await tocar(tarjetaAsistente, 300);
   ok("R5-A-01 sin clave de Gemini no aparece ningún botón ni sección de IA en ninguna pantalla (ni al crear una receta, ni en Ideas, ni en 'Nueva comida'); solo Más → Asistente de IA, que no ofrece 'Con tu app de IA'",
-    recorrido.filter(t => !/^home: ✨Asistente de IA/.test(t)).length === 0 && editorSinIA && !hojaNueva.some(t => /IA/.test(t)) && ev("document.getElementById('asistente').classList.contains('is-active')") && H.visible($("aiKeyInput")) && !/Con tu app de IA|Copiar pedido/.test($("asistente").textContent),
+    recorrido.filter(t => !/^home: Asistente de IA/.test(t)).length === 0 && editorSinIA && !hojaNueva.some(t => /IA/.test(t)) && ev("document.getElementById('asistente').classList.contains('is-active')") && H.visible($("aiKeyInput")) && !/Con tu app de IA|Copiar pedido/.test($("asistente").textContent),
     recorrido.join(" | ") + " :: " + hojaNueva.join(","));
   ok("R5-A-01 con clave guardada vuelven los botones de IA (Pedir ideas a la IA y Armar la receta con IA) y siguen sin existir 'Con tu app de IA', copiar ni pegar la respuesta",
     conClave.boton && conClave.panelCerrado && abierto && sinAppIA);

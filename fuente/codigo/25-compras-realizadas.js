@@ -316,7 +316,7 @@ function renderPriceHistory(){
     });
     lines.push(last.name+": "+fmt(a)+" → "+fmt(b)+" "+last.currency+" por "+ref+" ("+(pct>0?"+":"")+String(pct).replace(".",",")+" %) entre "+typedAppDateLabel(first.date)+" y "+typedAppDateLabel(last.date)+" · "+list.length+" registros")
   }
-  box.replaceChildren(...(lines.length?[ce("p","home-section-label","📈 Evolución de precios"),...lines.map(t=>ce("p","screen__hint",t))]:[]))
+  box.replaceChildren(...(lines.length?[ce("p","home-section-label","Evolución de precios"),...lines.map(t=>ce("p","screen__hint",t))]:[]))
 }
 // v19.8 (R5-K-05): Compras realizadas se ve directo; ComprasDespensa.abrirHerramientaCompras (41) prepara la fecha y la lista al abrirla.
 for(const id of ["purchaseItems","purchaseTotal","purchaseCurrency"])document.getElementById(id).addEventListener("input",()=>ComprasHechas.renderPurchaseSum());

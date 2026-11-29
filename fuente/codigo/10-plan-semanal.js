@@ -147,7 +147,7 @@ savedRecipeTitle(it){
   return savedRecipeTitleCache.map[it.recipeSourceId]||null
 },
 planPlateLabel(it,label){
-  return (it.fav?"⭐ ":"")+(it.recipeSourceId?"📖":Compartir.typeEmoji(it.type))+" "+(label||mealName(it))
+  return (it.fav?"★ ":"")+(it.recipeSourceId?"Receta · ":"")+(label||mealName(it))
 },
 fechaCorta(d){
   return d.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()]
@@ -733,7 +733,7 @@ function savedItemTitle(it){
 function detalleCortoHueco(it){
   try{
     const idea=IdeasHoja.ideaDeComida(it);
-    if(idea&&idea.minutos&&Array.isArray(idea.pasos)&&idea.pasos.length)return "⏱ "+idea.minutos+" min"
+    if(idea&&idea.minutos&&Array.isArray(idea.pasos)&&idea.pasos.length)return ""+idea.minutos+" min"
   }catch(e){
   }
   return savedItemLines(it).map(l=>/^Ingredientes:/.test(l)?l:l.replace(/^[^:]{1,40}:\s*/,"")).filter(v=>v&&!/^No elegid/.test(v)).join(", ").replace(/\s*\([^)]*\)/g,"")
@@ -793,10 +793,10 @@ function crearHueco(dia,slot,it,porciones){
     texto.append(ce("span","hueco__comida",SLOTS.find(s=>s[0]===slot)[1]));
     if(it){
       // Etapa 27: el ícono va solo en la etiqueta del hueco (🍳 Desayuno, ☕ Merienda…); el nombre de la comida va sin emoji.
-      texto.append(ce("span","hueco__plato",nombreCortoDeComida(it)+(it.fav?" ⭐":"")+(it.recipeSourceId?" 📖":"")));
+      texto.append(ce("span","hueco__plato",nombreCortoDeComida(it)+(it.fav?" ★":"")));
       const pk=dia+"|"+slot,detalle=detalleCortoHueco(it)+(porciones[pk]!==undefined?" · "+String(porciones[pk]).replace(".",",")+" porciones":"");
-      // v18.8: con receta, minutos y costo en una sola línea ("⏱ 40 min · ≈ $3.415").
-      const fila=/^⏱/.test(detalle)?ce("span","hueco__linea"):texto;
+      // v18.8: con receta, minutos y costo en una sola línea ("40 min · ≈ $3.415").
+      const fila=/^\d+ min/.test(detalle)?ce("span","hueco__linea"):texto;
       if(detalle)fila.append(ce("span","hueco__detalle",detalle));
       if(fila!==texto)texto.append(fila);
       // ≈ costo de esta comida para el hogar (con los precios encendidos y cantidades conocidas).

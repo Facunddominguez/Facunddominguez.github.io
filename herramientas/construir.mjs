@@ -4,7 +4,7 @@
 //   node herramientas/construir.mjs --verificar     → solo comprueba que index.html y sw.js estén al día
 //   node herramientas/construir.mjs --salida <dir> [--version X] [--precios <archivo>]  → escribe en otra carpeta (pruebas);
 //     --precios usa otro archivo de precios en vez de datos/precios.json (pruebas y capturas, con precios congelados)
-//   Topes de tamaño: index.html 1.100.000 bytes y 300.000 con gzip; datos/precios.json 80.000. --tope-html y --tope-gzip
+//   Topes de tamaño: index.html 1.200.000 bytes y 340.000 con gzip; datos/precios.json 80.000. --tope-html y --tope-gzip
 //     solo pueden bajarlos (las pruebas los usan para comprobar que la construcción falla).
 // Sin dependencias: requiere Node 18 o superior.
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
@@ -28,7 +28,10 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Versión inválida: ' + v
 
 // Cuerpo: encabezado, una parte por pantalla (en orden) y cierre.
 const partesCuerpo = ['fuente/cuerpo/inicio.html', ...(await listar('fuente/cuerpo/pantallas')).map(f => 'fuente/cuerpo/pantallas/' + f), 'fuente/cuerpo/final.html'];
-const cuerpo = (await Promise.all(partesCuerpo.map(leer))).map(t => t.replace(/\n+$/, '')).join('\n');
+// Íconos de trazo (Ronda 7, V-03): fuente/iconos.json → un sprite SVG al principio de la página; cada ícono se usa con <use href="#i-NOMBRE">.
+const iconos = JSON.parse(await leer('fuente/iconos.json'));
+const sprite = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">' + Object.entries(iconos).filter(([k]) => !k.startsWith('_')).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('') + '</svg>';
+const cuerpo = unaVez((await Promise.all(partesCuerpo.map(leer))).map(t => t.replace(/\n+$/, '')).join('\n'), '{{ICONOS}}', sprite);
 
 // Código: los archivos se concatenan en orden alfabético (el prefijo numérico define el orden de arranque).
 // Los comentarios de línea completa (los que empiezan con //) quedan en fuente/ y no viajan en index.html: ahorran unos 100 KB sin tocar el código.
@@ -83,7 +86,13 @@ const datosAvisos = JSON.stringify(archivoAvisos).replace(/<\//g, '<\\/').split(
 if (Buffer.byteLength(datosPrecios) > 80000) throw new Error('datos/precios.json pesa más de 80.000 bytes: ' + Buffer.byteLength(datosPrecios));
 
 let html = await leer('fuente/plantilla.html');
-html = unaVez(html, '{{ESTILOS}}', (await leer('fuente/estilos.css')).replace(/\n+$/, ''));
+// Tipografía de los títulos (Ronda 7): Fraunces (licencia OFL, fuente/fuentes/Fraunces-OFL.txt), woff2 con el subconjunto latino, incrustada en base64 (sin internet).
+let estilos = (await leer('fuente/estilos.css')).replace(/\n+$/, '');
+for (const peso of ['500', '700']) {
+  const marca = `__FUENTE_FRAUNCES_${peso}__`;
+  if (estilos.includes(marca)) estilos = unaVez(estilos, marca, 'data:font/woff2;base64,' + (await readFile(join(RAIZ, `fuente/fuentes/fraunces-latin-${peso}-normal.woff2`))).toString('base64'));
+}
+html = unaVez(html, '{{ESTILOS}}', estilos);
 html = unaVez(html, '{{CUERPO}}', cuerpo);
 html = unaVez(html, '{{CODIGO}}', unaVez(unaVez(unaVez(unaVez(unaVez(unaVez(codigo, '__DATOS_NUTRICION__', datos), '__DATOS_PRECIOS__', datosPrecios), '__DATOS_ENVASES__', datosEnvases), '__DATOS_IDEAS__', datosIdeas), '__DATOS_AVISOS_HOY__', datosAvisos), '__DATOS_ESTACION__', datosEstacion));
 html = unaVez(html, '{{VERSION}}', version);
@@ -93,9 +102,9 @@ const sw = unaVez(await leer('fuente/sw.js'), '{{VERSION}}', version);
 const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 new vm.Script(script, { filename: 'index.html' });
 new vm.Script(sw, { filename: 'sw.js' });
-if (/\{\{[A-Z]+\}\}|__DATOS_NUTRICION__|__DATOS_PRECIOS__|__DATOS_ENVASES__|__DATOS_IDEAS__|__DATOS_AVISOS_HOY__|__DATOS_ESTACION__/.test(html)) throw new Error('Quedaron marcas sin reemplazar en index.html');
+if (/\{\{[A-Z]+\}\}|__DATOS_NUTRICION__|__DATOS_PRECIOS__|__DATOS_ENVASES__|__DATOS_IDEAS__|__DATOS_AVISOS_HOY__|__DATOS_ESTACION__|__FUENTE_FRAUNCES_\d+__/.test(html)) throw new Error('Quedaron marcas sin reemplazar en index.html');
 
-const topeHtml = Math.min(1100000, Number(arg('--tope-html')) || 1100000), topeGzip = Math.min(300000, Number(arg('--tope-gzip')) || 300000);
+const topeHtml = Math.min(1200000, Number(arg('--tope-html')) || 1200000), topeGzip = Math.min(340000, Number(arg('--tope-gzip')) || 340000);
 if (Buffer.byteLength(html) > topeHtml) throw new Error(`index.html pesa más de ${topeHtml.toLocaleString('es-AR')} bytes: ${Buffer.byteLength(html)}`);
 const pesoGzip = gzipSync(html).length;
 if (pesoGzip > topeGzip) throw new Error(`index.html pesa más de ${topeGzip.toLocaleString('es-AR')} bytes con gzip: ${pesoGzip}`);

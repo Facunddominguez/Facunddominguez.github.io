@@ -56,7 +56,7 @@ desdeNav.on('data', d => { buf += dec.write(d); let i; while ((i = buf.indexOf('
 const enviar = (method, params = {}, sessionId) => new Promise((res, rej) => { const id = ++siguiente; pendientes.set(id, { res, rej }); haciaNav.write(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }) + '\0') });
 
 let codigo = 1;
-const limite = setTimeout(() => { console.error('Las pruebas tardaron más de 15 minutos.'); terminar(3) }, 15 * 60 * 1000);
+const limite = setTimeout(() => { console.error('Las pruebas tardaron más de 45 minutos.'); terminar(3) }, 45 * 60 * 1000);
 async function terminar(c) { clearTimeout(limite); await rm(carpetaApp, { recursive: true, force: true }).catch(() => { }); try { await enviar('Browser.close') } catch (e) { } await espera(500); try { nav.kill() } catch (e) { } servidor.close(); await rm(perfil, { recursive: true, force: true }).catch(() => { }); process.exit(c) }
 try {
   const { targetId } = await enviar('Target.createTarget', { url: 'about:blank' });

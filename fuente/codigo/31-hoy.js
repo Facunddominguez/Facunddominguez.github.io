@@ -145,7 +145,7 @@ function renderEntrenoHoy(){
   const b=ce("button","filter-chip today__chip");
   b.type="button";
   b.dataset.hoyEntreno=t===null?"elegir":"cambiar";
-  b.append(ce("span",null,t===true?"🏋️ Hoy entrenás":t===false?"😌 Hoy descansás":"🏋️ ¿Entrenás hoy?"),ce("span","today__chip-accion"," · "+(t===null?"elegir":"cambiar")));
+  b.append(ce("span",null,t===true?"Hoy entrenás":t===false?"Hoy descansás":"¿Entrenás hoy?"),ce("span","today__chip-accion"," · "+(t===null?"elegir":"cambiar")));
   b.setAttribute("aria-label",t===null?"¿Entrenás hoy? Elegir":(t?"Hoy entrenás":"Hoy descansás")+". Cambiar solo por hoy");
   box.replaceChildren(b)
 }

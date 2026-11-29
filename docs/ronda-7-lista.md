@@ -5,13 +5,13 @@ Cada ítem tiene un control `R7-<ID>` en `docs/validacion/criterios.json` y una 
 
 | ID | Pedido | Etapa | Prueba | Captura antes | Captura después | Estado |
 |---|---|---|---|---|---|---|
-| V-01 | Los colores de la especificación, en claro y en oscuro, como variables CSS únicas en `fuente/estilos.css`. Ningún color suelto fuera de ellas. | 56 | R7-V-01 | | | ⬜ |
-| V-02 | Fraunces incrustada (700, y 500 si entra) para los títulos y nombres de comida, con la letra del sistema como respaldo; el cuerpo, en la letra del sistema. | 56 | R7-V-02 | | | ⬜ |
-| V-03 | Ningún emoji en botones, pestañas ni títulos: íconos de trazo SVG propios (unos 20, de 1,8 px de trazo), con `aria-label` cuando van solos. | 56 | R7-V-03 | | | ⬜ |
-| V-04 | Un solo fondo papel en toda la app: sin los marcos de color de Hoy y Más ni tarjetas dentro de paneles de color. | 56 | R7-V-04 | | | ⬜ |
-| V-05 | Botones según la regla nueva: una sola acción principal llena por pantalla, secundarias con borde y terciarias como texto, todas de 44 px o más. | 56 | R7-V-05 | | | ⬜ |
-| V-06 | El platito: componente SVG de 4 segmentos calculado con los grupos de cada comida, con su texto para lectores de pantalla. | 56 | R7-V-06 | | | ⬜ |
-| V-07 | `pruebas/d01_diseno.js` mide las reglas nuevas en todas las pantallas: contraste 4,5:1 en claro y en oscuro, 44 px y una principal por pantalla. | 56 | R7-V-07 | | | ⬜ |
+| V-01 | Los colores de la especificación, en claro y en oscuro, como variables CSS únicas en `fuente/estilos.css`. Ningún color suelto fuera de ellas. | 56 | R7-V-01 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png, sistema-mas-antes.png, sistema-mas-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png, sistema-mas-despues.png, sistema-mas-despues-oscuro.png | ✅ |
+| V-02 | Fraunces incrustada (700, y 500 si entra) para los títulos y nombres de comida, con la letra del sistema como respaldo; el cuerpo, en la letra del sistema. | 56 | R7-V-02 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png, sistema-recetas-antes.png, sistema-recetas-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png, sistema-recetas-despues.png, sistema-recetas-despues-oscuro.png | ✅ |
+| V-03 | Ningún emoji en botones, pestañas ni títulos: íconos de trazo SVG propios (unos 20, de 1,8 px de trazo), con `aria-label` cuando van solos. | 56 | R7-V-03 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png, sistema-mas-antes.png, sistema-mas-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png, sistema-mas-despues.png, sistema-mas-despues-oscuro.png | ✅ |
+| V-04 | Un solo fondo papel en toda la app: sin los marcos de color de Hoy y Más ni tarjetas dentro de paneles de color. | 56 | R7-V-04 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png, sistema-mas-antes.png, sistema-mas-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png, sistema-mas-despues.png, sistema-mas-despues-oscuro.png | ✅ |
+| V-05 | Botones según la regla nueva: una sola acción principal llena por pantalla, secundarias con borde y terciarias como texto, todas de 44 px o más. | 56 | R7-V-05 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png, sistema-mas-antes.png, sistema-mas-antes-oscuro.png, sistema-recetas-antes.png, sistema-recetas-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png, sistema-mas-despues.png, sistema-mas-despues-oscuro.png, sistema-recetas-despues.png, sistema-recetas-despues-oscuro.png | ✅ |
+| V-06 | El platito: componente SVG de 4 segmentos calculado con los grupos de cada comida, con su texto para lectores de pantalla. | 56 | R7-V-06 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png, sistema-recetas-antes.png, sistema-recetas-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png, sistema-recetas-despues.png, sistema-recetas-despues-oscuro.png | ✅ |
+| V-07 | `pruebas/d01_diseno.js` mide las reglas nuevas en todas las pantallas: contraste 4,5:1 en claro y en oscuro, 44 px y una principal por pantalla. | 56 | R7-V-07 | sistema-hoy-antes.png, sistema-hoy-antes-oscuro.png | sistema-hoy-despues.png, sistema-hoy-despues-oscuro.png | ✅ |
 | N-01 | 4 pestañas: Hoy, Semana, Lista y Recetas, con ícono de trazo y texto. La activa va en tomate. | 57 | R7-N-01 | | | ⬜ |
 | N-02 | Más pasa a un botón redondo arriba a la derecha, en las 4 pestañas. Abre la misma pantalla Más, con el estilo nuevo. | 57 | R7-N-02 | | | ⬜ |
 | N-03 | Arriba a la izquierda va la marca chica "mi plato fácil", con "fácil" en cursiva tomate. | 57 | R7-N-03 | | | ⬜ |
@@ -47,10 +47,10 @@ Cada ítem tiene un control `R7-<ID>` en `docs/validacion/criterios.json` y una 
 
 Recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro, y una semana de punta a punta (armar, comprar con la lista, cocinar en modo cocina y Lo comí). Pendiente.
 
-## Resumen
+## Resumen (Etapa 64)
 
 ✅ 0 · ⚠️ 0 · ⬜ 37
 
-## Motivos de los ⚠️ no hechos
+## Ítems en ⚠️ (no hechos)
 
 (ninguno todavía)

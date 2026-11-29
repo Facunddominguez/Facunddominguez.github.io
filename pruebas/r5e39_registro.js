@@ -25,7 +25,7 @@
   await tocar(H.boton(/Lo comí/, doc().getElementById("comida")), 300);
   const aviso = doc().getElementById("comidaEstado").textContent;
   ok("R5-R-01 en toda la app 'Lo cociné' pasa a 'Lo comí' (botones, avisos y textos) y los registros viejos de cocinado se ven como 'Lo comí'",
-    !/Lo cociné|cocinaste|Cocinaste|Cocinado/.test(textoPantallas()) && botonesComida.length >= 1 && botonesComida.every(t => /Lo comí/.test(t)) && /Comiste este plato/.test(aviso) && /^🍽️ Lo comí · /.test(filaVieja), JSON.stringify({ botonesComida, aviso, filaVieja, resto: (textoPantallas().match(/.{0,40}(Lo cociné|cocinaste|Cocinaste|Cocinado).{0,40}/g) || []) }));
+    !/Lo cociné|cocinaste|Cocinaste|Cocinado/.test(textoPantallas()) && botonesComida.length >= 1 && botonesComida.every(t => /Lo comí/.test(t)) && /Comiste este plato/.test(aviso) && /^Lo comí · /.test(filaVieja), JSON.stringify({ botonesComida, aviso, filaVieja, resto: (textoPantallas().match(/.{0,40}(Lo cociné|cocinaste|Cocinaste|Cocinado).{0,40}/g) || []) }));
 
   await abrirRegistro();
   const reg = doc().getElementById("registro");

@@ -49,12 +49,12 @@
   await ficha("plato", "rp_recipe_cocina6a");
   const enSem = doc().querySelector("[data-comida-en-semana]"), otra = doc().querySelector("[data-comida-agregar]");
   ok("R6-C-02 una comida que ya está en la semana dice 'En la semana: jueves, cena' en lugar de 'Agregar a la semana', y agregarla otra vez queda como botón secundario",
-    visible(enSem) && /En la semana: jueves, cena/.test(txt(enSem)) && visible(otra) && txt(otra) === "Agregar otra vez" && otra.classList.contains("button--soft") && !otra.classList.contains("button--primary") && !qa("#comidaPrincipal button").some(b => visible(b) && /^📅 Agregar a la semana$/.test(txt(b))), txt(enSem) + " | " + txt(otra));
+    visible(enSem) && /En la semana: jueves, cena/.test(txt(enSem)) && visible(otra) && txt(otra) === "Agregar otra vez" && otra.classList.contains("button--soft") && !otra.classList.contains("button--primary") && !qa("#comidaPrincipal button").some(b => visible(b) && /^Agregar a la semana$/.test(txt(b))), txt(enSem) + " | " + txt(otra));
   await ficha("receta", "recipe_cocina6a");
   ok("R6-C-02 lo mismo en la ficha de la receta (cuenta sus copias en la semana)", /En la semana: jueves, cena/.test(txt(doc().querySelector("[data-comida-en-semana]"))) && visible(doc().querySelector("[data-comida-en-semana]")));
   await ficha("plato", "rp_recipe_cocina6c");
   const agregarC = doc().querySelector("[data-comida-agregar]");
-  ok("R6-C-02 una comida que no está en la semana sigue con '📅 Agregar a la semana' (y no dice 'En la semana')", visible(agregarC) && /Agregar a la semana/.test(txt(agregarC)) && !visible(doc().querySelector("[data-comida-en-semana]")));
+  ok("R6-C-02 una comida que no está en la semana sigue con 'Agregar a la semana' (y no dice 'En la semana')", visible(agregarC) && /Agregar a la semana/.test(txt(agregarC)) && !visible(doc().querySelector("[data-comida-en-semana]")));
   await ficha("plato", "rp_recipe_cocina6a");
   await tocar(doc().querySelector("[data-comida-agregar]"), 300);
   ok("R6-C-02 'Agregar otra vez' abre la hoja de siempre para elegir día y comida", /Agregar a la semana/.test(H.textoHoja()) && !!doc().getElementById("hojaComidaDia"), H.textoHoja().slice(0, 80));

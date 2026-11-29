@@ -163,7 +163,7 @@ function renderConsumption(){
   sel.replaceChildren(first);
   const saved=MisPlatos.loadSaved(),plateLabels=mealLabels(saved);
   saved.forEach(p=>{
-    const o=ce("option",null,(p.recipeSourceId?"📖 ":"")+plateLabels.get(p.id));o.value=p.id;sel.append(o)
+    const o=ce("option",null,(p.recipeSourceId?"Receta · ":"")+plateLabels.get(p.id));o.value=p.id;sel.append(o)
   });
   if([...sel.options].some(o=>o.value===prev))sel.value=prev;
   for(const g of HABIT_GROUPS){
