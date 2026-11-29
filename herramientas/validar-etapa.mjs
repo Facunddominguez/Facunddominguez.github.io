@@ -60,8 +60,8 @@ if (hayTag) {
   else control(!publicado || publicado === local, `El tag ${TAG} local es el publicado`, `local ${local.slice(0, 10)}, publicado ${publicado.slice(0, 10)}`);
 }
 // Rama rediseno: la local o, si no está, la publicada. Sin ninguna de las dos no se puede comparar.
-// Desde la Etapa 11 (Ronda 2) la rama de integración es rediseno-2; desde la 19 (Ronda 3), rediseno-3; desde la 25 (Ronda 4), rediseno-4; desde la 33 (Ronda 5), rediseno-5; desde la 45 (Ronda 6), rediseno-6.
-const candidatas = (N >= 45 ? ['rediseno-6', 'origin/rediseno-6'] : []).concat(N >= 33 ? ['rediseno-5', 'origin/rediseno-5'] : []).concat(N >= 25 ? ['rediseno-4', 'origin/rediseno-4'] : []).concat(N >= 19 ? ['rediseno-3', 'origin/rediseno-3'] : []).concat(N >= 11 ? ['rediseno-2', 'origin/rediseno-2'] : []).concat(['rediseno', 'origin/rediseno']);
+// Desde la Etapa 11 (Ronda 2) la rama de integración es rediseno-2; desde la 19 (Ronda 3), rediseno-3; desde la 25 (Ronda 4), rediseno-4; desde la 33 (Ronda 5), rediseno-5; desde la 45 (Ronda 6), rediseno-6; desde la 56 (Ronda 7), rediseno-7.
+const candidatas = (N >= 56 ? ['rediseno-7', 'origin/rediseno-7'] : []).concat(N >= 45 ? ['rediseno-6', 'origin/rediseno-6'] : []).concat(N >= 33 ? ['rediseno-5', 'origin/rediseno-5'] : []).concat(N >= 25 ? ['rediseno-4', 'origin/rediseno-4'] : []).concat(N >= 19 ? ['rediseno-3', 'origin/rediseno-3'] : []).concat(N >= 11 ? ['rediseno-2', 'origin/rediseno-2'] : []).concat(['rediseno', 'origin/rediseno']);
 const REDISENO = candidatas.find(r => existe(r.startsWith('origin/') ? 'refs/remotes/' + r : 'refs/heads/' + r)) || null;
 control(REDISENO, `Existe la rama de integración (${REDISENO})`, 'la compuerta compara contra rediseno: traela con git fetch');
 const criterios = JSON.parse(leer('docs/validacion/criterios.json'));
