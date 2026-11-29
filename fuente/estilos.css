@@ -3933,6 +3933,5 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #home>.screen__kicker{color:var(--secundario)}
 #home.is-active{padding:0;border-left:0;background:transparent}
 .compras-agregar{border:1.5px solid var(--linea);border-radius:18px;background:var(--superficie);padding:14px}
-#comprasList .shop-item{min-height:46px}
-#comprasList .shop-item{padding:0 0 0 4px;line-height:1.25}
+#comprasList .shop-item{min-height:48px;padding:0 0 0 4px;line-height:1.25}
 #planAviso .filter-chip,.semana-aviso__detalle>summary{min-height:44px}
