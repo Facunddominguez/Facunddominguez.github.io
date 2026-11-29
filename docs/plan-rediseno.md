@@ -3458,3 +3458,7 @@ Rama `rediseno-6-etapa-55-cierre`. Reúne el cierre de las Etapas 53 y 54 (su co
 - La grilla de "Quién come en casa" ya usaba "Mié" (lo había corregido el recorrido final). Las capturas viejas del después mostraban "Miércole s": se volvieron a sacar.
 - **Precios (P-02 sigue en ⚠️):** `docs/actualizar-precios-a-mano.md` explica cómo correr la actualización desde una computadora, donde el portal no bloquea.
 - Pruebas: `pruebas/r6e54_estacion.js` (19 pruebas), sumada a `pruebas/suites.json`.
+
+#### Precios Claros como segunda fuente (v20.12 en preparación, 28/11/2026, rama `precios-claros`, PR #17)
+- `herramientas/actualizar-precios.mjs` lee los mismos precios de SEPA desde la API pública que usa preciosclaros.gob.ar (`/sucursales`, `/productos`, `/producto`) cuando el ZIP no baja, con las mismas reglas del mapa y el mismo resultado (mediana, rango, observaciones y comercios por región). `--fuente zip|preciosclaros` elige. Pruebas sin red: V2012-PC en `pruebas/r6e45_precios.mjs`.
+- Resultado en GitHub (prueba del PR #17, 29/11): la API también responde 403 a los servidores de GitHub (21 de 21 pedidos). Sirve para correr la actualización desde una computadora en Argentina sin bajar el ZIP de cientos de MB (`docs/actualizar-precios-a-mano.md`). Para que vuelva a ser automático hace falta una máquina fuera de los servidores de GitHub: queda en "Pendientes para vos".

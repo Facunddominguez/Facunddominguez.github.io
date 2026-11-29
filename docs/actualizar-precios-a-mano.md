@@ -1,6 +1,6 @@
 # Actualizar los precios desde tu computadora
 
-Desde el 17/11/2026 el portal de SEPA (`datos.produccion.gob.ar`) responde "403" a los servidores de GitHub, así que la tarea de los martes ya no puede bajar los precios de supermercado (ver P-02 en `docs/ronda-6-lista.md`). Desde una computadora común el portal sí responde. Esto lleva unos 5 minutos por semana.
+Desde el 17/11/2026 el portal de SEPA (`datos.produccion.gob.ar`) responde "403" a los servidores de GitHub, así que la tarea de los martes ya no puede bajar los precios de supermercado (ver P-02 en `docs/ronda-6-lista.md`). Desde el 28/11 la herramienta también sabe leer los mismos precios de la API de Precios Claros, pero esa API también rechaza a GitHub (21 de 21 pedidos con 403 en la prueba del PR #17). Desde una computadora común en Argentina las dos responden. Esto lleva unos 5 minutos por semana.
 
 ## La primera vez (una sola vez)
 
@@ -21,10 +21,10 @@ En la terminal, uno por uno:
 cd facunddominguez.github.io
 git switch main
 git pull
-node herramientas/actualizar-precios.mjs
+node herramientas/actualizar-precios.mjs --fuente preciosclaros
 ```
 
-El último comando tarda de 1 a 5 minutos (baja un archivo grande de SEPA y el de INDEC). Tiene que terminar con una línea que empieza con **"SEPA 2026-…"** y sin errores. Si dice "Precios inválidos" o un error, no sigas: mandame lo que dice.
+El último comando tarda unos 10 minutos: consulta los precios de SEPA producto por producto en Precios Claros (sin bajar el archivo grande) y el archivo de INDEC. Si preferís el archivo completo de SEPA, sacá `--fuente preciosclaros` (baja unos cientos de MB). Tiene que terminar con una línea que empieza con **"SEPA 2026-…"** y sin errores. Si dice "Precios inválidos" o un error, no sigas: mandame lo que dice.
 
 Después:
 
