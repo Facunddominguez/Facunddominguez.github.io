@@ -3834,8 +3834,10 @@ body:has(#gustoPregunta:not(.gusto-pregunta--cocina)){padding-bottom:72px}
 #ticketCargar{margin-top:8px}
 .ticket-fila{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
 /* Etapa 53: una sola acción principal por pestaña (Más: Registro). */
-#home .tool-button.tool-button--primary,[data-theme="dark"] #home .tool-button.tool-button--primary,#home[data-home-tab="mas"] .tool-button.tool-button--primary{background:var(--green)!important;border-color:var(--green)!important;color:var(--on-green)!important}
-#home .tool-button.tool-button--primary .tool-button__label,#home .tool-button.tool-button--primary .tool-button__desc,#home .tool-button.tool-button--primary .tool-button__emoji{color:var(--on-green)!important;background:none!important}
+#home .tool-button.tool-button--primary,[data-theme="dark"] #home .tool-button.tool-button--primary,#home[data-home-tab="mas"] .tool-button.tool-button--primary{background:var(--superficie)!important;border:1.5px solid var(--accion)!important;color:var(--tinta)!important}
+#home .tool-button.tool-button--primary .tool-button__label{color:var(--accion-texto)!important;background:none!important}
+#home .tool-button.tool-button--primary .tool-button__desc{color:var(--secundario)!important;background:none!important}
+#home .tool-button.tool-button--primary .tool-button__emoji{color:var(--tinta)!important;background:none!important}
 .hoy-aviso--comprar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .hoy-aviso--comprar .hoy-aviso__texto{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
 .hoy-aviso--comprar .button{flex:1 1 100%;max-width:100%}
@@ -3935,3 +3937,22 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .compras-agregar{border:1.5px solid var(--linea);border-radius:18px;background:var(--superficie);padding:14px}
 #comprasList .shop-item{min-height:48px;padding:0 0 0 4px;line-height:1.25}
 #planAviso .filter-chip,.semana-aviso__detalle>summary{min-height:44px}
+
+/* Ronda 7 · Etapa 57: navegación. Cuatro pestañas con ícono de trazo (la activa en tomate) y Más como botón redondo arriba a la derecha. */
+.section-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--superficie);border-top:1px solid var(--linea)}
+.section-nav button{gap:3px;min-height:56px;color:var(--secundario);font-weight:600;border-radius:12px}
+.section-nav button span:last-child{font-size:13px;line-height:1.1}
+.section-nav button[aria-current="page"]{background:transparent;color:var(--accion-texto)}
+.section-nav button .ico{width:24px;height:24px}
+.app-header__row{gap:8px}
+.app-header__row .brand{flex:1 1 auto;min-width:0}
+.brand__title{font-family:inherit;font-size:20px;font-weight:700;letter-spacing:-.2px;line-height:1.1;color:var(--tinta)}
+.brand__title::after{display:none}
+.wordmark-mi{font-weight:400;color:var(--tinta)}
+.brand__title .wordmark-facil{font-family:var(--serif);font-style:italic;font-weight:700;color:var(--accion-texto)}
+#masBoton{flex:none}
+#masBoton[aria-current="page"]{border-color:var(--accion);background:var(--accion-suave);color:var(--accion-texto)}
+/* Más: "Registro" es una fila de navegación como las demás; se distingue con el borde tomate, no con un relleno lleno. */
+.tool-button--primary,[data-theme="dark"] .tool-button--primary{background:var(--superficie);border:1.5px solid var(--accion);color:var(--tinta);box-shadow:0 2px 14px var(--sombra)}
+.tool-button--primary .tool-button__label{color:var(--accion-texto)}
+.tool-button--primary .tool-button__desc{color:var(--secundario)}

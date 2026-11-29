@@ -3,14 +3,14 @@
   const R = window.R2, { wait, results, reset, setSaved, setPlan, tradPlate } = R; const T = results();
   const $ = id => document.getElementById(id);
   const scr = () => document.querySelector(".screen.is-active").id;
-  const tab = name => document.querySelector('#sectionNav [data-section-tab="' + name + '"]');
+  const tab = name => document.querySelector('[data-section-tab="' + name + '"]');
   const clickTab = async name => { tab(name).click(); await wait(60) };
   const shown = e => !!e && e.getClientRects().length > 0;
   const appData = () => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("miPlatoFacil_")).sort().map(k => [k, localStorage.getItem(k)]));
   reset(); await clickTab("hoy");
   // N1 Cinco pestañas en orden
   const names = [...document.querySelectorAll("#sectionNav [data-section-tab]")].map(b => b.querySelector("span:last-child").textContent);
-  T.ok("N1 la barra tiene 5 pestañas: Hoy, Semana, Comidas, Compras y Más", names.join(",") === "Hoy,Semana,Comidas,Compras,Más", names.join(","));
+  T.ok("N1 la barra tiene 4 pestañas: Hoy, Semana, Lista y Recetas (Más es el botón redondo de arriba, R7-N-01 y N-02)", names.join(",") === "Hoy,Semana,Lista,Recetas", names.join(","));
   // N2 Cada pestaña abre su pantalla
   const roots = {};
   for (const name of ["semana", "compras", "miscomidas", "mas", "hoy"]) { await clickTab(name); roots[name] = scr() + (scr() === "home" ? ":" + $("home").dataset.homeTab : "") }
@@ -24,7 +24,7 @@
   go("comprasHerramientas"); await wait(40);
   const topLabel = $("homeTop").classList.contains("is-visible") ? $("homeTop").textContent : "(oculto)";
   $("homeTop").click(); await wait(60);
-  T.ok("N4 el botón de arriba vuelve al inicio de la pestaña y no aparece si ya estás ahí", topHiddenAtRoot && topLabel === "← Compras" && scr() === "compras" && !$("homeTop").classList.contains("is-visible"), topLabel);
+  T.ok("N4 el botón de arriba vuelve al inicio de la pestaña y no aparece si ya estás ahí", topHiddenAtRoot && topLabel === "← Lista" && scr() === "compras" && !$("homeTop").classList.contains("is-visible"), topLabel);
   // N5 Tocar la pestaña activa vuelve a su inicio
   go("trainingCalendar"); await wait(30); await clickTab("compras");
   T.ok("N5 tocar la pestaña activa vuelve a su inicio", scr() === "compras");
@@ -69,7 +69,7 @@
   document.querySelector("#home [data-con-lo-que-tengo]").click(); await wait(60);
   const ideasOk = scr() === "ideas" && tab("miscomidas").getAttribute("aria-current") === "page" && shown($("pantryResults")) && !$("homeTop").classList.contains("is-visible");
   await clickTab("compras"); document.querySelector("#compras [data-open-pantry]").click(); await wait(60);
-  T.ok("N12 Con lo que tengo se abre desde Hoy y la despensa desde Compras, con su pestaña marcada", ideasOk && scr() === "ingredientes" && tab("compras").getAttribute("aria-current") === "page" && $("homeTop").textContent === "← Compras");
+  T.ok("N12 Con lo que tengo se abre desde Hoy y la despensa desde Compras, con su pestaña marcada", ideasOk && scr() === "ingredientes" && tab("compras").getAttribute("aria-current") === "page" && $("homeTop").textContent === "← Lista");
   ideasConLoQueTengo = false; pintarFiltroConLoQueTengo();
   // N13 Hoy no muestra lo de Más
   await clickTab("hoy");

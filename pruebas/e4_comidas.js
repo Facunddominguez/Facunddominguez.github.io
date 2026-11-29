@@ -20,7 +20,7 @@
   const $ = id => { const e = doc().getElementById(id); if (!e) throw Error("no está en la pantalla: #" + id); return e };
   const q = s => { const e = doc().querySelector(s); if (!e) throw Error("no está en la pantalla: " + s + " (pantalla: " + ev("stack.at(-1)") + ")"); return e };
   const tocar = async el => { el.click(); toques++; await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const pantalla = () => ev("stack.at(-1)");
   const visible = e => !!e && e.getClientRects().length > 0;
   const hojaAbierta = () => ev("hoja.abierta()");
@@ -61,11 +61,11 @@
   await irA("miscomidas");
   const enMis = pantalla() === "misplatos" && visible(q('#misplatos [data-comidas-vista="mias"][aria-pressed="true"]'));
   await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
-  const enIdeas = pantalla() === "ideas" && !$("homeTop").classList.contains("is-visible") && q('#sectionNav [data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
-  await tocar(q('#sectionNav [data-section-tab="hoy"]')); await tocar(q('#sectionNav [data-section-tab="miscomidas"]'));
+  const enIdeas = pantalla() === "ideas" && !$("homeTop").classList.contains("is-visible") && q('[data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
+  await tocar(q('[data-section-tab="hoy"]')); await tocar(q('[data-section-tab="miscomidas"]'));
   const recuerda = pantalla() === "ideas";
   await tocar(q('#ideas [data-comidas-vista="mias"]'));
-  ok("C4-2 pestañas Hoy, Semana, Comidas, Compras y Más; segmento Mis comidas | Ideas; moverse no escribe", nombres === "Hoy,Semana,Comidas,Compras,Más" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
+  ok("C4-2 pestañas Hoy, Semana, Lista y Recetas (y el botón Más arriba); segmento Mis comidas | Ideas; moverse no escribe", nombres === "Hoy,Semana,Lista,Recetas" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
 
   // C4-3 Adaptador: la misma tarjeta para platos y recetas, sin juntar ni escribir los datos
   const cp = ev("comidaDesdePlato(MisPlatos.loadSaved().find(x => !x.recipeSourceId))"), cr = ev("comidaDesdeReceta(Object.values(loadRecipeDetails())[0], loadRecipeAmounts(), false)");
