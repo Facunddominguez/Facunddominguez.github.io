@@ -86,6 +86,7 @@
     "r6e53_orden.js",
     "r6e54_estacion.js",
     "r6e55_semana.js",
-    "r7e56_sistema.js"
+    "r7e56_sistema.js",
+    "r7e57_navegacion.js"
   ]
 }

@@ -3834,8 +3834,10 @@ body:has(#gustoPregunta:not(.gusto-pregunta--cocina)){padding-bottom:72px}
 #ticketCargar{margin-top:8px}
 .ticket-fila{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
 /* Etapa 53: una sola acción principal por pestaña (Más: Registro). */
-#home .tool-button.tool-button--primary,[data-theme="dark"] #home .tool-button.tool-button--primary,#home[data-home-tab="mas"] .tool-button.tool-button--primary{background:var(--green)!important;border-color:var(--green)!important;color:var(--on-green)!important}
-#home .tool-button.tool-button--primary .tool-button__label,#home .tool-button.tool-button--primary .tool-button__desc,#home .tool-button.tool-button--primary .tool-button__emoji{color:var(--on-green)!important;background:none!important}
+#home .tool-button.tool-button--primary,[data-theme="dark"] #home .tool-button.tool-button--primary,#home[data-home-tab="mas"] .tool-button.tool-button--primary{background:var(--superficie)!important;border:1.5px solid var(--accion)!important;color:var(--tinta)!important}
+#home .tool-button.tool-button--primary .tool-button__label{color:var(--accion-texto)!important;background:none!important}
+#home .tool-button.tool-button--primary .tool-button__desc{color:var(--secundario)!important;background:none!important}
+#home .tool-button.tool-button--primary .tool-button__emoji{color:var(--tinta)!important;background:none!important}
 .hoy-aviso--comprar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .hoy-aviso--comprar .hoy-aviso__texto{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
 .hoy-aviso--comprar .button{flex:1 1 100%;max-width:100%}
@@ -3950,3 +3952,7 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .brand__title .wordmark-facil{font-family:var(--serif);font-style:italic;font-weight:700;color:var(--accion-texto)}
 #masBoton{flex:none}
 #masBoton[aria-current="page"]{border-color:var(--accion);background:var(--accion-suave);color:var(--accion-texto)}
+/* Más: "Registro" es una fila de navegación como las demás; se distingue con el borde tomate, no con un relleno lleno. */
+.tool-button--primary,[data-theme="dark"] .tool-button--primary{background:var(--superficie);border:1.5px solid var(--accion);color:var(--tinta);box-shadow:0 2px 14px var(--sombra)}
+.tool-button--primary .tool-button__label{color:var(--accion-texto)}
+.tool-button--primary .tool-button__desc{color:var(--secundario)}

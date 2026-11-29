@@ -7,7 +7,7 @@
   // Desde la v15 los platos sin nombre se muestran con uno automático (mealName), no con "Almuerzo / Cena · Día libre".
   const platosVistos = t => ["p1", "p2"].filter(id => t.includes(mealName(MisPlatos.loadSaved().find(x => x.id === id)))).length;
   const appData = () => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("miPlatoFacil_") && k !== UI_MODE_KEY).sort().map(k => [k, localStorage.getItem(k)]));
-  const tab = name => document.querySelector('#sectionNav [data-section-tab="' + name + '"]');
+  const tab = name => document.querySelector('[data-section-tab="' + name + '"]');
   const openLibrary = async () => { tab("miscomidas").click(); await wait(60) };
   const search = async text => { $("savedSearch").value = text; $("savedSearch").dispatchEvent(new Event("input", { bubbles: true })); await wait(30) };
   window.confirm = () => true;

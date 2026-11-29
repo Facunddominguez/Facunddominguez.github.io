@@ -3,7 +3,7 @@
 (async () => {
   const R = window.R2, { wait, results, reset, setAmounts, setRecipes, setSaved, setPlan, setStock, tradPlate, tradPlateTexto, recipePlate, IDEA1 } = R; const T = results();
   const $ = id => document.getElementById(id);
-  const tab = name => document.querySelector('#sectionNav [data-section-tab="' + name + '"]');
+  const tab = name => document.querySelector('[data-section-tab="' + name + '"]');
   const keys = () => JSON.stringify(Object.fromEntries(["miPlatoFacil_pantry", "miPlatoFacil_pantryQuantities_v1", "miPlatoFacil_pantryMoves_v1", "miPlatoFacil_cookingHistory_v1", "miPlatoFacil_consumption_v1", "miPlatoFacil_plan", "miPlatoFacil_saved"].map(k => [k, localStorage.getItem(k)])));
   const papasCase = () => { setAmounts({ [IDEA1]: { yield: 1, rows: [{ name: "Papa", quantity: 200, unit: "g" }] } }); setRecipes([{ id: "recipe_test0001", title: "Papas al horno", amountsTitle: IDEA1 }]) };
   window.confirm = () => true;

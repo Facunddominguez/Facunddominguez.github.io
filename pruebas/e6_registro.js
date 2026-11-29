@@ -23,7 +23,7 @@
   const qa = s => [...doc().querySelectorAll(s)];
   const $ = id => q("#" + id);
   const tocar = async el => { el.click(); toques++; await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const pantalla = () => ev("stack.at(-1)");
   const visible = e => !!e && e.getClientRects().length > 0;
   const R = await (await fetch("/tests/fixtures/respaldo-v14.9.94.json", { cache: "no-store" })).json();
@@ -98,9 +98,9 @@
   localStorage.clear(); w.Respaldo.restoreCompleteBackup(JSON.parse(JSON.stringify(R)), w.localStorage); localStorage.setItem("miPlatoFacil_uiMode_v1", "completo"); await abrir();
   const antes2 = todo();
   const llega = [];
-  await irA("mas"); toques = 0; await tocar(q("#sectionNav [data-section-tab=\"mas\"]")); await tocar(q("#sectionSettings [data-open-registro]"));
+  await irA("mas"); toques = 0; await tocar(q("[data-section-tab=\"mas\"]")); await tocar(q("#sectionSettings [data-open-registro]"));
   llega.push(["Más", pantalla() === "registro" && toques <= 2]);
-  await irA("hoy"); toques = 0; await tocar(q("#sectionNav [data-section-tab=\"hoy\"]")); await tocar($("todayRegistro"));
+  await irA("hoy"); toques = 0; await tocar(q("[data-section-tab=\"hoy\"]")); await tocar($("todayRegistro"));
   llega.push(["Hoy", pantalla() === "registro" && toques <= 2 && ev("registroFecha") === hoyF() && ev("activeTab") === "hoy"]);
   await irA("semana"); toques = 0; await tocar(q("#plan [data-plan-menu]")); await tocar(q('.hoja [data-plan-herr="consumo"]')); await espera(80);
   llega.push(["Semana", pantalla() === "registro" && toques <= 2 && visible($("consumptionPanel")) && visible($("consumptionSave"))]);
