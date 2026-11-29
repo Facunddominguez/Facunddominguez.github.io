@@ -73,10 +73,10 @@
   // ---- v20.11: "Mañana" de un domingo muestra el lunes de la semana que viene ----
   await H.abrirEn("2026-11-29", { ...base(), ...H.proxima("2026-11-30", [["lunes", "almuerzo", "rp_recipe_estac6d"]]), miPlatoFacil_plan: JSON.stringify(H.planDe([["lunes", "almuerzo", "rp_recipe_estac6c"]])) });
   ev('openTab("hoy")'); await espera(300);
-  ev("abrirMananaHoy()"); await espera(300);
-  const hojaManana = norm((doc().querySelector(".hoja-fondo:not([hidden]) .hoja") || { innerText: "" }).innerText);
-  ok("V2011-manana un domingo, 'Mañana' muestra el lunes de la semana que viene (no el de esta semana, que ya pasó)", /Mañana · lunes/i.test(hojaManana) && /Guiso del lunes que viene/.test(hojaManana) && !/Fideos con salsa/.test(hojaManana), hojaManana);
-  ev("hoja.cerrar()"); await espera(150);
+  ev("abrirMananaHoy()"); await espera(400);
+  const semanaManana = norm(($("plan") || { innerText: "" }).innerText), viendo = ev("Semana.viendoProxima()");
+  ok("V2011-manana un domingo, 'Mañana' lleva a Semana, a la semana que viene, con el lunes a la vista (ahí se ve y se cambia)", viendo === true && /Guiso del lunes que viene/.test(semanaManana) && !/Fideos con salsa/.test(semanaManana), semanaManana.slice(0, 300));
+  ev('Semana.verSemana(0)'); await espera(150);
 
   // ---- v20.11: la ficha de una receta no repite botones ----
   await H.abrirEn("2026-11-26", base());

@@ -523,6 +523,155 @@ export async function descargarSepa(opciones = {}) {
   return { archivo, carpeta, recurso: zips[0].name };
 }
 
+// ---------- Precios Claros (v20.12): la misma base SEPA, consultada producto por producto ----------
+// Desde el 17/11/2026 el portal de datos (datos.produccion.gob.ar) responde 403 a los servidores de GitHub y el ZIP diario no
+// baja. Los mismos precios de SEPA se consultan en la API pública que usa el sitio preciosclaros.gob.ar (servida por CloudFront):
+// 1) /sucursales: hasta PC_MAX_SUC sucursales cerca de puntos fijos de cada región; 2) /productos: búsqueda por las frases del mapa
+// ("sepa.q"), filtrada con las mismas reglas que el ZIP (palabras, exclusiones, marca, EAN y tamaño); 3) /producto: el precio de
+// lista de cada sucursal para los productos que más sucursales tienen. Con eso se arma lo mismo que leerSepa(): mediana y rango
+// por región, cantidad de observaciones y de comercios. Solo lectura, pocas consultas por segundo, sin dependencias.
+export const PC_API = 'https://d3e6htiiul5ek9.cloudfront.net/prod';
+export const PC_SITIO = 'https://www.preciosclaros.gob.ar/';
+export const PC_CABECERAS = {
+  'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+  Accept: 'application/json, text/plain, */*', 'Accept-Language': 'es-AR,es;q=0.9,en;q=0.5', Origin: 'https://www.preciosclaros.gob.ar', Referer: PC_SITIO,
+};
+// Puntos de búsqueda de sucursales por región (centro y alrededores de las ciudades grandes de cada una).
+export const PC_PUNTOS = {
+  GBA: [[-34.6037, -58.3816], [-34.7609, -58.4004], [-34.5214, -58.542], [-34.6534, -58.6198], [-34.5872, -58.4342]],
+  Pampeana: [[-31.4201, -64.1888], [-32.9468, -60.6393], [-34.9214, -57.9545], [-38.0055, -57.5426]],
+  Noreste: [[-27.4692, -58.8306], [-27.4514, -58.9867], [-27.3621, -55.9008]],
+  Noroeste: [[-26.8083, -65.2176], [-24.7821, -65.4232], [-27.7834, -64.2642]],
+  Cuyo: [[-32.8895, -68.8458], [-31.5375, -68.5364], [-33.3017, -66.3378]],
+  Patagonia: [[-38.9516, -68.0591], [-41.1335, -71.3103], [-45.8641, -67.4966]],
+};
+export const PC_MAX_SUC = 50, PC_DETALLES = 3, PC_BUSQUEDAS = 3, PC_PARALELO = 3, PC_PAUSA = 150;
+const PC_PROVINCIAS_GBA = new Set(['AR-C', 'AR-B']);
+const pcPausa = ms => new Promise(r => setTimeout(r, ms));
+// Un pedido a la API con hasta 2 reintentos (429 y 5xx); devuelve el JSON o null si no se pudo.
+async function pcPedir(url, { fetchFn = fetch, pausa = pcPausa, cuentas } = {}) {
+  for (let i = 0; i < 3; i++) {
+    if (i) await pausa(2000 * i);
+    try {
+      const r = await fetchFn(url, { headers: PC_CABECERAS, signal: AbortSignal.timeout(25000) });
+      if (cuentas) cuentas.pedidos++;
+      if (r.ok) { const t = await r.text(); if (t.length > 5e6) return null; return JSON.parse(t) }
+      if (cuentas) cuentas.errores[r.status] = (cuentas.errores[r.status] || 0) + 1;
+      if (!(r.status === 429 || r.status >= 500)) return null;
+    } catch (e) { if (cuentas) cuentas.errores.red = (cuentas.errores.red || 0) + 1 }
+  }
+  return null;
+}
+// Tamaño del envase en la unidad base a partir de "presentacion" ("155.0 gr", "1.0 lt", "6.0 un") o null.
+export function tamanoPresentacion(b, presentacion) {
+  const m = /^\s*([\d.,]+)\s*([a-z.]+)/i.exec(String(presentacion || ''));
+  if (!m) return null;
+  const n = numero(m[1]), u = m[2].toLowerCase();
+  if (!(n > 0)) return null;
+  if (b === 'unidad') return CUENTA.has(u) ? n : null;
+  const T = b === 'kg' ? MASA : VOLUMEN;
+  return T[u] ? n * T[u] : null;
+}
+const pcNumero = v => { const n = typeof v === 'number' ? v : numero(v); return n > 0 ? n : null };
+// Las sucursales de cada región: hasta PC_MAX_SUC, sin repetir, de la provincia que corresponde.
+export async function sucursalesPorRegion(opciones = {}) {
+  const out = {};
+  for (const [reg, puntos] of Object.entries(opciones.puntos || PC_PUNTOS)) {
+    const vistas = new Map();
+    for (const [lat, lng] of puntos) {
+      if (vistas.size >= PC_MAX_SUC) break;
+      const j = await pcPedir(`${PC_API}/sucursales?lat=${lat}&lng=${lng}&limit=30`, opciones);
+      for (const s of (j && Array.isArray(j.sucursales) ? j.sucursales : [])) {
+        const id = String(s.id || [s.comercioId, s.banderaId, s.sucursalId].join('-'));
+        if (!/^\d+-\d+-\d+$/.test(id) || vistas.has(id)) continue;
+        const prov = String(s.provincia || '').trim();
+        const regProv = reg === 'GBA' ? (PC_PROVINCIAS_GBA.has(prov) ? 'GBA' : null) : (prov === 'AR-B' ? 'Pampeana' : PROVINCIA_REGION[prov] || null);
+        if (prov && regProv !== reg) continue;
+        vistas.set(id, { id, comercio: id.split('-')[0] });
+        if (vistas.size >= PC_MAX_SUC) break;
+      }
+      await (opciones.pausa || pcPausa)(PC_PAUSA);
+    }
+    if (vistas.size) out[reg] = [...vistas.values()];
+  }
+  return out;
+}
+// Lee los precios de Precios Claros y devuelve lo mismo que leerSepa(): { fecha, items, cuentas }.
+export async function leerPreciosClaros(mapa, { hoy, fetchFn = fetch, pausa = pcPausa, puntos, regiones, log = () => {}, limiteMs = 15 * 60 * 1000 } = {}) {
+  const inicio = Date.now();
+  const cuentas = { filas: 0, validas: 0, sinCampos: 0, sinPrecio: 0, tamano: 0, sinRegion: 0, comercios: 0, sucursales: 0, zips: 0, pocos: [], pedidos: 0, errores: {} };
+  const op = { fetchFn, pausa, cuentas, puntos };
+  const suc = await sucursalesPorRegion(op);
+  const regs = Object.keys(suc).filter(r => !regiones || regiones.includes(r));
+  if (!suc.GBA || suc.GBA.length < 5) throw new Error(`Precios Claros: no respondió con sucursales de GBA (${cuentas.pedidos} pedidos, errores ${JSON.stringify(cuentas.errores)})`);
+  const comerciosTodos = new Set();
+  for (const r of regs) { cuentas.sucursales += suc[r].length; for (const s of suc[r]) comerciosTodos.add(s.comercio) }
+  cuentas.comercios = comerciosTodos.size;
+  const { reglas } = compilarReglas(mapa);
+  const acum = new Map(reglas.map(r => [r.n, new Map()]));
+  const tareas = [];
+  for (const r of reglas) for (const reg of regs) tareas.push([r, reg]);
+  let hechas = 0;
+  const trabajar = async ([r, reg]) => {
+    const ids = suc[reg].map(s => s.id).join(','), comercioDe = new Map(suc[reg].map(s => [s.id, s.comercio]));
+    const cand = new Map();
+    const frases = (mapa.items.find(m => m.n === r.n).sepa.q || []).map(f => f.replace(/\*/g, '').trim()).filter(Boolean).slice(0, PC_BUSQUEDAS);
+    for (const f of frases) {
+      const j = await pcPedir(`${PC_API}/productos?string=${encodeURIComponent(f)}&array_sucursales=${ids}&offset=0&limit=100&sort=-cant_sucursales_disponible`, op);
+      await pausa(PC_PAUSA);
+      for (const p of (j && Array.isArray(j.productos) ? j.productos : [])) {
+        cuentas.filas++;
+        const ean = String(p.id || '').trim(), t = palabras(p.nombre);
+        if (!ean || !t.length || cand.has(ean)) continue;
+        if (!coincide(r, t)) continue;
+        if (r.marca.length && !r.marca.includes(sinTildes(p.marca).trim())) continue;
+        if (r.ean.size && !r.ean.has(ean)) continue;
+        const tam = tamanoPresentacion(r.u || r.b, p.presentacion);
+        if (tam === null || (r.t && (tam < r.t[0] || tam > r.t[1]))) { cuentas.tamano++; continue }
+        cand.set(ean, { ean, tam, suc: Number(p.cantSucursalesDisponible) || 0 });
+      }
+      if (cand.size >= PC_DETALLES * 2) break;
+    }
+    const elegidos = [...cand.values()].sort((a, b) => b.suc - a.suc).slice(0, PC_DETALLES);
+    for (const c of elegidos) {
+      const j = await pcPedir(`${PC_API}/producto?id_producto=${c.ean}&array_sucursales=${ids}`, op);
+      await pausa(PC_PAUSA);
+      for (const s of (j && Array.isArray(j.sucursales) ? j.sucursales : [])) {
+        const pp = s.preciosProducto || s;
+        const precio = pcNumero(pp.precioLista) || pcNumero(pp.precio);
+        if (!precio) { cuentas.sinPrecio++; continue }
+        const id = String(s.id || [s.comercioId, s.banderaId, s.sucursalId].join('-'));
+        const com = comercioDe.get(id) || (s.comercioId != null ? String(s.comercioId) : id.split('-')[0]);
+        const v = precio / c.tam;
+        const m = acum.get(r.n); let a = m.get(reg); if (!a) m.set(reg, a = { v: [], vistos: 0, com: new Set() });
+        a.v.push(v); a.vistos++; a.com.add(com); cuentas.validas++;
+      }
+    }
+    hechas++;
+    if (hechas % 100 === 0) log(`Precios Claros: ${hechas} de ${tareas.length} consultas de ingrediente y región`);
+  };
+  // Unos pocos trabajos en paralelo (PC_PARALELO), cada uno con su pausa entre pedidos.
+  let i = 0;
+  // Tope de tiempo (la tarea de GitHub corta a los 25 minutos): primero va GBA, después el resto de las regiones.
+  tareas.sort((x, y) => (x[1] === 'GBA' ? 0 : 1) - (y[1] === 'GBA' ? 0 : 1));
+  await Promise.all(Array.from({ length: PC_PARALELO }, async () => { while (i < tareas.length && Date.now() - inicio < limiteMs) await trabajar(tareas[i++]) }));
+  if (i < tareas.length) log(`Precios Claros: se cortó por tiempo con ${hechas} de ${tareas.length} consultas hechas`);
+  const items = new Map();
+  for (const [n, porRegion] of acum) {
+    const out = new Map();
+    for (const [reg, a] of porRegion) {
+      const bruto = estadistica(a.v.slice());
+      const v = a.v.filter(x => x >= bruto.med / 3 && x <= bruto.med * 3);
+      if (v.length < SEPA_MIN_OBS || a.com.size < SEPA_MIN_COMERCIOS) { if (reg === 'GBA') cuentas.pocos.push(`${n}: ${v.length} obs, ${a.com.size} comercios`); continue }
+      const e = estadistica(v);
+      out.set(reg, { med: e.med, p25: e.p25, p75: e.p75, n: a.vistos, com: a.com.size });
+    }
+    if (out.size) items.set(n, out);
+  }
+  if (!cuentas.validas) throw new Error(`Precios Claros: ningún precio válido (${cuentas.pedidos} pedidos, errores ${JSON.stringify(cuentas.errores)})`);
+  return { fecha: hoy || new Date().toISOString().slice(0, 10), items, cuentas, recurso: 'Precios Claros (consulta por producto)' };
+}
+
 // ---------- Composición ----------
 const redondeoPrecio = (v, b) => redondeo(v, b === 'unidad' && v < 100 ? 2 : 0);
 // Junta INDEC (p) y SEPA (s, r, c) en un solo JSON. indec: salida de armar() o null (se usa lo guardado); sepa: salida de leerSepa() o null.
@@ -686,16 +835,26 @@ async function principal() {
   if (!soloIndec) {
     try {
       let archivo = arg('--archivo-sepa'), recurso = 'archivo local';
-      if (!archivo) { const d = await descargarSepa(); archivo = d.archivo; recurso = d.recurso; limpiar.push(d.carpeta) }
       const t0 = Date.now();
-      sepa = await leerSepa(archivo, mapa);
-      sepa.recurso = recurso;
+      // v20.12: si el ZIP del portal no baja (403 desde GitHub desde el 17/11/2026), los mismos precios salen de Precios Claros.
+      // --fuente preciosclaros va directo a esa API; --fuente zip usa solo el ZIP.
+      const fuente = arg('--fuente') || 'auto';
+      if (!archivo && fuente !== 'zip') {
+        let errZip = null;
+        if (fuente !== 'preciosclaros') { try { const d = await descargarSepa(); archivo = d.archivo; recurso = d.recurso; limpiar.push(d.carpeta) } catch (e) { errZip = e } }
+        if (!archivo) {
+          if (errZip) console.warn('Aviso: el ZIP de SEPA no bajó (' + errZip.message + '); se usan los mismos precios desde Precios Claros');
+          sepa = await leerPreciosClaros(mapa, { hoy, log: m => console.log(m) });
+        }
+      } else if (!archivo) { const d = await descargarSepa(); archivo = d.archivo; recurso = d.recurso; limpiar.push(d.carpeta) }
+      if (!sepa) { sepa = await leerSepa(archivo, mapa); sepa.recurso = recurso }
       if (!sepa.fecha || !/^\d{4}-\d{2}-\d{2}$/.test(sepa.fecha)) throw new Error('El ZIP de SEPA no trae la fecha del día');
       const dias = (Date.parse(hoy) - Date.parse(sepa.fecha)) / 864e5;
       if (!(dias >= -1 && dias <= 14)) throw new Error(`La fecha del archivo de SEPA (${sepa.fecha}) no es de las últimas dos semanas`);
       const c = sepa.cuentas;
       if (process.env.SEPA_DEBUG) console.log('Con pocos datos en GBA: ' + c.pocos.join(' | '));
-      if (c.sinCampos / c.filas > 0.4) throw new Error('Más del 40 % de las líneas de SEPA no tiene 17 columnas: cambió el formato');
+      if (c.pedidos) console.log(`Precios Claros ${sepa.fecha}: ${c.pedidos} pedidos, ${c.sucursales} sucursales de ${c.comercios} comercios, ${c.filas} productos vistos, ${c.validas} precios, ${sepa.items.size} ingredientes${Object.keys(c.errores).length ? ', errores ' + JSON.stringify(c.errores) : ''}`);
+      else if (c.sinCampos / c.filas > 0.4) throw new Error('Más del 40 % de las líneas de SEPA no tiene 17 columnas: cambió el formato');
       console.log(`SEPA ${sepa.fecha}: ${c.filas} filas, ${c.validas} con precio coherente, ${c.sinPrecio} descartadas por precio, ${c.tamano} por tamaño, ${c.sinRegion} sin región, ${sepa.items.size} ingredientes, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     } catch (e) { if (soloSepa) throw e; errores.push('SEPA: ' + e.message); sepa = null }
     finally { for (const c of limpiar) await rm(c, { recursive: true, force: true }).catch(() => {}) }

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { leerSepa, entradasZip, descargarSepa, pedirConReintentos, ESPERAS_SEPA, CABECERAS_NAVEGADOR, controlarFrescura, diasEntre, MAX_DIAS_SIN_SEPA } from '../herramientas/actualizar-precios.mjs';
+import { leerSepa, entradasZip, descargarSepa, pedirConReintentos, ESPERAS_SEPA, CABECERAS_NAVEGADOR, controlarFrescura, diasEntre, MAX_DIAS_SIN_SEPA, leerPreciosClaros, tamanoPresentacion, PC_CABECERAS } from '../herramientas/actualizar-precios.mjs';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const filtro = process.argv[2] || '';
@@ -161,6 +161,44 @@ try {
   const soloIndec = correr(mas(fechaSepa, 40), ['--solo-indec']);
   ok('R6-P-03 con --solo-indec (no se pidió SEPA) la antigüedad de SEPA no hace fallar la tarea', soloIndec.status === 0, ((soloIndec.stdout || '') + (soloIndec.stderr || '')).trim().slice(0, 220));
 } finally { rmSync(dir, { recursive: true, force: true }) }
+
+// ----- v20.12: Precios Claros (la misma base SEPA por producto), con una API simulada y sin red -----
+{
+  const mapaReal = JSON.parse(readFileSync(join(RAIZ, 'datos/precios-mapa.json'), 'utf8'));
+  const mapa = { ...mapaReal, items: mapaReal.items.filter(m => m.n === 'Arroz') };
+  ok('V2012-PC tamaño desde "presentacion": 1.0 kg, 500 gr, 1.5 lt, 6 un', tamanoPresentacion('kg', '1.0 kg') === 1 && Math.abs(tamanoPresentacion('kg', '500.0 gr') - 0.5) < 1e-9 && tamanoPresentacion('l', '1.5 lt') === 1.5 && tamanoPresentacion('unidad', '6.0 un') === 6 && tamanoPresentacion('kg', '1 lt') === null);
+  const visto = { urls: [], cab: null };
+  // 12 sucursales de GBA de 4 comercios, más una de Córdoba que la búsqueda de GBA tiene que descartar.
+  const sucs = [];
+  for (let c = 1; c <= 4; c++) for (let k = 1; k <= 3; k++) sucs.push({ id: `${c}-1-${c * 10 + k}`, comercioId: c, banderaId: 1, sucursalId: String(c * 10 + k), provincia: k === 3 && c === 4 ? 'AR-B' : 'AR-C' });
+  sucs.push({ id: '9-1-99', comercioId: 9, banderaId: 1, sucursalId: '99', provincia: 'AR-X' });
+  const precioDe = (ean, id) => ean === '7790070410138' ? 1500 + Number(id.split('-')[0]) * 100 : ean === '7790070410145' ? 900 : 3000;
+  const fetchFn = async url => {
+    visto.urls.push(url);
+    const u = new URL(url), r = body => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });
+    if (u.pathname.endsWith('/sucursales')) return r({ status: 200, total: sucs.length, sucursales: sucs });
+    if (u.pathname.endsWith('/productos')) return r({ status: 200, productos: [
+      { id: '7790070410138', nombre: 'Arroz Largo Fino 00000 Gallo 1 Kg', marca: 'GALLO', presentacion: '1.0 kg', cantSucursalesDisponible: 12, precioMin: 1600, precioMax: 1900 },
+      { id: '7790070410145', nombre: 'Arroz Largo Fino Dos Hermanos 500 Gr', marca: 'DOS HERMANOS', presentacion: '500.0 gr', cantSucursalesDisponible: 10, precioMin: 900, precioMax: 900 },
+      { id: '7790070410152', nombre: 'Arroz Integral Gallo 1 Kg', marca: 'GALLO', presentacion: '1.0 kg', cantSucursalesDisponible: 12, precioMin: 3000, precioMax: 3000 },
+      { id: '7790070410169', nombre: 'Arroz Largo Fino Bolsa 25 Kg', marca: 'X', presentacion: '25.0 kg', cantSucursalesDisponible: 1, precioMin: 30000, precioMax: 30000 }] });
+    if (u.pathname.endsWith('/producto')) {
+      const ean = u.searchParams.get('id_producto'), ids = u.searchParams.get('array_sucursales').split(',');
+      return r({ status: 200, producto: { id: ean }, sucursales: ids.map(id => ({ id, comercioId: Number(id.split('-')[0]), preciosProducto: { precioLista: precioDe(ean, id) } })) });
+    }
+    return { ok: false, status: 404, text: async () => '' };
+  };
+  const res = await leerPreciosClaros(mapa, { hoy: '2026-11-28', fetchFn: async (url, o) => { visto.cab = o.headers; return fetchFn(url) }, pausa: async () => {}, puntos: { GBA: [[-34.6, -58.38]] } });
+  const g = res.items.get('Arroz') && res.items.get('Arroz').get('GBA');
+  // Gallo 1 kg: 1600 a 1900 por kg en 12 sucursales; Dos Hermanos 500 g a $900 = 1800 por kg; el integral y la bolsa de 25 kg no entran.
+  ok('V2012-PC con la API simulada arma el precio de GBA del arroz como el ZIP: mediana por kg, 24 observaciones y 4 comercios', !!g && g.n === 24 && g.com === 4 && g.med >= 1600 && g.med <= 1900, JSON.stringify(g));
+  ok('V2012-PC descarta lo que el mapa excluye (integral) y los envases fuera de tamaño (25 kg): nunca pide su detalle', !visto.urls.some(x => /id_producto=(7790070410152|7790070410169)/.test(x)));
+  ok('V2012-PC solo usa sucursales de la región: la de Córdoba (AR-X) no entra en GBA', visto.urls.filter(x => /\/producto\?/.test(x)).every(x => !/9-1-99/.test(x)) && res.cuentas.sucursales === 12, String(res.cuentas.sucursales));
+  ok('V2012-PC pide con cabeceras de navegador y Origin del sitio de Precios Claros, y devuelve la fecha de hoy y el recurso', visto.cab === PC_CABECERAS && /preciosclaros/.test(PC_CABECERAS.Origin) && res.fecha === '2026-11-28' && /Precios Claros/.test(res.recurso));
+  let err = '';
+  try { await leerPreciosClaros(mapa, { hoy: '2026-11-28', fetchFn: async () => ({ ok: false, status: 403, text: async () => 'Forbidden' }), pausa: async () => {}, puntos: { GBA: [[-34.6, -58.38]] } }) } catch (e) { err = e.message }
+  ok('V2012-PC si la API también se niega, falla con un mensaje que dice cuántos pedidos y qué respondió (y la tarea conserva lo anterior)', /no respondió con sucursales de GBA/.test(err) && /403/.test(err), err);
+}
 
 if (!corridas) { console.log(`FALLA no hay ninguna prueba que empiece con "${filtro} "`); process.exit(1) }
 console.log(fallas ? `\n${fallas} falla(s) de ${corridas}` : `\n${corridas} pruebas en verde`);
