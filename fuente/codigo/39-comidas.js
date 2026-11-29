@@ -137,13 +137,13 @@ pintarPrincipal(){
   const clase="button "+(pasos.length?"button--soft":"button--primary");
   if(h.length){
     enSemana.hidden=false;
-    enSemana.textContent="📅 "+Comidas.textoEnSemana(h);
+    enSemana.textContent=""+Comidas.textoEnSemana(h);
     enSemana.className=clase;
     agregar.textContent="Agregar otra vez";
     agregar.className="button button--soft"
   }else{
     enSemana.hidden=true;
-    agregar.textContent="📅 Agregar a la semana";
+    agregar.textContent="Agregar a la semana";
     agregar.className=clase
   }
 },
@@ -205,7 +205,7 @@ abrirMenuComida(){
   if(comidaActual.origen==="plato"){
     const it=MisPlatos.loadSaved().find(x=>x.id===comidaActual.id);
     if(!it)return;
-    items=[boton(it.fav?"⭐ Quitar de favoritas":"☆ Favorita","favSaved",it.id),boton("Copiar","copySaved",it.id),boton("Eliminar","delSaved",it.id,"button--danger")];
+    items=[boton(it.fav?"★ Quitar de favoritas":"☆ Favorita","favSaved",it.id),boton("Copiar","copySaved",it.id),boton("Eliminar","delSaved",it.id,"button--danger")];
     if(it.deLaSemana)items.unshift(boton("Guardar en mis comidas","guardarEnMisComidas",it.id,"button--primary"))
   }else{
     const r=(id,texto,clase)=>{
@@ -249,21 +249,21 @@ abrirNutrientesDeIngrediente(nombre,precioPrimero){
 },
 abrirNuevaComida(){
   const opcion=(emoji,texto,desc,accion,attrs)=>{
-    const b=ce("button","tool-button");b.type="button";b.append(ce("span","tool-button__emoji",emoji),ce("span","tool-button__label",texto),ce("span","tool-button__desc",desc));Object.assign(b.dataset,attrs||{
+    const b=ce("button","tool-button");b.type="button";b.append(Iconos.span("tool-button__emoji",emoji),ce("span","tool-button__label",texto),ce("span","tool-button__desc",desc));Object.assign(b.dataset,attrs||{
     });b.addEventListener("click",()=>{
       hoja.cerrar();accion()
     });return b
   };
   const grilla=ce("div","tools-grid nueva-comida");
-  grilla.append(opcion("🍳","Desayuno o merienda","Armala con el método del plato",()=>{
+  grilla.append(opcion("olla","Desayuno o merienda","Armala con el método del plato",()=>{
   },{
     start:"desayuno"
-  }),opcion("🥗","Almuerzo o cena","Armala con el método del plato",()=>{
+  }),opcion("hoy","Almuerzo o cena","Armala con el método del plato",()=>{
   },{
     start:"plato"
-  }),opcion("📝","Escribir receta","Ingredientes y preparación",()=>nuevaRecetaEnBlanco(),{
+  }),opcion("nota","Escribir receta","Ingredientes y preparación",()=>nuevaRecetaEnBlanco(),{
     nuevaReceta:""
-  }),...(loadAiSettings().key?[opcion("✨","Pegar receta con IA","La IA la ordena y vos la revisás",()=>{
+  }),...(loadAiSettings().key?[opcion("chispa","Pegar receta con IA","La IA la ordena y vos la revisás",()=>{
     nuevaRecetaEnBlanco();alternarPanel(document.getElementById("aiRecipeBoton"),true);document.getElementById("aiRecipePanel").scrollIntoView({
       block:"start"
     })
@@ -293,7 +293,7 @@ function comidaTipoDeComida(type){
 function comidaDesdePlato(item){
   const c=item.cooked||0,componentes=[...new Set(Semana.extractIngredients(item).map(x=>String(x).trim()).filter(Boolean))];
   return {
-    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),componentes,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
+    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
   }
 }
 // Una copia del plan (plato con recipeSourceId) cuya receta ya no está: se muestra como receta, con aviso.
@@ -307,7 +307,7 @@ function comidaDesdeCopia(item,aviso){
 function comidaDesdeReceta(r,amounts,enPlan){
   const a=r.amountsTitle&&Object.prototype.hasOwnProperty.call(amounts,r.amountsTitle)?amounts[r.amountsTitle]:null;
   return {
-    tipo:"receta",origen:"receta",id:r.id,nombre:r.title,componentes:MisPlatos.savedRecipeIngredients(r,amounts),etiquetas:["Receta",r.minutes?"⏱ "+r.minutes+" min":"",a&&a.yield?"Rinde "+String(a.yield).replace(".",","):"",enPlan?"📅 En el plan":""].filter(Boolean),fav:false,cocinado:0,enPlan:!!enPlan,fecha:r.updatedAt||r.createdAt||"",aviso:""
+    tipo:"receta",origen:"receta",id:r.id,nombre:r.title,state:null,componentes:MisPlatos.savedRecipeIngredients(r,amounts),etiquetas:["Receta",r.minutes?""+r.minutes+" min":"",a&&a.yield?"Rinde "+String(a.yield).replace(".",","):"",enPlan?"En el plan":""].filter(Boolean),fav:false,cocinado:0,enPlan:!!enPlan,fecha:r.updatedAt||r.createdAt||"",aviso:""
   }
 }
 function ordenarComidas(lista){
@@ -334,11 +334,12 @@ function tarjetaComida(c){
   b.dataset.comidaId=c.id;
   b.dataset.comidaOrigen=c.origen;
   if(c.origen==="receta")b.dataset.recipeId=c.id;
-  b.append(ce("strong","comida-card__nombre",(c.fav?"⭐ ":"")+c.nombre));
+  b.append(ce("strong","comida-card__nombre",(c.fav?"★ ":"")+c.nombre));
   b.append(ce("span","comida-card__componentes",c.componentes.length?c.componentes.join(", "):"Sin ingredientes cargados"));
   const costo=typeof etiquetaCostoComida==="function"?etiquetaCostoComida(c):"",etiq=costo?c.etiquetas.concat([costo]):c.etiquetas;
   if(etiq.length)b.append(ce("span","comida-card__etiquetas",etiq.join(" · ")));
   if(c.aviso)b.append(ce("span","comida-card__aviso",c.aviso));
+  b.append(Platito.el({componentes:c.componentes,state:c.state},44));
   b.setAttribute("aria-label",c.nombre+(c.tipo==="receta"?" (receta)":"")+". Ver detalle");
   return b
 }
@@ -368,7 +369,7 @@ function mostrarDetalleReceta(r){
 // conservarAviso: al repintar después de una acción (Lo cociné, Favorita…) queda a la vista su aviso.
 function pintarDetallePlato(it,conservarAviso){
   const c=comidaDesdePlato(it);
-  pintarCabeceraComida((it.fav?"⭐ ":"")+c.nombre,c.etiquetas.concat(it.recipeSourceId?["Copia de una receta"]:[]),conservarAviso);
+  pintarCabeceraComida((it.fav?"★ ":"")+c.nombre,c.etiquetas.concat(it.recipeSourceId?["Copia de una receta"]:[]),conservarAviso);
   const box=document.getElementById("comidaPlato"),ul=document.getElementById("comidaComponentes"),acts=document.getElementById("comidaPlatoAcciones");
   box.hidden=false;
   // Etapa 28: si la comida es una idea del catálogo, "Qué lleva" trae la cantidad para el hogar y debajo "Cómo se hace" con los pasos.
@@ -397,7 +398,7 @@ function pintarDetallePlato(it,conservarAviso){
   };
   // v19.4 (R5-C-03): "Editar receta" si la comida tiene receta; si no, "Añadir receta".
   acts.hidden=false;
-  acts.replaceChildren(boton("🍽️ Lo comí","cookSaved",it.id),boton("Editar nombre","renameSaved",it.id),boton(comidaTieneReceta(it)?"Editar receta":"Añadir receta","comidaRecetaDe",it.id))
+  acts.replaceChildren(boton("Lo comí","cookSaved",it.id),boton("Editar nombre","renameSaved",it.id),boton(comidaTieneReceta(it)?"Editar receta":"Añadir receta","comidaRecetaDe",it.id))
 }
 // La receta propia que corresponde a una comida (su copia de receta, la que se armó desde su idea o la que tiene su mismo nombre), o null.
 function recetaDeComida(it){

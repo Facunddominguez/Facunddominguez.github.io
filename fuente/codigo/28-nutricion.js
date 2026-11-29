@@ -108,7 +108,7 @@ function nutritionLink(item){
 }
 function recipeNutritionBox(amount){
   const box=ce("div","nutrition-box"),r=recipeNutrition(amount),p=r.perPortion;
-  box.append(ce("p","nutrition-box__title","🥗 Nutrición estimada por porción"));
+  box.append(ce("p","nutrition-box__title","Nutrición estimada por porción"));
   if(!r.used.length){
     box.append(ce("p","screen__hint","Todavía no se puede calcular. "+(r.missing.length?"Revisá: "+r.missing.slice(0,6).join("; ")+".":"Cargá ingredientes con cantidades.")),ce("p","screen__hint",nutritionSourceText()));
     return box

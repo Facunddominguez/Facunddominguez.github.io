@@ -238,7 +238,7 @@ semanaTexto(){
   const s=Compartir.semanaParaCompartir(),lineas=["🍽️ "+s.titulo];
   for(const d of s.dias){
     lineas.push("","*"+d.nombre+"*");
-    for(const [slot,label] of SLOTS)lineas.push(label+": "+(d.comidas[slot]||"—"))
+    for(const [slot,label] of SLOTS)lineas.push({desayuno:"🍳",merienda:"☕",almuerzo:"🥗",cena:"🌙"}[slot]+" "+label+": "+(d.comidas[slot]||"—"))
   }
   if(s.total!==null)lineas.push("","*Total "+formatoPesos(s.total)+"*");
   return lineas.join(NL)
@@ -305,7 +305,7 @@ compartirSemana(como){
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      estado("Imagen descargada 📷")
+      estado("Imagen descargada")
     }catch(e){
       estado("No se pudo descargar la imagen.")
     }
@@ -333,7 +333,7 @@ downloadCanvas(canvas){
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    shareStatus("Imagen descargada 📷")
+    shareStatus("Imagen descargada")
   }catch(e){
     shareStatus("No se pudo descargar la imagen.")
   }

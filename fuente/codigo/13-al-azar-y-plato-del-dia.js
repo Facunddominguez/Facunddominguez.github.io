@@ -122,7 +122,7 @@ platoDelDia(){
   }
   cargarSugerencia(s,dia);
   go("resumen");
-  shareStatus("🍽️ Plato del día · "+AlAzar.todayKey())
+  shareStatus("Plato del día · "+AlAzar.todayKey())
 }
 };
 function pickR(rnd,a){

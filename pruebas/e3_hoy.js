@@ -168,7 +168,7 @@
   // C3-6 Atajos: Sugerime algo y Con lo que tengo; ninguna entrada separada de Plato del día ni de Sugerir al azar
   for (const modo of ["simple", "completo"]) {
     cargar(R.data); localStorage.setItem("miPlatoFacil_uiMode_v1", modo); await abrir(); await irA("hoy");
-    const atajos = [...doc().querySelectorAll("#home .hoy-acciones .button")].filter(visible).map(b => b.textContent.trim().replace(/^\S+\s/, ""));
+    const atajos = [...doc().querySelectorAll("#home .hoy-acciones .button")].filter(visible).map(b => b.textContent.trim());
     // v15.3: "Armar una comida" es una sola tarjeta con sus dos opciones (los mismos data-start).
     const armarOk = visible(q('#home .hoy-acciones [data-start="desayuno"]')) && visible(q('#home .hoy-acciones [data-start="plato"]'));
     const enHoy = [...doc().querySelectorAll("#home .tool-button")].filter(visible).map(b => b.textContent).join(" | ");

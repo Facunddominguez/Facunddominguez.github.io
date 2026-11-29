@@ -319,7 +319,7 @@ function seccionesSelector(h,q){
     recetasNuevas=recetasSinCopia(items).filter(r=>coincide(r.title)).map(r=>{
       let motivo="";
       try{motivo=dietaMotivo(r.title+" "+loadRecipeAmounts()[r.amountsTitle].rows.map(x=>x.name).join(" "))}catch(e){}
-      const b=ce("button","selector-item"+(motivo?" is-apagado":""));b.type="button";b.dataset.selectorReceta=r.id;b.append(ce("span","selector-item__nombre","📖 "+r.title));
+      const b=ce("button","selector-item"+(motivo?" is-apagado":""));b.type="button";b.dataset.selectorReceta=r.id;b.append(ce("span","selector-item__nombre",""+r.title));
       if(motivo)b.append(ce("span","selector-item__motivo",motivo));
       return b
     });
@@ -330,7 +330,7 @@ function seccionesSelector(h,q){
     const yaEstan=new Set(items.map(it=>normalizeSearchText(mealName(it))));
     let ideasD=(data.desayunoCatalog||[]).filter(i=>textoPermitido(textoDeIdea(i))&&coincide(i.text+" "+(i.tags||[]).join(" "))&&!yaEstan.has(normalizeSearchText(i.text)));
     out.push(seccion("Ideas","ideas",ideasD.slice(0,n?20:6).map(i=>{
-      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=i.text;b.append(ce("span","selector-item__nombre","💡 "+i.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((i.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
+      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=i.text;b.append(ce("span","selector-item__nombre",""+i.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((i.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
     }),n?"Ninguna idea coincide.":"No hay ideas de desayuno que no tengan lo que evitás."))
   }
   if(h.slot==="almuerzo"||h.slot==="cena"){
@@ -344,7 +344,7 @@ function seccionesSelector(h,q){
     ideas=ideas.filter(x=>{const k=normalizeSearchText(x.idea.text);if(yaEstan.has(k)||vistas.has(k))return false;vistas.add(k);return true});
     ideas.sort((a,b)=>b.peso-a.peso);
     out.push(seccion("Ideas","ideas",ideas.slice(0,n?20:6).map(x=>{
-      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=x.idea.text;b.append(ce("span","selector-item__nombre","💡 "+x.idea.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((x.idea.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
+      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=x.idea.text;b.append(ce("span","selector-item__nombre",""+x.idea.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((x.idea.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
     }),n?"Ninguna idea coincide.":avisoSinSugerencias()));
     const pocas=dietaAvisoPocas();
     if(pocas)out.at(-1).append(ce("p","screen__hint",pocas))
@@ -365,7 +365,7 @@ function abrirSelector(dia,slot){
   if(!semanaFechada)acciones.append(botonHoja("＋ Armar nueva","button--soft",{
     start:pool,startDay:dia,startSlot:slot
   }));
-  acciones.append(botonHoja("🎲 Sugerime","button--soft",{
+  acciones.append(botonHoja("Sugerime","button--soft",{
     selectorSugerir:""
   }));
   // Etapa 48: el hueco queda marcado "Afuera" (no suma a la lista ni al presupuesto y Armame no lo llena).

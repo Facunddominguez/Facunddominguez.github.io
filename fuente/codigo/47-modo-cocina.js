@@ -177,7 +177,7 @@ pintar(){
   barra.replaceChildren();
   barra.classList.toggle("is-final",ultimo);
   if(ultimo){
-    const comi=boton("🍽️ Lo comí","cocinaLoComi","button--primary");
+    const comi=boton("Lo comí","cocinaLoComi","button--primary");
     comi.id="cocinaLoComi";
     barra.append(comi,boton("Anterior","cocinaAnterior"),boton("Salir","cocinaSalir"))
   }else{

@@ -109,7 +109,7 @@
   cargar({ ...MARCA, ...PRES(200000) }); await abrir();
   ev('openTab("semana")'); await espera(200); ev('ArmameSemana.correr("todo")'); await espera(500);
   const nombres = [];
-  for (const chip of [...doc().querySelectorAll("#planDias .semana-dia-chip")]) { await tocar(chip); nombres.push(...[...doc().querySelectorAll("#planList .hueco__plato")].map(e => e.textContent.replace(/ [⭐📖]+$/u, ""))) }
+  for (const chip of [...doc().querySelectorAll("#planDias .semana-dia-chip")]) { await tocar(chip); nombres.push(...[...doc().querySelectorAll("#planList .hueco__plato")].map(e => e.textContent.replace(/ [★⭐📖]+$/u, ""))) }
   const largos = nombres.filter(n => n.length > 40), ideasEnSemana = nombres.length;
   const bienvenida = JSON.parse(ev(`JSON.stringify(Bienvenida.ideasParaArrancar().map(i => (i.corto || i.text).length))`));
   ok("R4-28-corto en Semana ninguna comida que viene de una idea muestra más de 40 caracteres, y la bienvenida ofrece los nombres cortos",

@@ -13,7 +13,7 @@ buildWeeklyPlanExport(plan,saved,start){
   const sections=DAYS.map(([key,label],i)=>{
     let heading=label;if(date){
       const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()+i,12);heading+=" · "+d.toLocaleDateString("es-AR")
-    }const rows=SLOTS.map(([slot,title])=>{
+    }const rows=SLOTS.map(([slot,title0])=>{const title=({desayuno:"🍳",merienda:"☕",almuerzo:"🥗",cena:"🌙"}[slot]||"")+" "+title0;
       const id=plan[key]&&plan[key][slot],item=id?byId.get(id):null;let content="Sin asignar";if(item){
         assigned++;content="<strong>"+SemanasFechadas.escapePlanExport(item.note||item.title||"Plato")+"</strong>"+(item.note&&item.title?"<p>"+SemanasFechadas.escapePlanExport(item.title)+"</p>":"")+"<ul>"+savedItemLines(item).map(x=>"<li>"+SemanasFechadas.escapePlanExport(x)+"</li>").join("")+"</ul>"
       }else if(id)content="Plato no disponible en los guardados actuales";return "<tr><th scope='row'>"+SemanasFechadas.escapePlanExport(title)+"</th><td>"+content+"</td></tr>"

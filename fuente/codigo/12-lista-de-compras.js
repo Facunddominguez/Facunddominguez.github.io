@@ -562,13 +562,13 @@ function renderCompras(){
       x.precioTxt=precios.porClave.get(x.key)||"";
       x.precioDetalle=precios.porDetalle.get(x.key)||""
     });
-    for(const x of [...lista.filter(x=>!comprasDone[x.key]),...lista.filter(x=>comprasDone[x.key])])box.append(Compras.shoppingRow(x,i++,!!comprasDone[x.key],x.text.endsWith(" · revisá")&&x.suggestion?"💡 "+x.suggestion.text:""));
+    for(const x of [...lista.filter(x=>!comprasDone[x.key]),...lista.filter(x=>comprasDone[x.key])])box.append(Compras.shoppingRow(x,i++,!!comprasDone[x.key],x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
     nodes.push(box)
   }
   if(!pending.length){
     if(items.length)nodes.push(ce("p","screen__hint","No queda nada por comprar."));
     else{
-      const vacio=Interfaz.emptyState("🛒","Todavía no hay nada para comprar","Con comidas en la semana, la lista se arma sola.",{label:"Armar mi semana",key:"comprasArmar",value:"1"});
+      const vacio=Interfaz.emptyState("carrito","Todavía no hay nada para comprar","Con comidas en la semana, la lista se arma sola.",{label:"Armar mi semana",key:"comprasArmar",value:"1"});
       vacio.querySelector("button").className="button button--primary";
       vacio.querySelector("button").addEventListener("click",()=>openTab("semana"));
       nodes.push(vacio)
@@ -580,7 +580,7 @@ function renderCompras(){
     const g=Compras.shoppingGroup("Ya tenés",tenes);
     // Una línea por producto: solo el nombre y su botón (por qué ya lo tenés queda en el título de la fila).
     for(const x of tenes){
-      const nombre=Ingredientes.textoLegible(Compras.nombreCorto(x.name)),fila=Compras.shoppingRow({...x,text:Compras.nombreCorto(x.name),cortar:false,precioTxt:""},i++,!!comprasDone[x.key],""),volver=ce("button","filter-chip shop-item__volver","↩");
+      const nombre=Ingredientes.textoLegible(Compras.nombreCorto(x.name)),fila=Compras.shoppingRow({...x,text:Compras.nombreCorto(x.name),cortar:false,precioTxt:""},i++,!!comprasDone[x.key],""),volver=ce("button","filter-chip shop-item__volver");volver.innerHTML=Iconos.svg("deshacer","ico--sm");
       volver.type="button";
       volver.dataset.volverALista=x.key;
       volver.setAttribute("aria-label","Volver a la lista: "+nombre);

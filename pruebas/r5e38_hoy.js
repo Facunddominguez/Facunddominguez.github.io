@@ -25,7 +25,7 @@
   const rects = orden.map(b => b.getBoundingClientRect()), textos = orden.map(b => b.textContent.trim().replace(/\s+/g, " "));
   const registro = orden[0], desayuno = orden[2];
   ok("R5-H-02 'Ver tu registro de hoy' no lleva flecha y tiene el mismo formato que 'Desayuno o merienda' y 'Almuerzo o cena' (mismas clases y mismo alto)",
-    /^📒 Ver tu registro de hoy$/.test(textos[0]) && !/→/.test(registro.textContent) && registro.className === desayuno.className && registro.className === orden[3].className && Math.abs(rects[0].height - rects[2].height) < 1 && Math.abs(rects[0].height - rects[3].height) < 1 && rects[0].height >= 44, JSON.stringify({ textos, clases: [registro.className, desayuno.className] }));
+    /^Ver tu registro de hoy$/.test(textos[0]) && !/→/.test(registro.textContent) && registro.className === desayuno.className && registro.className === orden[3].className && Math.abs(rects[0].height - rects[2].height) < 1 && Math.abs(rects[0].height - rects[3].height) < 1 && rects[0].height >= 44, JSON.stringify({ textos, clases: [registro.className, desayuno.className] }));
   const enOrden = rects.every((r, i) => i === 0 || r.top > rects[i - 1].top - 1 || (Math.abs(r.top - rects[i - 1].top) < 2 && r.left > rects[i - 1].left));
   const grupos = [...doc().querySelectorAll("#home .hoy-grupo")].map(g => ({ titulo: g.querySelector(".settings-label").textContent, botones: [...g.querySelectorAll("button")].map(b => b.textContent.trim().replace(/\s+/g, " ")) }));
   ok("R5-H-05 debajo del plan del día, los 6 botones son del mismo formato (soft, 44 px o más), van en un orden claro (registro y mañana; armar; ideas) y agrupados por para qué sirven; Mañana abre una hoja con las comidas de mañana y no hay desplegables",

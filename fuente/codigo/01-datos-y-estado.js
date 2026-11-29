@@ -123,7 +123,7 @@ try{
 }catch(e){
 }
 data.menuIdeas=data.menuCatalog.map(x=>x.text);
-const PANTRY=[["pollo","🍗 Pollo",["pollo"]],["carne","🥩 Carne",["carne","hamburguesa"]],["pescado","🐟 Pescado / atún",["pescado","atun","merluza","salmon","filet","sardina","caballa"]],["huevo","🥚 Huevos",["huevo","tortilla","omelette","revuelto"]],["queso","🧀 Queso",["queso"]],["yogur","🥛 Yogur",["yogur"]],["lentejas","🟤 Lentejas",["lenteja","lentejas","legumbres"]],["garbanzos","🟡 Garbanzos",["garbanzo","garbanzos","legumbres","hummus"]],["porotos","🫘 Porotos",["poroto","porotos","legumbres"]],["arvejas","🟢 Arvejas",["arvejas","legumbres"]],["arroz","🍚 Arroz",["arroz","risotto"]],["fideos","🍝 Fideos / pasta",["fideos","pastas","noquis"]],["papa","🥔 Papa",["papa","pure"]],["batata","🍠 Batata",["batata"]],["pan","🍞 Pan",["pan","sandwich"]],["maiz","🌽 Maíz / tortilla",["maiz","tortilla","tacos","wrap"]],["quinoa","🌾 Quinoa",["quinoa","bowl"]],["tomate","🍅 Tomate",["tomate"]],["hojas","🥬 Hojas verdes",["lechuga","rucula","ensalada","espinaca"]],["zanahoria","🥕 Zanahoria",["zanahoria"]],["calabaza","🎃 Calabaza / zapallo",["calabaza","zapallo"]],["brocoli","🥦 Brócoli",["brocoli"]],["palta","🥑 Palta",["palta"]],["zapallito","🫑 Zapallito",["zapallito"]]];
+const PANTRY=[["pollo","Pollo",["pollo"]],["carne","Carne",["carne","hamburguesa"]],["pescado","Pescado / atún",["pescado","atun","merluza","salmon","filet","sardina","caballa"]],["huevo","Huevos",["huevo","tortilla","omelette","revuelto"]],["queso","Queso",["queso"]],["yogur","Yogur",["yogur"]],["lentejas","Lentejas",["lenteja","lentejas","legumbres"]],["garbanzos","Garbanzos",["garbanzo","garbanzos","legumbres","hummus"]],["porotos","Porotos",["poroto","porotos","legumbres"]],["arvejas","Arvejas",["arvejas","legumbres"]],["arroz","Arroz",["arroz","risotto"]],["fideos","Fideos / pasta",["fideos","pastas","noquis"]],["papa","Papa",["papa","pure"]],["batata","Batata",["batata"]],["pan","Pan",["pan","sandwich"]],["maiz","Maíz / tortilla",["maiz","tortilla","tacos","wrap"]],["quinoa","Quinoa",["quinoa","bowl"]],["tomate","Tomate",["tomate"]],["hojas","Hojas verdes",["lechuga","rucula","ensalada","espinaca"]],["zanahoria","Zanahoria",["zanahoria"]],["calabaza","Calabaza / zapallo",["calabaza","zapallo"]],["brocoli","Brócoli",["brocoli"]],["palta","Palta",["palta"]],["zapallito","Zapallito",["zapallito"]]];
 const PANKEY="miPlatoFacil_pantry";
 const state={
   type:"",day:"",fruta:null,bfprot:null,bfcarb:null,grasa:null,pre:null,snack:null,verduras:[],almidones:[],proteinas:[],legCarb:[],legProt:[],replaceCarb:false,replaceProt:false,customPortions:null,nombreSugerido:""
@@ -134,7 +134,7 @@ let stack=["home"],editReturn=false,portionEditReturn=false,pStart=null,pMoved=f
 },pantrySel=[],frutaForma="Entera",armadoFecha=null;
 const expandedSaved=new Set();
 const DAYS=[["lunes","Lunes"],["martes","Martes"],["miercoles","Miércoles"],["jueves","Jueves"],["viernes","Viernes"],["sabado","Sábado"],["domingo","Domingo"]];
-const SLOTS=[["desayuno","🍳 Desayuno"],["merienda","☕ Merienda"],["almuerzo","🥗 Almuerzo"],["cena","🌙 Cena"]];
+const SLOTS=[["desayuno","Desayuno"],["merienda","Merienda"],["almuerzo","Almuerzo"],["cena","Cena"]];
 function slotPool(slot){
   return (slot==="desayuno"||slot==="merienda")?"desayuno":"plato"
 }

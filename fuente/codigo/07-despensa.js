@@ -68,15 +68,15 @@ renderPantryResults(){
   const have=MarcasDespensa.pantryHaveCount();
   if(!have){
     if(hint)hint.textContent="Marcá lo que tenés y te muestro qué cocinar.";
-    cont.replaceChildren(Interfaz.emptyState("🧊","Elegí tus ingredientes","Te muestro ideas que los usan."));
+    cont.replaceChildren(Interfaz.emptyState("heladera","Elegí tus ingredientes","Te muestro ideas que los usan."));
     return
   }
   const res=pantryMatches();
   if(hint)hint.textContent="Tenés "+have+" ingrediente"+(have===1?"":"s")+" en la despensa.";
   const link=document.getElementById("pantryIdeasLink");
-  if(link)link.textContent="💡 Ver ideas con lo que tenés"+(res.length?" ("+res.length+")":"");
+  if(link)link.textContent="Ver ideas con lo que tenés"+(res.length?" ("+res.length+")":"");
   if(!res.length){
-    cont.replaceChildren(Interfaz.emptyState("🤔","Sin coincidencias","No encontré ingredientes seleccionados mencionados en los títulos del menú. Probá con otra selección."));
+    cont.replaceChildren(Interfaz.emptyState("buscar","Sin coincidencias","No encontré ingredientes seleccionados mencionados en los títulos del menú. Probá con otra selección."));
     return
   }
   const ul=ce("ul","menu-list");
