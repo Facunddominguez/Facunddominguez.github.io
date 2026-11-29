@@ -484,7 +484,7 @@ function go(id){
 }
 // Pestañas de la barra inferior y la pantalla de inicio de cada una. La barra está en 32-pestanas.js.
 const TABS={
-  hoy:{root:"home",label:"Hoy"},semana:{root:"plan",label:"Semana"},compras:{root:"compras",label:"Compras"},miscomidas:{root:"misplatos",label:"Comidas"},mas:{root:"home",label:"Más"}
+  hoy:{root:"home",label:"Hoy"},semana:{root:"plan",label:"Semana"},compras:{root:"compras",label:"Lista"},miscomidas:{root:"misplatos",label:"Recetas"},mas:{root:"home",label:"Más"}
 };
 let activeTab="hoy";
 // En Comidas, Ideas es la otra mitad del segmento "Mis comidas | Ideas": no muestra "← Comidas". Igual la Despensa en

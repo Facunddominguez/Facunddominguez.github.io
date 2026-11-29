@@ -27,7 +27,7 @@ var resetTabs=null;
     // Si se llegó a la portada desde otra pestaña (por ejemplo, con "Armar otro plato"), es Hoy.
     if(stack.at(-1)==="home"&&Armado.activeTabRoot()!=="home")activeTab="hoy";
     home.dataset.homeTab=activeTab==="mas"?"mas":"hoy";
-    bar.querySelectorAll("button").forEach(b=>{
+    document.querySelectorAll("[data-section-tab]").forEach(b=>{
       if(b.dataset.sectionTab===activeTab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")
     });
     const [title,hint]=homeTexts();
@@ -100,9 +100,10 @@ var resetTabs=null;
     })
   }
   openTab=switchTab;
-  bar.addEventListener("click",e=>{
-    const b=e.target.closest("[data-section-tab]");
-    if(b)switchTab(b.dataset.sectionTab)
+  // N-02 (Ronda 7): Más es un botón redondo del encabezado, no una pestaña de la barra; abre la misma pantalla de siempre.
+  for(const b of [bar,document.getElementById("masBoton")])b.addEventListener("click",e=>{
+    const t=e.target.closest("[data-section-tab]");
+    if(t)switchTab(t.dataset.sectionTab)
   });
   const observer=new MutationObserver(records=>{
     if(!switching&&records.some(r=>r.target!==theme))paint()
