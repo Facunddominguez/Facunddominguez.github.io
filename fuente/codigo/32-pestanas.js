@@ -1,4 +1,4 @@
-// Mi Plato Fácil · Barra de pestañas: Hoy, Semana, Comidas, Compras y Más.
+// Mi Plato Fácil · Barra de pestañas: Hoy, Semana, Lista y Recetas (y Más, el botón redondo del encabezado).
 // Parte 33: los archivos se unen en orden según su número, que define el orden de arranque.
 // Cada pestaña recuerda su recorrido (por ejemplo, un plato a medio armar). Tocar la pestaña activa,
 // o el botón de arriba, vuelve a su pantalla de inicio. Las pestañas no guardan nada en el dispositivo.
@@ -19,9 +19,7 @@ var resetTabs=null;
   }
   function homeTexts(){
     if(activeTab==="mas")return ["Más","Tu rutina, tus preferencias y tus datos."];
-    return ["Hoy · "+new Date().toLocaleDateString("es-AR",{
-      weekday:"long",day:"numeric",month:"long"
-    }),Hoy.todayHint()]
+    return [Hoy.fechaCorta(),Hoy.todayHint()]
   }
   function paint(){
     // Si se llegó a la portada desde otra pestaña (por ejemplo, con "Armar otro plato"), es Hoy.
@@ -32,7 +30,7 @@ var resetTabs=null;
     });
     const [title,hint]=homeTexts();
     home.querySelector(".screen__kicker").textContent=title;
-    home.querySelector(".screen__title").textContent=title;
+    home.querySelector(".screen__title").textContent=activeTab==="mas"?title:Hoy.tituloDelDia();
     home.querySelector(".screen__hint").textContent=hint;
     theme.classList.toggle("is-hidden",!(stack.at(-1)==="home"&&activeTab==="mas"));
     el.homeTop.classList.toggle("is-visible",!Armado.esRaizDePestana(stack.at(-1)));
