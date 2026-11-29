@@ -580,7 +580,7 @@ function renderCompras(){
     const g=Compras.shoppingGroup("Ya tenés",tenes);
     // Una línea por producto: solo el nombre y su botón (por qué ya lo tenés queda en el título de la fila).
     for(const x of tenes){
-      const nombre=Ingredientes.textoLegible(Compras.nombreCorto(x.name)),fila=Compras.shoppingRow({...x,text:Compras.nombreCorto(x.name),cortar:false,precioTxt:""},i++,!!comprasDone[x.key],""),volver=ce("button","filter-chip shop-item__volver","Volver");
+      const nombre=Ingredientes.textoLegible(Compras.nombreCorto(x.name)),fila=Compras.shoppingRow({...x,text:Compras.nombreCorto(x.name),cortar:false,precioTxt:""},i++,!!comprasDone[x.key],""),volver=ce("button","filter-chip shop-item__volver");volver.innerHTML=Iconos.svg("deshacer","ico--sm");
       volver.type="button";
       volver.dataset.volverALista=x.key;
       volver.setAttribute("aria-label","Volver a la lista: "+nombre);

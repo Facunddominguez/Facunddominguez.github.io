@@ -240,6 +240,8 @@ const dominios = new Map(), dependencias = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const archivo = join(dir, e.name), rel = relative(RAIZ, archivo).replace(/\\/g, '/');
     if (e.isDirectory()) { recorrer(archivo); continue }
+    // Los textos de licencia de las fuentes (fuente/fuentes/*.txt) citan la dirección de la licencia; la app no los carga ni pide nada.
+    if (/^fuente\/fuentes\/[^/]+\.txt$/.test(rel)) continue;
     // Los espacios de nombres de XML (por ejemplo, el de SVG) son identificadores, no direcciones: no se piden.
     const texto = readFileSync(archivo, 'utf8').replace(/https?:\/\/www\.w3\.org\/(2000\/svg|1999\/xlink|1999\/xhtml|2000\/xmlns\/?|XML\/1998\/namespace)\b/g, '');
     for (const m of texto.matchAll(/(?:https?|wss?):\/\/([a-zA-Z0-9.-]+)|["'`(]\/\/([a-zA-Z0-9-]+\.[a-zA-Z0-9.-]+)/g)) { const d = (m[1] || m[2]).toLowerCase(); if (!dominios.has(d)) dominios.set(d, rel) }

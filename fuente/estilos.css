@@ -3855,7 +3855,7 @@ body:has(#gustoPregunta:not(.gusto-pregunta--cocina)){padding-bottom:72px}
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:500;font-display:swap;src:url(__FUENTE_FRAUNCES_500__) format("woff2")}
 
 /* Base: un solo fondo papel, letra del sistema para el cuerpo y Fraunces para los títulos (V-01, V-02, V-04). */
-body{background:var(--papel);color:var(--tinta);font-size:15px;line-height:1.45}
+body{background:var(--papel);color:var(--tinta)}
 .app-header{background:var(--papel-vidrio);border:0;box-shadow:none}
 .screen__title,.brand__title .wordmark-facil,.serif{font-family:var(--serif)}
 .screen__title{font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.6px;margin:0 0 10px;color:var(--tinta)}
@@ -3933,3 +3933,6 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #home>.screen__kicker{color:var(--secundario)}
 #home.is-active{padding:0;border-left:0;background:transparent}
 .compras-agregar{border:1.5px solid var(--linea);border-radius:18px;background:var(--superficie);padding:14px}
+#comprasList .shop-item{min-height:46px}
+#comprasList .shop-item{padding:0 0 0 4px;line-height:1.25}
+#planAviso .filter-chip,.semana-aviso__detalle>summary{min-height:44px}

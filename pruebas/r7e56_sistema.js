@@ -114,6 +114,8 @@
   ok("R7-V-06 los segmentos son proporcionales a los grupos: verdura, proteína y almidón de una comida simple (suma 1)", Math.abs(pr.suma - 1) < 0.001 && pr.w.verdura > 0 && pr.w.proteina > 0 && pr.w.almidon > 0 && pr.w.fruta === 0 && pr.segs.length === 3, prop);
   const fruta = JSON.parse(ev(`JSON.stringify(Platito.pesos({ componentes: ["Banana"] }))`));
   ok("R7-V-06 una comida solo de fruta es un anillo de un solo grupo (fruta 100 %)", fruta.fruta === 1 && fruta.verdura === 0, JSON.stringify(fruta));
+  const armado = JSON.parse(ev(`JSON.stringify(Platito.pesos({ componentes: ["Tomate", "Arroz", "Pollo", "Banana"], state: { type: "plato", verduras: ["Tomate"], almidones: ["Arroz"], proteinas: ["Pollo"], day: "Día libre" } }))`));
+  ok("R7-V-06 un plato armado con el método del plato respeta sus proporciones (mitad verduras, un cuarto almidón y un cuarto proteína) y la fruta pesa poco", armado.verdura > armado.almidon && Math.abs(armado.almidon - armado.proteina) < 0.001 && armado.verdura > 1.9 * armado.almidon && armado.fruta > 0 && armado.fruta < armado.almidon, JSON.stringify(armado));
   ev('openTab("miscomidas")'); await espera(200);
   const col = ev('getComputedStyle(document.querySelector(".platito__seg--verdura")).stroke');
   ok("R7-V-06 los segmentos usan los colores de los grupos (verdura #4F7A3A)", col === H.rgb("#4F7A3A"), col);

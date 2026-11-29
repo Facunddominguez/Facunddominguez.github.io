@@ -24,12 +24,13 @@ pesos(it){
   if(tiene(data.legumbres)&&!st)w.proteina=1;
   if(g.includes("fruta")||tiene(data.frutas))w.fruta=1;
   // Un plato armado con el método del plato: las proporciones reales (mitad verduras, un cuarto y un cuarto).
-  if(st&&st.type!=="desayuno"&&Array.isArray(st.verduras)){
+  if(st&&st.type==="plato"&&Array.isArray(st.verduras)){
     try{
       const base=st.day==="Día de entrenamiento"?{vegetables:"1/3",carbs:"1/3",protein:"1/3"}:{vegetables:"1/2",carbs:"1/4",protein:"1/4"},por=st.customPortions&&typeof st.customPortions==="object"?{...base,...st.customPortions}:base;
       if(w.verdura)w.verdura=frac(por.vegetables)||w.verdura;
       if(w.almidon)w.almidon=frac(por.carbs)||w.almidon;
-      if(w.proteina)w.proteina=frac(por.protein)||w.proteina
+      if(w.proteina)w.proteina=frac(por.protein)||w.proteina;
+      if(w.fruta)w.fruta=0.15
     }catch(e){}
   }
   const suma=w.verdura+w.proteina+w.almidon+w.fruta;
