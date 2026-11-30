@@ -311,8 +311,12 @@ shoppingRow(x,i,checked,detail){
   // Ronda 7 (L-03): el nombre en semibold, lo que se compra debajo en gris y el precio a la derecha.
   const base=typeof Estacion!=="undefined"?Estacion.conEjemplos(Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)):Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text),k=base.indexOf(": ");
   const extra=x.precioTxt?(imp?imp[1]:x.precioTxt):"",cant=[k>0?base.slice(k+2):"",extra.replace(/[\s·]+$/,"")].filter(Boolean).join(" · ");
-  lab.append(ce("span","shop-item__nombre",k>0?base.slice(0,k):base));
+  // Los separadores (": " y " · ") van en spans ocultos para la vista pero presentes en el texto: lo que se copia, se lee con un lector de pantalla
+  // y miran las pruebas sigue siendo "Papa: 1,2 kg · ≈ $1.555".
+  lab.append(ce("span","shop-item__titulo",k>0?base.slice(0,k):base));
+  if(k>0)lab.append(ce("span","sr-only",": "));
   if(cant)lab.append(ce("span","shop-item__cantidad",cant));
+  if(x.precioTxt&&k>0)lab.append(ce("span","sr-only",extra.replace(/[\s·]+$/,"")?" ":" · "));
   if(imp)lab.append(ce("span","shop-item__precio",imp[2]));
   // v20.11 (R6-E-03): lo de estación lleva la marca "de estación". Va como ::after del texto (CSS), así el texto de la fila
   // (el que se copia, se comparte y miran las pruebas) no cambia.
@@ -618,6 +622,7 @@ function renderCompras(){
     nodes.push(box)
   }
   cont.replaceChildren(...nodes);
+  {const barra=document.getElementById("comprasBarra");if(barra)barra.hidden=!items.length}
   // Ronda 7 (L-05): la barra fija con el total, "N en el carrito · M por buscar · precios del dd/mm" y Terminé.
   {
     const bt=document.getElementById("comprasBarraTotal"),be=document.getElementById("comprasBarraEstado");

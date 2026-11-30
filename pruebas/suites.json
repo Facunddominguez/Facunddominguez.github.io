@@ -89,6 +89,7 @@
     "r7e56_sistema.js",
     "r7e57_navegacion.js",
     "r7e58_hoy.js",
-    "r7e59_semana.js"
+    "r7e59_semana.js",
+    "r7e60_lista.js"
   ]
 }

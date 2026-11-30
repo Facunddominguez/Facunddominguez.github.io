@@ -27,7 +27,7 @@
   T.ok("E2b volver a guardar la receta no pierde el vínculo", loadRecipeDetails()[id].amountsTitle === "receta:" + id);
   asignarRecetaAlPlan(id, "lunes", "almuerzo", true);
   go("compras"); await wait(50);
-  T.ok("E3 receta propia asignada aparece en Compras con cantidades", R.renderedRows().includes("Papa: 300 g") && R.renderedRows().includes("Cebolla: 1 unidad"), R.renderedRows().join(" | "));
+  T.ok("E3 receta propia asignada aparece en Compras con cantidades", R.renderedRows().includes("Papa: 300 g") && R.renderedRows().includes("Cebolla: 1 mediana"), R.renderedRows().join(" | "));
   go("ingredientes"); await reopen();
   T.ok("E4a al reabrir, el editor mantiene la receta elegida", sel.value === "receta:" + id && document.querySelector("#amountRows [data-amount-name]").value === "Papa");
   document.querySelector("#amountRows [data-amount-quantity]").value = "400";

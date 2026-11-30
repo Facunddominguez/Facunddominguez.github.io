@@ -97,8 +97,8 @@
     if (!H.visible(q(sel)) || visibles.length) pies.push(n + ": " + visibles.map(b => b.textContent.trim()).join(","));
   }
   await irCompras();
-  ok("R5-K-06 en el pie de las subsecciones del menú ⋯ de Compras (Compras realizadas, Mis precios, Costo de una receta y Presupuesto) no hay 'Compartir', 'Copiar lista' ni 'Ver la semana'; en la lista sigue 'Compartir lista'",
-    pies.length === 0 && !doc().querySelector("[data-share-compras],[data-copy-compras],[data-back-plan]") && botonesVisibles($("compras"), /^Compartir lista$/).length === 1, pies.join(" | "));
+  ok("R5-K-06 en el pie de las subsecciones del menú ⋯ de Compras (Compras realizadas, Mis precios, Costo de una receta y Presupuesto) no hay 'Compartir', 'Copiar lista' ni 'Ver la semana'; en la lista sigue el botón redondo de Compartir",
+    pies.length === 0 && !doc().querySelector("[data-share-compras],[data-copy-compras],[data-back-plan]") && !!doc().querySelector('#compras [data-compras-compartir]') && /Compartir/.test(doc().querySelector('#compras [data-compras-compartir]').getAttribute('aria-label')) /* Ronda 7 (L-01): Compartir es un botón redondo con aria-label */, pies.join(" | "));
 
   // R5-K-05: "Compras realizadas" abre su contenido directo, sin otro desplegable.
   await herr("realizadas");
