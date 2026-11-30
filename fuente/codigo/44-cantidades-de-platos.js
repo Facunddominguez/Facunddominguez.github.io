@@ -279,6 +279,26 @@ function envasar(nombre,units){
   else texto=n+" "+plural+" de "+textoNumeroEnvase(e.tam)+" "+(e.ut||(e.u==="g"?"g":e.u==="ml"?"ml":"unidades"));
   return {texto,units:new Map([[e.u==="g"?"g":e.u,total]]),envases:n}
 }
+// Ronda 7 (L-02): lo que se compra por unidad, en unidades enteras ("3 medianas", "1 cabeza", "2 atados"). Solo cambia el texto de la fila:
+// el precio y el presupuesto se calculan con las cantidades exactas. units: Map unidad→cantidad. Devuelve {texto, n} o null si la fila no tiene
+// unidades (una cantidad en gramos o en envases ya es entera).
+function compraEnteros(nombre,units){
+  if(!units||!units.size)return null;
+  let u=0,g=0;
+  for(const [un,q] of units){
+    const i=Ingredientes.unitInfo(un);
+    if(i.dim==="unidad")u+=q;
+    else if(i.dim==="masa")g+=q*i.factor;
+    else return null
+  }
+  if(!(u>0))return null;
+  const e=(datosEnvases().unidadesDeCompra||[]).find(x=>nombreEmpiezaCon(nombre,x.n))||null,pu=pesoUnidadCurado(nombre)||(e?e.g:null);
+  let n;
+  if(g>0&&!pu)n=Math.ceil(u-1e-9)+1;
+  else if(e)n=Math.max(1,Math.ceil((u*(pu||e.g)+g)/e.g-1e-9));
+  else n=Math.max(1,Math.ceil(u+(g>0?g/pu:0)-1e-9));
+  return {texto:n+" "+(n===1?(e?e.s:"unidad"):(e?e.p:"unidades")),n}
+}
 // Personas por hogar (Preferencias) y básicos de alacena (Despensa).
 function renderHogar(){
   const sel=document.getElementById("hogarPersonas");

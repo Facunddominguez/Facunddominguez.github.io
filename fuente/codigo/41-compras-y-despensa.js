@@ -80,6 +80,20 @@ document.addEventListener("click",e=>{
   if(!b)return;
   const d=b.dataset;
   if(d.comprasMenu!==undefined)return ComprasDespensa.abrirMenuCompras();
+  if(d.comprasPeriodoAbrir!==undefined){
+    // Ronda 7 (L-01): las 3 opciones de siempre, en una hoja.
+    const caja=ce("div","hueco-hoja__acciones"),actual=Compras.periodoActual();
+    for(const [v,t] of [["esta","Esta semana"],["proxima","La semana que viene"],["dos","Las dos"]]){
+      const b=ce("button","button "+(v===actual?"button--primary":"button--secondary"),t);
+      b.type="button";
+      b.dataset.comprasPeriodo=v;
+      b.setAttribute("aria-pressed",String(v===actual));
+      b.addEventListener("click",()=>hoja.cerrar());
+      caja.append(b)
+    }
+    hoja.abrir({titulo:"Comprar para",contenido:[caja],botones:[],foco:false});
+    return
+  }
   if(d.comprasPeriodo)return Compras.elegirPeriodo(d.comprasPeriodo);
   if(d.comprasCompartir!==undefined)return Compras.shareCompras();
   if(d.volverALista){

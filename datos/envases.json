@@ -258,5 +258,7 @@
     "Acelga": 100,
     "Remolacha": 80
   },
-  "_porcionVerdura": "Gramos de una porción común por persona de cada verdura (Etapa 23). Reemplaza el reparto en partes iguales del medio plato, que daba 65 g de lechuga y de tomate."
+  "_porcionVerdura": "Gramos de una porción común por persona de cada verdura (Etapa 23). Reemplaza el reparto en partes iguales del medio plato, que daba 65 g de lechuga y de tomate.",
+  "unidadesDeCompra": [{"n": "Cebolla", "s": "mediana", "p": "medianas", "g": 150}, {"n": "Tomate", "s": "mediano", "p": "medianos", "g": 150}, {"n": "Zanahoria", "s": "mediana", "p": "medianas", "g": 100}, {"n": "Pepino", "s": "mediano", "p": "medianos", "g": 250}, {"n": "Morrón", "s": "mediano", "p": "medianos", "g": 200}, {"n": "Papa", "s": "mediana", "p": "medianas", "g": 200}, {"n": "Batata", "s": "mediana", "p": "medianas", "g": 250}, {"n": "Remolacha", "s": "mediana", "p": "medianas", "g": 150}, {"n": "Brócoli", "s": "cabeza", "p": "cabezas", "g": 400}, {"n": "Repollo", "s": "cabeza", "p": "cabezas", "g": 1000}, {"n": "Coliflor", "s": "cabeza", "p": "cabezas", "g": 800}, {"n": "Ajo", "s": "cabeza", "p": "cabezas", "g": 50}, {"n": "Espinaca", "s": "atado", "p": "atados", "g": 300}, {"n": "Acelga", "s": "atado", "p": "atados", "g": 400}, {"n": "Rúcula", "s": "atado", "p": "atados", "g": 100}],
+  "_unidadesDeCompra": "Ronda 7 (L-02): cómo se cuenta lo que se compra por unidad (n = nombre, s/p = singular y plural, g = gramos que pesa una). La lista redondea hacia arriba a unidades enteras ('3 medianas', '1 cabeza'); el detalle exacto queda en la ficha (ⓘ). Solo cambia el texto: el costo y el presupuesto se calculan con las cantidades exactas."
 }

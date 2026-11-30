@@ -3997,6 +3997,33 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .hoy-otra{display:flex;justify-content:center;margin:10px 0 28px}
 #home[data-home-tab="mas"] .today__costo,#home[data-home-tab="mas"] .hoy-otra,#home[data-home-tab="mas"] .hoy-cabeza .today__entreno{display:none!important}
 .home-button{min-height:44px;padding:7px 14px;font-size:14px}
+
+/* Ronda 7 · Etapa 60: Lista. Etiqueta del día, "La lista", compartir redondo, píldora del período, filas de 56 px, "En el carrito" y la barra fija con el total. */
+#compras{padding-bottom:calc(96px + var(--section-nav-h))}
+.lista-cabeza .screen__title{margin:2px 0 12px}
+.pildora{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 8px;padding:0 16px;border:0;border-radius:999px;background:var(--tinta);color:var(--papel);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pildora .ico{stroke:currentColor}
+#compras .compras-controles{margin:0 0 6px}
+#compras .interruptor span{font-size:14px;color:var(--secundario)}
+#compras .compras-presupuesto{margin:6px 0;border:0;border-radius:14px;background:var(--nota);color:var(--on-nota)}
+#comprasSummary{display:none}
+#comprasList .compras-seccion__titulo{margin:18px 0 2px;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--secundario)}
+#comprasList .shop-item{min-height:56px;gap:12px;padding:6px 0 6px 2px;border-bottom:1px solid var(--linea);font-size:16px}
+#comprasList .shop-item input{flex:0 0 26px;width:26px;height:26px}
+#comprasList .shop-item>label{display:grid;flex:1 1 auto;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;min-width:0;line-height:1.25}
+.shop-item__nombre{grid-column:1;font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.shop-item__cantidad{grid-column:1;color:var(--secundario);font-size:14px;overflow-wrap:anywhere}
+#comprasList .shop-item>label .shop-item__precio{grid-column:2;grid-row:1 / span 2;align-self:center;font-weight:600;font-size:15px;white-space:nowrap}
+#comprasList .shop-item>label[data-de-estacion] .shop-item__cantidad::after{content:" · de estación";color:var(--gt-verdura);font-weight:600}
+#comprasList .shop-item>label[data-de-estacion]:not(:has(.shop-item__cantidad))::after{grid-column:1;content:"de estación";display:block;padding:0;border:0;background:none;color:var(--gt-verdura);font-size:13px;font-weight:600}
+#comprasList .is-done .shop-item__nombre{text-decoration:line-through;color:var(--secundario)}
+.compras-seccion--carrito .compras-seccion__titulo{color:var(--gt-verdura)}
+.compras-barra{position:fixed;left:0;right:0;bottom:var(--section-nav-h);z-index:44;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(14px,calc((100vw - 560px)/2 + 14px));background:var(--tinta);color:var(--papel)}
+.compras-barra__texto{display:flex;flex-direction:column;min-width:0}
+.compras-barra__total{font-family:var(--serif);font-size:22px;line-height:1.1}
+.compras-barra__estado{font-size:13px;line-height:1.3;opacity:1}
+.compras-barra .button{flex:none;width:auto;min-width:110px;margin:0}
+[data-theme="dark"] .compras-barra .button--primary{border-color:var(--accion)}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/></symbol><symbol id="i-semana" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6.2l1.4 1.4L7 5.2M3.5 12.2l1.4 1.4L7 11.2M3.5 18.2l1.4 1.4L7 17.2"/></symbol><symbol id="i-recetas" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.500.5 8 2 1.500-1.500 4-2 8-2v-13c-4 0-6.500.5-8 2z"/><path d="M12 6.500v13"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-compartir" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.200 10.800l7.600-3.600M8.200 13.200l7.600 3.600"/></symbol><symbol id="i-puntos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="19" cy="12" r="1.300"/></symbol><symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-olla" viewBox="0 0 24 24"><path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2.500 11h19M9 7.500c0-1 1-1.500 1-2.500M14 7.500c0-1 1-1.500 1-2.500"/></symbol><symbol id="i-dado" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"/></symbol><symbol id="i-heladera" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M6 10h12M9 6.500v1.500M9 13v3"/></symbol><symbol id="i-registro" viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-plata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.500 9.200c-.5-.8-1.400-1.200-2.500-1.200-1.400 0-2.500.7-2.500 1.800 0 2.700 5 1.400 5 4.200 0 1.100-1.100 1.900-2.500 1.900-1.200 0-2.100-.5-2.600-1.400M12 6.500v11"/></symbol><symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.200v.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.01"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol><symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></symbol><symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6.500 8v8M17.500 8v8M3.500 10v4M20.500 10v4M6.500 12h11"/></symbol><symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-datos" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol><symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></symbol><symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 3l1.800 5.200L18 10l-5.200 1.800L11 17l-1.800-5.200L4 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/></symbol><symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.200"/></symbol><symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17v.01"/></symbol><symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2.500l2 11h10l2-8H7"/><circle cx="9.500" cy="19" r="1.300"/><circle cx="17" cy="19" r="1.300"/></symbol><symbol id="i-caja" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v10l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v10"/></symbol><symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-basura" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13"/></symbol><symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.500 19c.5-3.500 3-5.500 5.500-5.500s5 2 5.500 5.500"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 13.600c2.300 0 3.700 1.800 4 4.400"/></symbol><symbol id="i-objetivo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-descanso" viewBox="0 0 24 24"><path d="M5 18c8 1 14-5 14-13C11 5 5 10 5 18z"/><path d="M5 18l8-8"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol><symbol id="i-prohibido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 3.500h10l4 4v13H5z"/><path d="M9 12h6M9 16h6"/></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-4"/></symbol></svg><div class="app-shell"><header class="app-header"><div class="app-header__row"><div class="brand"><div><h1 class="brand__title" aria-label="Mi Plato Fácil"><span class="wordmark-mi">mi</span> plato <span class="wordmark-facil">fácil</span></h1></div></div><button class="home-button" id="homeTop" type="button">Inicio</button><button type="button" class="redondo" id="masBoton" data-section-tab="mas" aria-label="Más" title="Más"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button></div></header><main id="appMain">
 <section class="screen card is-active" id="home"><div class="hoy-cabeza"><p class="screen__kicker">Hoy</p><div class="today__entreno" id="todayEntreno"></div></div><h2 class="screen__title">Hoy</h2><p class="today__costo" id="todayCosto" hidden></p><p class="screen__hint"></p><div class="today" id="todayPanel"><p class="today__primera" id="todayPrimera" hidden></p><div class="today__rows" id="todayRows"></div><div class="hoy-avisos" id="hoyAvisos" hidden></div><p class="screen__hint today__status" id="todayStatus" aria-live="polite"></p><p class="respaldo-aviso" id="todayRespaldo" hidden></p></div><div class="hoy-otra"><button class="button button--text" type="button" id="hoyOtraIdea">¿Otra idea para hoy?</button></div>
@@ -4005,7 +4032,10 @@ body,[data-theme="dark"] body{background:var(--papel)}
 <section class="screen card" id="azar"><p class="screen__kicker">Al azar</p><h2 class="screen__title">¿Qué querés que arme?</h2><p class="screen__hint">Una idea completa que después podés cambiar o guardar.</p><div class="grid"><button class="button button--secondary home-main" data-random-type="desayuno">Desayuno / Merienda</button><button class="button button--secondary home-main" data-random-type="plato">Almuerzo / Cena</button></div><p class="screen__hint" id="azarStatus" aria-live="polite"></p></section>
 <section class="screen card" id="ingredientes"><p class="screen__kicker">Compras</p><h2 class="screen__title">Mi despensa</h2><div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="false">Lista</button><button type="button" class="segmento__boton" data-compras-vista="despensa" aria-pressed="true">Despensa</button></div><p class="screen__hint" id="pantryHint">Marcá lo que tenés en casa y te muestro qué podés cocinar.</p><p class="home-section-label">Lo básico</p><div class="filter-row" id="pantryChips"></div><div class="summary-actions"><button class="button button--soft" type="button" data-pantry-clear>Limpiar selección</button></div><p class="home-section-label">Básicos de alacena</p><p class="screen__hint" id="basicosHint">Aceite, sal y especias no van a la lista ni al costo. Si se te terminó alguno, marcalo y aparece.</p><div class="filter-row" id="basicosChips" role="group" aria-label="Básicos de alacena que faltan"></div><div class="home-group" id="pantryItemsPanel"><h3 class="plan-day__title">Otros ingredientes y cantidades</h3><p class="screen__hint">La cantidad es opcional: con ella, Compras sabe cuánto falta.</p><form id="pantryItemForm" autocomplete="off"><div class="portion-field"><label for="pantryItemName">Ingrediente</label><input id="pantryItemName" type="text" maxlength="100" list="pantryItemNames" required placeholder="Ej.: arroz yamaní"></div><div class="pantry-item-qty"><div class="portion-field"><label for="pantryItemQty">Cantidad (opcional)</label><input id="pantryItemQty" type="text" inputmode="decimal" maxlength="12" placeholder="Ej.: 500"></div><div class="portion-field"><label for="pantryItemUnit">Unidad</label><select id="pantryItemUnit"></select></div></div><div class="summary-actions"><button class="button button--soft" type="submit" id="pantryItemSubmit">Agregar a la despensa</button><button class="button button--soft is-hidden" type="button" id="pantryItemCancel">Cancelar edición</button></div></form><datalist id="pantryItemNames"></datalist><p id="pantryItemStatus" class="screen__hint" aria-live="polite"></p><div id="pantryItemList"></div></div><div class="summary-actions despensa-ideas"><button class="button button--soft" type="button" id="pantryIdeasLink" data-con-lo-que-tengo>Ver ideas con lo que tenés</button></div><div class="divider"></div><div class="summary-actions despensa-revisar"><button class="button button--soft" type="button" id="pantryReviewAbrir" data-abre-panel="pantryReviewPanel" aria-expanded="false" aria-controls="pantryReviewPanel">Revisar qué tengo y qué falta</button></div><div class="home-group" id="pantryReviewPanel" hidden><p class="screen__hint">Elegí una idea y confirmá sus componentes. Se revisa solo lo nombrado en el título, no una receta completa. Variedades, preparaciones, cantidades y otros ingredientes requieren revisión. Las marcas de esta revisión son temporales: no cambian tu despensa ni Compras.</p><div class="portion-field"><label for="pantryReviewRecipe">Idea del menú</label><select id="pantryReviewRecipe"></select></div><button class="button button--soft" type="button" id="pantryReviewReset">Reiniciar revisión desde mi selección</button><div id="pantryReviewItems"></div><p id="pantryReviewStatus" class="screen__hint" aria-live="polite"></p></div></section>
 <section class="screen card" id="plan"><div class="semana-cabeza"><h2 class="screen__title" id="planSemanaTitulo">Esta semana</h2><button class="filter-chip semana-menu" type="button" data-plan-menu aria-label="Más opciones de la semana" aria-haspopup="dialog">⋯</button></div><div class="armame-fila"><button class="button button--primary armame-boton" type="button" data-armame>Armame la semana</button><button class="button button--soft armame-planes" type="button" data-planes-guardados hidden aria-label="Usar un plan guardado">Mis planes</button></div><p class="screen__hint semana-aviso" id="planAviso" aria-live="polite"></p><p class="screen__hint" id="planStatus" aria-live="polite"></p><p class="screen__hint" id="planHint"></p><p class="screen__hint" id="planObjetivos" hidden></p><div class="semana-nueva" id="planSemanaNueva" hidden><p><strong>¿Repetís el plan o empezás de cero?</strong> <span id="planSemanaNuevaTexto"></span></p><div class="semana-nueva__acciones"><button class="button button--primary" type="button" data-plan-repetir>Repetir el plan</button><button class="button button--soft" type="button" data-plan-de-cero>Empezar de cero</button></div></div><div class="semana-dias" id="planDias" role="group" aria-label="Días de la semana"></div><div class="semana-dia" id="currentPlanPanel"><h3 class="semana-dia__titulo" id="planDiaTitulo"></h3><p class="screen__hint" id="planDiaCosto" hidden></p><p class="screen__hint" id="planPreciosEstado" hidden></p><div class="semana-huecos" id="planList"></div></div></section>
-<section class="screen card" id="compras"><div class="semana-cabeza"><h2 class="screen__title">Compras</h2><button class="filter-chip semana-menu" type="button" data-compras-menu aria-label="Más opciones de compras" aria-haspopup="dialog">⋯</button></div><div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="true">Lista</button><button type="button" class="segmento__boton" id="comprasDespensa" data-open-pantry aria-pressed="false">Despensa</button></div><div class="compras-periodo" id="comprasPeriodoGrupo" role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La semana que viene</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span>Descontar lo que tengo</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><div class="bought-box" id="comprasBoughtBox"><button class="button button--primary" type="button" id="comprasBought">Terminé de comprar</button><button class="button button--soft" type="button" data-compras-compartir>Compartir lista</button><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p></div><div id="comprasList"></div><div class="compras-seccion" id="comprasExtras"><h3 class="compras-seccion__titulo">Otros productos</h3><div id="manualShopList"></div></div><div class="home-group compras-agregar" id="manualShoppingPanel"><h3 class="plan-day__title">Agregar producto</h3><form id="manualShoppingForm"><div class="portion-field"><label for="manualShopName">Producto</label><input id="manualShopName" type="text" maxlength="100" required placeholder="Ej.: detergente"></div><div class="portion-field"><label for="manualShopAmount">Cantidad</label><input id="manualShopAmount" type="text" maxlength="80" placeholder="Ej.: 1 botella"></div><div class="summary-actions"><button class="button button--soft" type="submit" id="manualShopSubmit">Agregar</button><button class="button button--soft is-hidden" type="button" data-manual-cancel>Cancelar edición</button></div></form></div><p id="manualShopStatus" class="screen__hint" aria-live="polite"></p><p class="screen__hint" id="comprasStatus" aria-live="polite"></p></section>
+<section class="screen card" id="compras"><div class="semana-cabeza lista-cabeza"><div class="semana-cabeza__fila"><p class="screen__kicker" id="comprasEtiqueta"></p><div class="semana-cabeza__botones"><button class="redondo" type="button" data-compras-compartir aria-label="Compartir la lista"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-compartir"/></svg></button><button class="redondo semana-menu" type="button" data-compras-menu aria-label="Más opciones de compras" aria-haspopup="dialog">⋯</button></div></div><h2 class="screen__title">La lista</h2></div>
+<div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="true">Lista</button><button type="button" class="segmento__boton" id="comprasDespensa" data-open-pantry aria-pressed="false">Despensa</button></div><button type="button" class="pildora" id="comprasPildora" data-compras-periodo-abrir aria-haspopup="dialog"><span id="comprasPildoraTexto">Esta semana</span><svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-abajo"/></svg></button>
+<div class="compras-periodo" id="comprasPeriodoGrupo" hidden role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La semana que viene</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span id="comprasDescontarTexto">Ya descontado lo que tenés</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p>
+<div id="comprasList"></div><div class="compras-seccion" id="comprasExtras"><h3 class="compras-seccion__titulo">Otros productos</h3><div id="manualShopList"></div></div><div class="home-group compras-agregar" id="manualShoppingPanel"><h3 class="plan-day__title">Agregar producto</h3><form id="manualShoppingForm"><div class="portion-field"><label for="manualShopName">Producto</label><input id="manualShopName" type="text" maxlength="100" required placeholder="Ej.: detergente"></div><div class="portion-field"><label for="manualShopAmount">Cantidad</label><input id="manualShopAmount" type="text" maxlength="80" placeholder="Ej.: 1 botella"></div><div class="summary-actions"><button class="button button--soft" type="submit" id="manualShopSubmit">Agregar</button><button class="button button--soft is-hidden" type="button" data-manual-cancel>Cancelar edición</button></div></form></div><p id="manualShopStatus" class="screen__hint" aria-live="polite"></p><p class="screen__hint" id="comprasStatus" aria-live="polite"></p><div class="compras-barra" id="comprasBarra"><div class="compras-barra__texto"><strong class="compras-barra__total" id="comprasBarraTotal"></strong><span class="compras-barra__estado" id="comprasBarraEstado"></span></div><button class="button button--primary" type="button" id="comprasBought" aria-label="Terminé de comprar">Terminé</button></div></section>
 <section class="screen card" id="bf_fruit"><p class="screen__kicker">Paso 1 de 4</p><h2 class="screen__title">Frutas</h2><h3 class="home-section-label" id="fruitAskWhich">¿Qué fruta?</h3><p class="screen__hint" id="fruitCount">Elegí hasta 3.</p><div class="grid grid--one" id="fruit"></div><h3 class="home-section-label" id="fruitAskHow">¿Cómo?</h3><div class="filter-row" id="fruitForms" role="group" aria-labelledby="fruitAskHow"></div><div class="filter-row" id="fruitPreps" role="group" aria-label="Qué preparación" hidden></div></section>
 <section class="screen card" id="bf_prot"><p class="screen__kicker">Paso 2 de 4</p><h2 class="screen__title">Proteína</h2><p class="screen__hint">Elegí una opción.</p><div class="grid grid--one" id="bfprot"></div></section>
 <section class="screen card" id="bf_carb"><p class="screen__kicker">Paso 3 de 4</p><h2 class="screen__title">Cereal</h2><p class="screen__hint">Elegí una opción.</p><div class="grid grid--one" id="bfcarb"></div></section>
@@ -7649,7 +7679,9 @@ elegirPeriodo(periodo){
 },
 pintarPeriodo(){
   const periodo=Compras.periodoActual();
-  for(const b of document.querySelectorAll("[data-compras-periodo]"))b.setAttribute("aria-pressed",String(b.dataset.comprasPeriodo===periodo))
+  for(const b of document.querySelectorAll("[data-compras-periodo]"))b.setAttribute("aria-pressed",String(b.dataset.comprasPeriodo===periodo));
+  const t=document.getElementById("comprasPildoraTexto");
+  if(t)t.textContent=periodo==="proxima"?"Semana que viene":periodo==="dos"?"Las dos semanas":"Esta semana"
 },
 rangoDelPeriodo(periodo){
   const f=d=>d.getDate()+"/"+(d.getMonth()+1),hoy=new Date(Rutina.localTrainingDate(new Date())+"T12:00:00"),dom=new Date(Semana.semanaActual()+"T12:00:00"),sig=new Date(Semana.lunesSiguiente()+"T12:00:00");
@@ -7875,7 +7907,10 @@ marcarNombresCortos(items){
 shoppingRow(x,i,checked,detail){
   const row=ce("div","shop-item"+(checked?" is-done":"")),cb=ce("input"),lab=ce("label");
   const imp=x.precioTxt?/^(.*?)(≈ \$[\d.]+)$/.exec(x.precioTxt):null;
-  lab.append(document.createTextNode((typeof Estacion!=="undefined"?Estacion.conEjemplos(Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)):Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text))+(x.precioTxt?" · "+(imp?imp[1]:x.precioTxt):"")));
+  const base=typeof Estacion!=="undefined"?Estacion.conEjemplos(Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)):Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text),k=base.indexOf(": ");
+  const extra=x.precioTxt?(imp?imp[1]:x.precioTxt):"",cant=[k>0?base.slice(k+2):"",extra.replace(/[\s·]+$/,"")].filter(Boolean).join(" · ");
+  lab.append(ce("span","shop-item__nombre",k>0?base.slice(0,k):base));
+  if(cant)lab.append(ce("span","shop-item__cantidad",cant));
   if(imp)lab.append(ce("span","shop-item__precio",imp[2]));
   if(typeof Estacion!=="undefined"&&Estacion.es(x.name))lab.dataset.deEstacion="1";
   cb.type="checkbox";
@@ -7889,7 +7924,7 @@ shoppingRow(x,i,checked,detail){
   info.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
   info.addEventListener("click",ev=>{
     ev.preventDefault();ev.stopPropagation();
-    Comidas.abrirNutrientesDeIngrediente(x.name)
+    Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
   });
   row.addEventListener("click",ev=>{
     if(ev.target===cb||ev.target.closest("label,button,a"))return;
@@ -8057,8 +8092,8 @@ var PALABRAS_SUPER=null;
 function shoppingDisplayItems(periodo){
   const stock=loadStockQuantities(),marked=MarcasDespensa.pantryMarkedMatcher(),items=Compras.shoppingPlanItems(periodo),bought=Compras.shoppingBoughtSet(items),vueltas=Compras.vueltasDeLaSemana(periodo),descontar=comprasDescontar();
   return items.map(e=>{
-    const label=Compras.shoppingItemLabel(e),suggestion=Compras.shoppingSuggestion(e,stock,marked),partial=!!suggestion&&suggestion.kind==="partial",revisar=!!suggestion&&suggestion.kind==="info"&&/la unidad no coincide/.test(suggestion.text),group=bought.has(e.key)?"comprado":descontar&&suggestion&&!partial&&!revisar&&!vueltas.has(e.key)?"tenes":"pendiente";const faltaEnvase=descontar&&partial&&suggestion.missing?envasar(e.name,suggestion.missing):null,compra=faltaEnvase||envasar(e.name,e.units),visible=compra&&!faltaEnvase?e.name+": "+compra.texto:label;return {
-      key:e.key,name:e.name,units:e.units,unknown:e.unknown,label,suggestion,group,seccion:Compras.seccionDelSuper(e.name),compraUnits:compra?compra.units:null,text:descontar&&group==="pendiente"&&partial?(faltaEnvase?e.name+": "+faltaEnvase.texto:label+" · faltan "+suggestion.buy):descontar&&group==="pendiente"&&revisar?visible+" · revisá":visible
+    const label=Compras.shoppingItemLabel(e),suggestion=Compras.shoppingSuggestion(e,stock,marked),partial=!!suggestion&&suggestion.kind==="partial",revisar=!!suggestion&&suggestion.kind==="info"&&/la unidad no coincide/.test(suggestion.text),group=bought.has(e.key)?"comprado":descontar&&suggestion&&!partial&&!revisar&&!vueltas.has(e.key)?"tenes":"pendiente";const faltaEnvase=descontar&&partial&&suggestion.missing?envasar(e.name,suggestion.missing):null,compra=faltaEnvase||envasar(e.name,e.units),ent=!compra?compraEnteros(e.name,e.units):null,labelV=ent?e.name+": "+ent.texto:label,visible=compra&&!faltaEnvase?e.name+": "+compra.texto:labelV;return {
+      key:e.key,name:e.name,units:e.units,unknown:e.unknown,label,suggestion,group,seccion:Compras.seccionDelSuper(e.name),compraUnits:compra?compra.units:null,exacto:ent?label:"",text:descontar&&group==="pendiente"&&partial?(faltaEnvase?e.name+": "+faltaEnvase.texto:labelV+" · faltan "+suggestion.buy):descontar&&group==="pendiente"&&revisar?visible+" · revisá":visible
     }
   }).sort((a,b)=>a.label.localeCompare(b.label,"es"))
 }
@@ -8070,6 +8105,11 @@ function renderCompras(){
   Compras.pintarPeriodo();
   const sw=document.getElementById("comprasDescontar");
   if(sw)sw.checked=comprasDescontar();
+  {
+    const et=document.getElementById("comprasEtiqueta"),tx=document.getElementById("comprasDescontarTexto");
+    if(et)try{et.textContent=Hoy.fechaCorta()}catch(e){}
+    if(tx)tx.textContent=comprasDescontar()?"Ya descontado lo que tenés":"Descontar lo que tengo"
+  }
   try{
     renderPresupuestoCompras()
   }catch(e){
@@ -8094,17 +8134,17 @@ function renderCompras(){
   const nodes=[],equiv=Compras.equivalenciaSugerida(items);
   if(equiv)nodes.push(equiv);
   let i=0;
+  if(precios)pend.forEach(x=>{
+    x.precioTxt=precios.porClave.get(x.key)||"";
+    x.precioDetalle=precios.porDetalle.get(x.key)||""
+  });
   for(const sec of SECCIONES_SUPER){
-    const lista=pend.filter(x=>x.seccion===sec);
+    const lista=pend.filter(x=>x.seccion===sec&&!comprasDone[x.key]);
     if(!lista.length)continue;
     const box=ce("div","compras-seccion");
     box.dataset.seccion=sec;
     box.append(ce("h3","compras-seccion__titulo",sec));
-    if(precios)lista.forEach(x=>{
-      x.precioTxt=precios.porClave.get(x.key)||"";
-      x.precioDetalle=precios.porDetalle.get(x.key)||""
-    });
-    for(const x of [...lista.filter(x=>!comprasDone[x.key]),...lista.filter(x=>comprasDone[x.key])])box.append(Compras.shoppingRow(x,i++,!!comprasDone[x.key],x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
+    for(const x of lista)box.append(Compras.shoppingRow(x,i++,false,x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
     nodes.push(box)
   }
   if(!pending.length){
@@ -8137,7 +8177,26 @@ function renderCompras(){
     for(const x of comprados)g.append(Compras.shoppingRow(x,i++,true));
     nodes.push(g)
   }
-  cont.replaceChildren(...nodes)
+  const carrito=pend.filter(x=>comprasDone[x.key]);
+  if(carrito.length){
+    const box=ce("div","compras-seccion compras-seccion--carrito");
+    box.dataset.seccion="carrito";
+    box.append(ce("h3","compras-seccion__titulo","En el carrito ("+carrito.length+")"));
+    for(const x of carrito)box.append(Compras.shoppingRow(x,i++,true,""));
+    nodes.push(box)
+  }
+  cont.replaceChildren(...nodes);
+  {
+    const bt=document.getElementById("comprasBarraTotal"),be=document.getElementById("comprasBarraEstado");
+    if(bt&&be){
+      let total="",f="";
+      try{if(precios&&precios.porClave.size)total=(precios.sinEstimar!==undefined?precios.sinEstimar>0:precios.faltan*2>precios.pendientes)?"al menos "+formatoPesos(precios.total):formatoPesos(precios.total)}catch(e){}
+      try{const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(fechaDeLosPrecios()||"");if(m&&precios&&precios.conPrecio>0)f=" · precios del "+m[2]+"/"+m[1]}catch(e){}
+      bt.textContent=total;
+      bt.hidden=!total;
+      be.textContent=carrito.length+" en el carrito · "+pending.length+" por buscar"+f
+    }
+  }
 }
 function comprasStatus(msg){
   const s=document.getElementById("comprasStatus");
@@ -14342,9 +14401,10 @@ eliminarRecetaDesdeDetalle(id){
     openTab("miscomidas")
   }
 },
-abrirNutrientesDeIngrediente(nombre,precioPrimero){
+abrirNutrientesDeIngrediente(nombre,precioPrimero,exacto){
   const limpio=String(nombre||"").split(":")[0].trim();
   const contenido=[nutrientesDeIngrediente(limpio)];
+  if(exacto)contenido.unshift(ce("p","screen__hint ficha-exacto","Cantidad exacta del plan: "+String(exacto).replace(/^[^:]*:\s*/,"")+". La lista la redondea hacia arriba a unidades enteras."));
   try{
     if(preciosActivos()&&preciosDataset()){
       const f=fichaPrecio(limpio);
@@ -14918,6 +14978,19 @@ document.addEventListener("click",e=>{
   if(!b)return;
   const d=b.dataset;
   if(d.comprasMenu!==undefined)return ComprasDespensa.abrirMenuCompras();
+  if(d.comprasPeriodoAbrir!==undefined){
+    const caja=ce("div","hueco-hoja__acciones"),actual=Compras.periodoActual();
+    for(const [v,t] of [["esta","Esta semana"],["proxima","La semana que viene"],["dos","Las dos"]]){
+      const b=ce("button","button "+(v===actual?"button--primary":"button--secondary"),t);
+      b.type="button";
+      b.dataset.comprasPeriodo=v;
+      b.setAttribute("aria-pressed",String(v===actual));
+      b.addEventListener("click",()=>hoja.cerrar());
+      caja.append(b)
+    }
+    hoja.abrir({titulo:"Comprar para",contenido:[caja],botones:[],foco:false});
+    return
+  }
   if(d.comprasPeriodo)return Compras.elegirPeriodo(d.comprasPeriodo);
   if(d.comprasCompartir!==undefined)return Compras.shareCompras();
   if(d.volverALista){
@@ -16520,7 +16593,7 @@ cambiarPersonasHogar(valor){
   if(typeof refrescarPrecios==="function")try{refrescarPrecios()}catch(e){}
 }
 };
-var ENVASES_DATOS={"version":1,"revisado":"2026-11-04","fuente":"Tabla curada a mano (tamaños típicos de supermercado en Argentina). No son precios: solo cuánto trae un envase común.","gramosPorCuarto":{"verduras":100,"almidones":80,"proteinas":150},"porcionAlmidon":{"Papa":200,"Batata":200,"Mandioca":200,"Choclo":150,"Pan":70},"_porcionAlmidon":"Gramos por cuarto del plato de los almidones que se comen por peso (Etapa 28): reemplaza a los 80 g de gramosPorCuarto. Porción de adulto.","basicos":["Aceite","Sal","Pimienta","Vinagre","Orégano","Pimentón","Comino","Ají molido","Especias","Condimentos","Hierbas secas","Laurel","Tomillo","Nuez moscada","Canela"],"pesoPorcion":{"Ananá":{"rodaja":80},"Melón":{"tajada":200},"Sandía":{"tajada":300},"Huevo":{"unidad":55},"Queso":{"rebanada":30}},"envases":[{"n":"Fideos","tam":500,"u":"g","envase":"paquete"},{"n":"Pastas","tam":500,"u":"g","envase":"paquete"},{"n":"Arroz","tam":1000,"u":"g","envase":"paquete"},{"n":"Harina","tam":1000,"u":"g","envase":"paquete"},{"n":"Avena","tam":500,"u":"g","envase":"paquete"},{"n":"Polenta","tam":500,"u":"g","envase":"paquete"},{"n":"Quinoa","tam":500,"u":"g","envase":"paquete"},{"n":"Cuscús","tam":500,"u":"g","envase":"paquete"},{"n":"Lentejas","tam":500,"u":"g","envase":"paquete"},{"n":"Garbanzos","tam":500,"u":"g","envase":"paquete"},{"n":"Porotos","tam":500,"u":"g","envase":"paquete"},{"n":"Arvejas","tam":500,"u":"g","envase":"paquete"},{"n":"Azúcar","tam":1000,"u":"g","envase":"paquete"},{"n":"Pan rallado","tam":500,"u":"g","envase":"paquete"},{"n":"Granola","tam":350,"u":"g","envase":"paquete"},{"n":"Frutos secos","tam":200,"u":"g","envase":"bolsa"},{"n":"Semillas","tam":200,"u":"g","envase":"bolsa"},{"n":"Manteca","tam":200,"u":"g","envase":"pan"},{"n":"Leche","tam":1000,"u":"ml","envase":"sachet"},{"n":"Atún","tam":170,"u":"g","envase":"lata"},{"n":"Caballa","tam":300,"u":"g","envase":"lata"},{"n":"Sardina","tam":125,"u":"g","envase":"lata"},{"n":"Pan de molde","tam":20,"u":"unidad","envase":"paquete","ut":"rebanadas"},{"n":"Tortillas","tam":8,"u":"unidad","envase":"paquete","ut":"unidades"},{"n":"Huevo","tam":12,"u":"unidad","envase":"docena","corto":true},{"n":"Yogur","tam":1,"u":"unidad","envase":"pote","corto":true},{"n":"Lechuga","tam":300,"u":"g","envase":"planta"}],"pesoUnidad":{"Zanahoria":100,"Batata":250,"Palta":200,"Morrón":200,"Limón":100,"Naranja":200,"Pepino":250,"Tomate":150,"Cebolla":150,"Banana":120,"Manzana":180,"Papa":200,"Zapallito":200,"Yogur":190,"Mandarina":100,"Pera":180,"Durazno":150,"Kiwi":80,"Ciruela":60,"Pomelo":250,"Mango":300,"Tortillas":40},"_pesoUnidad":"Gramos de una unidad común de cada ingrediente (para pasar unidades a kilos al calcular precios). Reemplaza al peso de la tabla de nutrición cuando esa unidad es chica o rara (la zanahoria de USDA pesa 61 g).","porcionVerdura":{"Lechuga":80,"Tomate":100,"Zanahoria":80,"Cebolla":50,"Morrón":80,"Zapallito":150,"Zapallo":150,"Espinaca":80,"Brócoli":100,"Pepino":80,"Repollo":80,"Rúcula":40,"Acelga":100,"Remolacha":80},"_porcionVerdura":"Gramos de una porción común por persona de cada verdura (Etapa 23). Reemplaza el reparto en partes iguales del medio plato, que daba 65 g de lechuga y de tomate."};
+var ENVASES_DATOS={"version":1,"revisado":"2026-11-04","fuente":"Tabla curada a mano (tamaños típicos de supermercado en Argentina). No son precios: solo cuánto trae un envase común.","gramosPorCuarto":{"verduras":100,"almidones":80,"proteinas":150},"porcionAlmidon":{"Papa":200,"Batata":200,"Mandioca":200,"Choclo":150,"Pan":70},"_porcionAlmidon":"Gramos por cuarto del plato de los almidones que se comen por peso (Etapa 28): reemplaza a los 80 g de gramosPorCuarto. Porción de adulto.","basicos":["Aceite","Sal","Pimienta","Vinagre","Orégano","Pimentón","Comino","Ají molido","Especias","Condimentos","Hierbas secas","Laurel","Tomillo","Nuez moscada","Canela"],"pesoPorcion":{"Ananá":{"rodaja":80},"Melón":{"tajada":200},"Sandía":{"tajada":300},"Huevo":{"unidad":55},"Queso":{"rebanada":30}},"envases":[{"n":"Fideos","tam":500,"u":"g","envase":"paquete"},{"n":"Pastas","tam":500,"u":"g","envase":"paquete"},{"n":"Arroz","tam":1000,"u":"g","envase":"paquete"},{"n":"Harina","tam":1000,"u":"g","envase":"paquete"},{"n":"Avena","tam":500,"u":"g","envase":"paquete"},{"n":"Polenta","tam":500,"u":"g","envase":"paquete"},{"n":"Quinoa","tam":500,"u":"g","envase":"paquete"},{"n":"Cuscús","tam":500,"u":"g","envase":"paquete"},{"n":"Lentejas","tam":500,"u":"g","envase":"paquete"},{"n":"Garbanzos","tam":500,"u":"g","envase":"paquete"},{"n":"Porotos","tam":500,"u":"g","envase":"paquete"},{"n":"Arvejas","tam":500,"u":"g","envase":"paquete"},{"n":"Azúcar","tam":1000,"u":"g","envase":"paquete"},{"n":"Pan rallado","tam":500,"u":"g","envase":"paquete"},{"n":"Granola","tam":350,"u":"g","envase":"paquete"},{"n":"Frutos secos","tam":200,"u":"g","envase":"bolsa"},{"n":"Semillas","tam":200,"u":"g","envase":"bolsa"},{"n":"Manteca","tam":200,"u":"g","envase":"pan"},{"n":"Leche","tam":1000,"u":"ml","envase":"sachet"},{"n":"Atún","tam":170,"u":"g","envase":"lata"},{"n":"Caballa","tam":300,"u":"g","envase":"lata"},{"n":"Sardina","tam":125,"u":"g","envase":"lata"},{"n":"Pan de molde","tam":20,"u":"unidad","envase":"paquete","ut":"rebanadas"},{"n":"Tortillas","tam":8,"u":"unidad","envase":"paquete","ut":"unidades"},{"n":"Huevo","tam":12,"u":"unidad","envase":"docena","corto":true},{"n":"Yogur","tam":1,"u":"unidad","envase":"pote","corto":true},{"n":"Lechuga","tam":300,"u":"g","envase":"planta"}],"pesoUnidad":{"Zanahoria":100,"Batata":250,"Palta":200,"Morrón":200,"Limón":100,"Naranja":200,"Pepino":250,"Tomate":150,"Cebolla":150,"Banana":120,"Manzana":180,"Papa":200,"Zapallito":200,"Yogur":190,"Mandarina":100,"Pera":180,"Durazno":150,"Kiwi":80,"Ciruela":60,"Pomelo":250,"Mango":300,"Tortillas":40},"_pesoUnidad":"Gramos de una unidad común de cada ingrediente (para pasar unidades a kilos al calcular precios). Reemplaza al peso de la tabla de nutrición cuando esa unidad es chica o rara (la zanahoria de USDA pesa 61 g).","porcionVerdura":{"Lechuga":80,"Tomate":100,"Zanahoria":80,"Cebolla":50,"Morrón":80,"Zapallito":150,"Zapallo":150,"Espinaca":80,"Brócoli":100,"Pepino":80,"Repollo":80,"Rúcula":40,"Acelga":100,"Remolacha":80},"_porcionVerdura":"Gramos de una porción común por persona de cada verdura (Etapa 23). Reemplaza el reparto en partes iguales del medio plato, que daba 65 g de lechuga y de tomate.","unidadesDeCompra":[{"n":"Cebolla","s":"mediana","p":"medianas","g":150},{"n":"Tomate","s":"mediano","p":"medianos","g":150},{"n":"Zanahoria","s":"mediana","p":"medianas","g":100},{"n":"Pepino","s":"mediano","p":"medianos","g":250},{"n":"Morrón","s":"mediano","p":"medianos","g":200},{"n":"Papa","s":"mediana","p":"medianas","g":200},{"n":"Batata","s":"mediana","p":"medianas","g":250},{"n":"Remolacha","s":"mediana","p":"medianas","g":150},{"n":"Brócoli","s":"cabeza","p":"cabezas","g":400},{"n":"Repollo","s":"cabeza","p":"cabezas","g":1000},{"n":"Coliflor","s":"cabeza","p":"cabezas","g":800},{"n":"Ajo","s":"cabeza","p":"cabezas","g":50},{"n":"Espinaca","s":"atado","p":"atados","g":300},{"n":"Acelga","s":"atado","p":"atados","g":400},{"n":"Rúcula","s":"atado","p":"atados","g":100}],"_unidadesDeCompra":"Ronda 7 (L-02): cómo se cuenta lo que se compra por unidad (n = nombre, s/p = singular y plural, g = gramos que pesa una). La lista redondea hacia arriba a unidades enteras ('3 medianas', '1 cabeza'); el detalle exacto queda en la ficha (ⓘ). Solo cambia el texto: el costo y el presupuesto se calculan con las cantidades exactas."};
 var HOGAR_KEY="miPlatoFacil_hogar_v1";
 var BASICOS_FALTANTES_KEY="miPlatoFacil_basicosFaltantes_v1";
 function validHogar(o){
@@ -16750,6 +16823,23 @@ function envasar(nombre,units){
   if(e.corto)texto=n+" "+plural;
   else texto=n+" "+plural+" de "+textoNumeroEnvase(e.tam)+" "+(e.ut||(e.u==="g"?"g":e.u==="ml"?"ml":"unidades"));
   return {texto,units:new Map([[e.u==="g"?"g":e.u,total]]),envases:n}
+}
+function compraEnteros(nombre,units){
+  if(!units||!units.size)return null;
+  let u=0,g=0;
+  for(const [un,q] of units){
+    const i=Ingredientes.unitInfo(un);
+    if(i.dim==="unidad")u+=q;
+    else if(i.dim==="masa")g+=q*i.factor;
+    else return null
+  }
+  if(!(u>0))return null;
+  const e=(datosEnvases().unidadesDeCompra||[]).find(x=>nombreEmpiezaCon(nombre,x.n))||null,pu=pesoUnidadCurado(nombre)||(e?e.g:null);
+  let n;
+  if(g>0&&!pu)n=Math.ceil(u-1e-9)+1;
+  else if(e)n=Math.max(1,Math.ceil((u*(pu||e.g)+g)/e.g-1e-9));
+  else n=Math.max(1,Math.ceil(u+(g>0?g/pu:0)-1e-9));
+  return {texto:n+" "+(n===1?(e?e.s:"unidad"):(e?e.p:"unidades")),n}
 }
 function renderHogar(){
   const sel=document.getElementById("hogarPersonas");
