@@ -1787,7 +1787,7 @@ body:has(#home.is-active) #appMain{
 }
 
 #home .tool-button__desc{
-  font-size:12px!important;
+  font-size:13px!important;
   color:var(--muted)
 }
 
@@ -1923,7 +1923,7 @@ body:has(#home.is-active) .app-shell{
   border-radius:999px;
   background:var(--surface);
   color:var(--accion-texto);
-  font-size:12px;
+  font-size:13px;
   font-weight:750;
   line-height:1.2;
   white-space:nowrap;
@@ -4177,3 +4177,10 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #compras.is-vacia #comprasPildora,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
 .empty-state__title{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.2}
 .empty-state__text{margin-bottom:0;color:var(--secundario);font-size:15px}
+/* Ronda 7 · Etapa 63 (D-02): ningún texto de menos de 13 px (solo las etiquetas en mayúsculas llegan a 12 px). */
+.semana-fila__dia .semana-dia-chip__letra,.semana-dia-chip__letra{font-size:12px}
+.comida-card__etiquetas,.comida-card__aviso,.tool-button__desc,.ideas-filtro__titulo,#recipeCatalogCount,.recipe-catalog-card__meta,.quantity,.receta-marca,.train-legend,.train-legend span,#trainingCalendar span{font-size:13px}
+.filter-chip,.filter-chip[aria-pressed]{font-size:13px}
+#home .tool-button .tool-button__desc,#home .tool-button__desc{font-size:13px}
+.ideas-filtro .filter-chip,.ideas-filtro .filter-row .filter-chip{font-size:13px}
+.shop-item>.filter-chip--danger{flex:0 0 auto;min-width:76px;padding:6px 14px;white-space:nowrap}

@@ -3686,3 +3686,14 @@ Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pr
 - Decisión: si hay un presupuesto guardado, la banda del presupuesto se sigue viendo aunque la lista esté vacía; solo se oculta la invitación "Poner un presupuesto".
 - Pruebas adaptadas por mirar la interfaz vieja (O-01 y O-02): r5e43 R5-O-01 (el botón de la maqueta se ve por su borde claro en oscuro, ya no por el relleno) y r6e53 R6-O-04 (sin datos, Recetas cuenta 3 botones y Compras 6: se ocultan 10 y 2, que vuelven con datos y se cuentan en "normal"). Ninguna prueba de datos ni de lógica se tocó.
 - Revisión de usuario (Etapa 62): NO BLOQUEANTE. Sugerencias para la Etapa 64: unificar "Armame la semana" y "Armar mi semana", y una frase más corta en el paso 1 de la bienvenida.
+
+### Etapa 63 · Oscuro y accesibilidad (v21.7.0, rama `rediseno-7-etapa-63-oscuro`)
+
+**Plan corto.** Archivos: `fuente/estilos.css` (cinco reglas de tamaño de letra) y `pruebas/r7e63_oscuro.js` (nueva). Sin cambios de datos. La versión sube a 21.7.0 (regla 4: cambió la letra de la app).
+
+**Decisiones**
+- Decisión: D-01 y D-02 se miden en las 18 escenas (pantallas, hojas y modo cocina, con el respaldo de ejemplo) más una por cada una de las ~30 pantallas de la app: contraste (4,5:1; 3:1 en texto grande) en oscuro y en claro, tamaño de cada texto, `aria-label` de cada botón que es solo un ícono y orden de tabulación (el del documento, sin `tabindex` positivo y de arriba hacia abajo; lo fijo, como las barras de abajo, va al final y no cuenta). El contraste, las etiquetas y el orden ya cumplían: lo único que había que cambiar era la letra.
+- Decisión: se subieron a 13 px los textos de 10 a 12,5 px (letras de los días de Semana a 12 px porque van en mayúsculas; etiquetas de las tarjetas de Recetas, descripciones de las tarjetas de Más, filtros y leyendas de Ideas, calendario de entrenamiento, cantidades del plato y marcas del editor de recetas, y "Guardar idea").
+- ✅ D-01 · ✅ D-02 (pruebas `R7-D-01` y `R7-D-02` en `pruebas/r7e63_oscuro.js`; capturas `oscuro-*`).
+- Pruebas adaptadas: ninguna.
+- Revisión de usuario (Etapa 63): BLOQUEANTE (primera vuelta). En el Registro, el botón "Quitar" de las filas de comidas anotadas (un chip) quedaba como un círculo achatado y la palabra se salía de su borde (ya pasaba antes de la Ronda 7 y la medida de textos cortados no lo detectaba). Se corrigió (`.shop-item>.filter-chip--danger`: ancho mínimo de 76 px, sin achicarse) y `R7-D-02` ahora también mide que el texto de ningún botón se salga de su borde, con el Registro con filas anotadas; la prueba falla sin el arreglo y pasa con él. Sugerencias para la Etapa 64: etiquetas de "Presupuesto y gasto" que se parten en dos líneas, el selector de archivo en inglés del navegador en Respaldo y las dos tarjetas de Preferencias que no parecen interruptores.
