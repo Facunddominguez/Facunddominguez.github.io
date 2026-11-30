@@ -4083,9 +4083,9 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #comprasList .compras-seccion{margin:0}
 #comprasList .compras-seccion__titulo{margin:10px 0 0}
 #compras .compras-seccion#comprasExtras{margin:0}
-#manualShoppingPanel{margin-top:8px;padding:10px}
-#comprasList .compras-seccion__titulo{margin:8px 0 0}
+#manualShoppingPanel{margin-top:6px;padding:8px 10px}
+#comprasList .compras-seccion__titulo{margin:6px 0 0}
 #compras .lista-cabeza h2.screen__title{margin:0 0 4px}
-#manualShoppingPanel h3{margin:0 0 6px}
-#manualShoppingPanel .portion-field{margin:0 0 6px}
-#comprasExtras .compras-seccion__titulo{margin:8px 0 0}
+#manualShoppingPanel h3{margin:0 0 8px}
+#manualShoppingPanel .portion-field{margin:0 0 4px}
+#comprasExtras .compras-seccion__titulo{margin:6px 0 0}
