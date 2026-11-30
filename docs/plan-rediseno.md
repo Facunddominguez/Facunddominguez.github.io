@@ -3463,3 +3463,247 @@ Rama `rediseno-6-etapa-55-cierre`. Reúne el cierre de las Etapas 53 y 54 (su co
 - `herramientas/actualizar-precios.mjs` lee los mismos precios de SEPA desde la API pública que usa preciosclaros.gob.ar (`/sucursales`, `/productos`, `/producto`) cuando el ZIP no baja, con las mismas reglas del mapa y el mismo resultado (mediana, rango, observaciones y comercios por región). `--fuente zip|preciosclaros` elige. Pruebas sin red: V2012-PC en `pruebas/r6e45_precios.mjs`.
 - Resultado en GitHub (prueba del PR #17, 29/11): la API también responde 403 a los servidores de GitHub (21 de 21 pedidos). Sirve para correr la actualización desde una computadora en Argentina sin bajar el ZIP de cientos de MB (`docs/actualizar-precios-a-mano.md`). Para que vuelva a ser automático hace falta una máquina fuera de los servidores de GitHub: queda en "Pendientes para vos".
 - **v20.11.1 (29/11):** las pruebas de GitHub fallaron un domingo (C3-4, R5-H-05, C13-1 y r5e42). El arreglo de "Mañana" de la v20.11 mostraba el lunes de la semana que viene, pero al elegir guardaba en esta semana. Ahora, un domingo, "Mañana" abre Semana en la semana que viene, donde se ve y se cambia (prueba V2011-manana adaptada). Las baterías e3_hoy, r5e38_hoy, e13_precios_a_la_vista y r5e42_mas pasan a correr en el lunes de la semana, como las demás viejas (`pruebas/run_all.js`). 1068/1068 un domingo, también con DejaVu.
+
+## Ronda 7: rediseño "Recetario de barrio"
+
+Plan pedido por Facundo después de la v20.12. Las rondas 1 a 6 y los arreglos v20.11 y v20.12 están en `main`. Leer `CLAUDE.md`, el Registro de este plan y `docs/informe-ronda-6.md`. La compuerta (`herramientas/validar-etapa.mjs`), los criterios, las capturas, los precios congelados de las pruebas y los revisores siguen vigentes: se extienden, no se reescriben.
+
+Esta ronda cambia cómo se ve y cómo se usa la app, sin cambiar lo que hace. Aplica una lista cerrada de 37 pedidos. **Todos se aplican y nada queda afuera.** Un ítem cuenta como hecho solo si su prueba lo comprueba en la pantalla y su captura del después coincide con la especificación de abajo. Si uno resulta imposible o choca con otro, se anota como "⚠️ no hecho" con el motivo y 2 opciones, y se sigue.
+Se trabaja solo, de la Etapa 56 a la 64, sin esperar entre etapas; la única intervención de Facundo es el merge final.
+
+### Reglas de esta ronda (se anotan en CLAUDE.md en la Etapa 56, como sección "Ronda 7")
+- **No se elimina ninguna función.** Lo que deja la vista principal pasa a ⋯, a una hoja o a Más, a un toque.
+- **La regla 7 cambia:** la acción principal es tomate (#C8442B, texto blanco), una sola llena por pantalla; las secundarias van con borde de tinta y las terciarias como texto. Borrar es rojo oscuro (#9F1D1D), siempre con borde y nunca lleno. Siguen los objetivos de 44 px y el tema claro y oscuro. `pruebas/d01_diseno.js` se actualiza a esto en la Etapa 56.
+- Siguen las reglas de la Ronda 5: sin listas desplegables salvo las cuatro excepciones (también en lo nuevo), "Lo comí" e IA solo con clave.
+- **Datos:** ninguna clave `miPlatoFacil_*` cambia. Si hace falta guardar algo nuevo de la interfaz, va en una clave `_v1` nueva, opcional en el respaldo.
+- **Tipografía sin internet:** Fraunces (licencia OFL) para títulos, en woff2 con el subconjunto latino (tildes y ñ), guardada en `fuente/fuentes/` con su licencia e incrustada en `index.html` al construir. Se saca del paquete npm `@fontsource/fraunces` una sola vez; no queda como dependencia. El cuerpo usa la letra del sistema. Si el tope de tamaño de `index.html` no alcanza, se sube el tope a 1,2 MB y se anota.
+- Emojis: fuera de botones, pestañas y títulos. Los reemplazan íconos de trazo SVG propios. Los emojis que escribió el usuario en sus comidas se respetan.
+- Lo demás de CLAUDE.md sigue igual: datos, respaldo y voseo.
+
+### Especificación (en la Etapa 56 se copia a `docs/diseno-ronda-7.md`; es la referencia de las capturas)
+**Colores, tema claro:** fondo papel #F5EFE3; superficie (tarjetas y hojas) #FFFDF8; tinta #1E1A16; texto secundario #6E6253 (medirlo: 4,5:1 sobre el papel); líneas #E2D8C6; acción tomate #C8442B; nota cálida #F0E5CE con texto #6B500E. Grupos del plato: verdura #4F7A3A, proteína #B5523B, almidón #C99A2E y fruta #E07A2E (en textos, sus versiones oscuras #3E6230, #8E3E2C, #7D5F12 y #9A4D12).
+**Colores, tema oscuro:** fondo #1A1714, superficie #24201B, texto #F2EADB, secundario #B3A794, líneas #3A332B, acción #E2603F. Los grupos llevan +15 % de luz. Todo a 4,5:1 medido.
+**Letra:** títulos de pantalla en Fraunces 700 de 34 px, con interlineado 1,05 y espaciado -0,6 px. Nombres de comida en las tarjetas grandes en Fraunces 700 de 25 px, y subtítulos de sección en Fraunces 700 de 21 px. Las etiquetas van en sans 600 de 12 a 13 px, en mayúsculas con 1,2 px de espaciado. El cuerpo va en sans de 15 a 16 px.
+**Formas:** tarjetas con radio 22 y sombra muy suave, sin borde; botones de 48 a 54 px de alto con radio 14; filas de lista de 52 a 56 px con línea fina abajo; sin marcos de color por pestaña.
+**El platito:** un anillo SVG de 4 segmentos (verdura, proteína, almidón y fruta), proporcional a los grupos de la comida, con `aria-label` que lo dice en palabras.
+**Hoy:** arriba, la marca chica "mi plato fácil" y, a la derecha, el botón redondo de Más. Debajo, la fecha como etiqueta ("LUNES 26 DE OCTUBRE") y un título según la rutina ("Hoy entrenás." o "Día de descanso."), con una línea chica de costo del día y plato completo. Después, la tarjeta "AHORA · ALMUERZO" con el nombre en serif, "35 min · para 3 · ≈ $1.929", el platito a la derecha, los chips de grupos y dos botones: Cocinar (principal) y Lo comí. Siguen "EL RESTO DEL DÍA" en filas con un círculo (lleno y tachado si se comió), la nota "Esta noche: …" con Listo, y la línea "Te falta comprar palta, pan de molde y 6 más →". Al final, el botón de texto "¿Otra idea para hoy?".
+**Semana:** la etiqueta del rango ("26 OCT – 1 NOV"), el título "Tu semana" y botones ‹ › redondos. Debajo, la barra de presupuesto ("≈ $58.400 de $60.000 · Entra", o "Te pasás $X" en rojo oscuro) con los objetivos en una línea. Después, 7 filas: el día en círculo (hoy en tomate), almuerzo en negrita y cena debajo, y puntos de color de los grupos de la semana. "Afuera · $12.500" va en cursiva y "Sobra: …" se ve tal cual. Abajo, Armame la semana (secundario) y Ver la lista (principal).
+**Lista:** la etiqueta del día de compra, el título "La lista" y el botón redondo de compartir. Debajo, el período como píldora oscura ("Semana que viene ▾") y "Ya descontado lo que tenés". Las secciones van con etiquetas (VERDULERÍA, CARNICERÍA…) y filas con casilla de 26 px, el nombre en 16 px semibold, la cantidad de compra debajo en gris, el precio a la derecha y "de estación" en verde. Fija sobre las pestañas va una barra tinta con "≈ $41.200", "3 en el carrito · 21 por buscar · precios del 25/11" y el botón Terminé.
+**Receta:** arriba, volver y ⋯. Debajo, el título en serif de 31 px con el platito y tres datos ("35 min en total", "$643 por porción", "En la semana: lunes, almuerzo"). Siguen Ingredientes con − 3 porciones +, las filas nombre–cantidad y "Cómo se hace" con pasos numerados en círculos tinta. Barra fija abajo con Cocinar paso a paso (principal) y Lo comí.
+**Pestañas:** 4 íconos de trazo con texto (Hoy, Semana, Lista y Recetas) sobre una barra superficie con línea fina arriba; la activa en tomate.
+
+### Cómo se controla cada ítem
+- En la Etapa 56 se crea `docs/ronda-7-lista.md` con la tabla de abajo y las columnas Etapa, Prueba, Captura antes, Captura después y Estado (⬜, ✅ o ⚠️).
+- Cada ítem tiene un control `R7-<ID>` en `docs/validacion/criterios.json` y una prueba cuyo nombre empieza con `R7-<ID> `. La prueba mira la pantalla: colores calculados, tamaños, textos visibles, que exista o no un botón, contraste medido. No mira el código.
+- `validar-etapa.mjs` lee `docs/ronda-7-lista.md` igual que las de las Rondas 5 y 6. En la Etapa 64 falla si alguno de los 37 no está en ✅ o en ⚠️ con motivo.
+- Capturas del antes y del después a 390 px, en claro y en oscuro, en `docs/capturas-ronda-7/` (`capturas.mjs` suma `--r7`).
+- `revisor-usuario` compara cada captura del después con la especificación y responde por ítem HECHO o NO HECHO. Un NO HECHO es bloqueante.
+- `revisor-codigo` revisa las etapas 56, 57 y 60, que tocan la navegación, las rutas viejas y el cálculo de cantidades.
+- Antes de cerrar cada etapa, la batería completa corre con la tipografía del entorno y con DejaVu.
+- Muchas pruebas viejas miran la interfaz anterior. Se adaptan en el mismo commit, con el ítem que lo pide anotado en el Registro. Las que protegen datos o lógica no se tocan. La cantidad total no baja.
+
+### Modo de trabajo
+- Ramas: integración `rediseno-7` desde `main`; cada etapa en `rediseno-7-etapa-N-tema`. Sin tags. Commit y push por parte.
+- Versión: 21.0.0 en la Etapa 56, después 21.1.0, 21.2.0…
+- Registro: sección "Registro de la Ronda 7" en este plan.
+
+### La lista (37 ítems)
+
+#### Etapa 56 · Sistema visual
+| ID | Pedido |
+|---|---|
+| V-01 | Los colores de la especificación, en claro y en oscuro, como variables CSS únicas en `fuente/estilos.css`. Ningún color suelto fuera de ellas. |
+| V-02 | Fraunces incrustada (700, y 500 si entra) para los títulos y nombres de comida, con la letra del sistema como respaldo; el cuerpo, en la letra del sistema. |
+| V-03 | Ningún emoji en botones, pestañas ni títulos: íconos de trazo SVG propios (unos 20, de 1,8 px de trazo), con `aria-label` cuando van solos. |
+| V-04 | Un solo fondo papel en toda la app: sin los marcos de color de Hoy y Más ni tarjetas dentro de paneles de color. |
+| V-05 | Botones según la regla nueva: una sola acción principal llena por pantalla, secundarias con borde y terciarias como texto, todas de 44 px o más. |
+| V-06 | El platito: componente SVG de 4 segmentos calculado con los grupos de cada comida, con su texto para lectores de pantalla. |
+| V-07 | `pruebas/d01_diseno.js` mide las reglas nuevas en todas las pantallas: contraste 4,5:1 en claro y en oscuro, 44 px y una principal por pantalla. |
+
+#### Etapa 57 · Navegación
+| ID | Pedido |
+|---|---|
+| N-01 | 4 pestañas: Hoy, Semana, Lista y Recetas, con ícono de trazo y texto. La activa va en tomate. |
+| N-02 | Más pasa a un botón redondo arriba a la derecha, en las 4 pestañas. Abre la misma pantalla Más, con el estilo nuevo. |
+| N-03 | Arriba a la izquierda va la marca chica "mi plato fácil", con "fácil" en cursiva tomate. |
+| N-04 | Las rutas viejas siguen andando: `openTab("compras")`, `openTab("miscomidas")`, `openTab("mas")` y los enlaces internos llevan a su lugar nuevo, y ninguna prueba de datos cambia. |
+
+#### Etapa 58 · Hoy
+| ID | Pedido |
+|---|---|
+| H-01 | La fecha como etiqueta, un título según la rutina ("Hoy entrenás." o "Día de descanso.") y debajo una línea chica con el costo del día y el plato completo. |
+| H-02 | La tarjeta "Ahora" muestra la próxima comida según la hora: desayuno hasta las 10:30, almuerzo hasta las 15, merienda hasta las 19 y después la cena. Si ya se comió, pasa a la siguiente. Lleva nombre en serif, minutos, porciones, costo, platito, chips de grupos, Cocinar (principal, si tiene pasos) y Lo comí. |
+| H-03 | "El resto del día": las otras comidas en filas con círculo (lleno y tachado si se comió). Tocar una abre la hoja de siempre. |
+| H-04 | "Para mañana" como nota cálida de una línea con Listo. |
+| H-05 | "Para comprar hoy" pasa a una línea, "Te falta comprar X, Y y N más →", que abre la Lista. |
+| H-06 | Los 6 botones de abajo (Ver tu registro de hoy, Mañana, Desayuno o merienda, Almuerzo o cena, Sugerime algo y Con lo que tengo) pasan a un botón de texto, "¿Otra idea para hoy?", que abre una hoja con las 6 opciones. |
+| H-07 | Sin comidas en el plan de hoy, la tarjeta "Ahora" ofrece Armame la semana y Sugerime algo. |
+
+#### Etapa 59 · Semana
+| ID | Pedido |
+|---|---|
+| S-01 | La etiqueta del rango, el título "Tu semana" y los botones ‹ › redondos para la semana anterior y la que viene. |
+| S-02 | La barra de presupuesto (≈ total de $X, con "Entra" o "Te pasás $Y") y los objetivos de la semana en una sola línea debajo. Completar precios queda en esa línea como enlace. |
+| S-03 | Los 7 días a la vista en filas: almuerzo y cena con nombre, puntos de color de los grupos, hoy destacado, y "Afuera" y "Sobra" visibles. Tocar un día abre su detalle con las 4 comidas y la hoja de cada comida de siempre. |
+| S-04 | Abajo, Armame la semana (secundario) y Ver la lista (principal). |
+| S-05 | Rehacer semana, Mis planes, Repetir, Copiar un día, Compartir y Empezar de nuevo quedan en ⋯, en ese orden y con los mismos nombres. |
+| S-06 | "¿Repetís el plan o empezás de cero?" aparece solo con la semana vacía, como estado vacío con sus 2 acciones. |
+
+#### Etapa 60 · Lista
+| ID | Pedido |
+|---|---|
+| L-01 | Encabezado: la etiqueta del día de compra, el título "La lista" y Compartir como botón redondo. El período es una píldora que abre las 3 opciones de siempre, y "Ya descontado lo que tenés" es el interruptor de Descontar en una línea. |
+| L-02 | Cada fila dice lo que se compra, en unidades enteras o envases: "3 medianas", "1 cabeza", "1 paquete de 1 kg". Nunca "1,5 unidades" ni "50 g + 1,5 unidades": se redondea hacia arriba con `datos/envases.json` y el detalle exacto queda en ⓘ. El costo y el presupuesto no cambian. |
+| L-03 | Filas de 56 px con casilla de 26 px, el nombre en semibold, la cantidad de compra debajo, el precio a la derecha y "de estación" en verde. |
+| L-04 | Lo tachado baja a una sección "En el carrito (N)" al final de la lista, siempre a la vista y sin desplegable. |
+| L-05 | Barra fija sobre las pestañas con el total, "N en el carrito · M por buscar · precios del dd/mm" y Terminé (principal). |
+| L-06 | Presupuesto, Despensa y el menú ⋯ de Compras siguen a un toque, con el estilo nuevo. |
+
+#### Etapa 61 · Recetas y ficha
+| ID | Pedido |
+|---|---|
+| R-01 | La pestaña Recetas (lo que hoy es Comidas) con tarjetas nuevas en dos columnas: nombre en serif, minutos, costo por porción y platito. Siguen el buscador, los filtros, las Ideas y Con lo que tengo. |
+| R-02 | Ficha según la especificación: título con platito, 3 datos, ingredientes con − porciones +, pasos numerados y barra fija con Cocinar paso a paso y Lo comí. El resto queda en ⋯. |
+| R-03 | El modo cocina con los colores, la letra y los botones nuevos. |
+
+#### Etapa 62 · Bienvenida y estados vacíos
+| ID | Pedido |
+|---|---|
+| O-01 | La bienvenida (las 3 tarjetas y los pasos) con la estética nueva. |
+| O-02 | La semana, la lista y las recetas vacías tienen una frase corta y una sola acción principal. |
+
+#### Etapa 63 · Modo oscuro y accesibilidad
+| ID | Pedido |
+|---|---|
+| D-01 | Todas las pantallas y hojas en oscuro con los colores de la especificación, contraste 4,5:1 medido. |
+| D-02 | Ningún texto de menos de 13 px (salvo las etiquetas en mayúsculas de 12 px), todos los íconos solos con `aria-label` y el orden de tabulación de arriba abajo. |
+
+#### Etapa 64 · Cierre
+Recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro: cada pantalla contra la especificación y una semana de punta a punta (armar, comprar con la lista, cocinar en modo cocina y Lo comí). Al final de `docs/ronda-7-lista.md` va el resumen de ✅ y ⚠️.
+
+### Al terminar
+1. Si `main` cambió, traerlo a `rediseno-7` con merge, reconstruir y volver a pasar la compuerta.
+2. Escribir `docs/informe-ronda-7.md`: los 37 ítems con estado, prueba y capturas; las decisiones tomadas sin Facundo y lo que quedó pendiente.
+3. Abrir el PR `rediseno-7` → `main` con `gh api`, listo para revisar, con el informe como descripción. No mergearlo.
+
+## Registro de la Ronda 7
+
+Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pruebas); `probar.mjs` tenía un tope de 15 minutos, que se subió a 45. Durante cada etapa se corren las baterías de la etapa (`--suites`) y la completa, con la tipografía del entorno y con DejaVu, solo antes de cerrar.
+
+### Etapa 56 · Sistema visual (v21.0.0, rama `rediseno-7-etapa-56-sistema-visual`)
+
+**Plan corto.** Archivos: `fuente/estilos.css` (bloque único de variables de color; todo color suelto pasó a `var(--…)`; capa final "Ronda 7" con letra, tarjetas, botones, chips, íconos y platito), `fuente/fuentes/` (Fraunces 500 y 700 latino, woff2, con su licencia OFL, sacadas una sola vez de `@fontsource/fraunces` 5.3.0; no es una dependencia), `fuente/iconos.json` (sprite de íconos de trazo), `fuente/codigo/00-iconos.js` (`Iconos`), `fuente/codigo/00-platito.js` (`Platito`), `herramientas/construir.mjs` (incrusta la fuente y el sprite), pantallas HTML y textos de botones sin emojis, `pruebas/d01_diseno.js` y `pruebas/r7e56_sistema.js`. Riesgos para los datos: ninguno (no se toca ninguna clave `miPlatoFacil_*`; el platito solo lee). Pruebas que cambian: D5 y D6 de `d01_diseno.js` (adaptadas a la regla nueva de V-05).
+
+**Decisiones**
+- Decisión: el tope de `index.html` sube a 1,2 MB y el de gzip a 340 KB (la fuente en base64 son unos 48 KB; la instrucción de la ronda permitía subir el de bytes y el de gzip llegó a 300.133). `pruebas/tamano-construccion.mjs` y su criterio R4-25-tamano se actualizaron con los topes nuevos.
+- Decisión: se incrustan Fraunces 700 y 500 (si entra el 500). El "fácil" en cursiva de la marca usa la cursiva sintética de Fraunces 700 (la cursiva real pesa 23 KB más).
+- Decisión: el texto en tomate sobre el papel mide 4,25:1 con el #C8442B de la especificación, así que el texto usa `--accion-texto` (#B03A22) y el relleno sigue en #C8442B. Detalle en `docs/diseno-ronda-7.md`.
+- Decisión: lo elegido (chips, segmentos, día activo) va con tinte suave y borde tomate, no con relleno lleno, para que "una sola acción principal llena por pantalla" valga en todas las pantallas.
+- Decisión: el favorito se marca con ★ (carácter de texto) en vez de ⭐; el marcador 📖 de "copia de receta" y los emojis de los tipos de comida salieron de los nombres. Los nombres de ingredientes de la Despensa y de los huecos del plan salen sin emoji.
+- Las pantallas de armado, Ideas y otras de la Ronda 1 quedan con el estilo nuevo por las variables; su rediseño no está en la lista.
+- Decisión: dos botones "principales" de una misma pantalla pasaron a secundarios (Almuerzo/Cena y Desayuno/Merienda de Al azar, Guardar cambio para esta fecha del calendario y Calcular costo).
+- Decisión (compuerta): al correr la compuerta aparecieron cuatro fallas que ya estaban en `main` o que la etapa tocaba: (1) `E1-palabras-compras` y `R4-26-alto` (Compras con 266 palabras y 3.361 px contra 262,8 y 3.300): las marcas "de estación" de la v20.11 las habían pasado sin que nadie corriera la compuerta. Se arreglaron sin tocar los criterios: los botones "Editar" y "Quitar" de Productos extra pasaron a íconos con su `aria-label` (−6 palabras) y las filas de la lista quedaron con menos aire vertical (siguen en 48 px o más: `R4-26-casilla`). Compras mide ahora 260 palabras y 3.271 px. (2) `R6-55-lista`: el resumen de `docs/ronda-6-lista.md` decía "46 ✅ y 5 ⚠️" y su título no era el que busca el control; se corrigió a "50 ✅ y 1 ⚠️" (los E-01 a E-04 pasaron a ✅ en la v20.11). (3) "Sin dominios externos nuevos": el texto de la licencia OFL de la fuente cita su dirección; la compuerta ya no mira `fuente/fuentes/*.txt` (la app no los carga). `herramientas/validar-etapa.mjs` también acepta hasta la Etapa 64 y compara contra `rediseno-7` desde la 56.
+- Decisión: los botones y el texto de los favoritos usan ★; el texto compartido de la semana y de la lista, el HTML exportado del plan y el texto copiado siguen con sus emojis (no son botones ni títulos de la app).
+- Revisores. `revisor-codigo`: NO BLOQUEANTE. Atendidos: el platito limita las proporciones del plato a `type==="plato"` y la fruta pesa poco (con prueba nueva), el HTML exportado del plan conserva los emojis de las comidas, y el aviso de la semana armada mide 44 px. Anotado: los segmentos del platito (almidón y fruta) miden menos de 3:1 sobre el papel (son los colores de la especificación, el anillo lleva `aria-label` y los chips llevan el nombre del grupo); `≈` y `→` no están en el subconjunto latino de Fraunces y salen en la letra de respaldo. `revisor-usuario`: NO BLOQUEANTE, V-01 a V-06 HECHO. Sugerencias para las etapas siguientes: nombres de comida y subtítulos de sección de Hoy en Fraunces (Etapa 58), tarjetas de comida dentro de una tarjeta contenedora (Etapa 61) y la fila "Registro" de Más llena (se deja: es la principal de esa pestaña desde la Ronda 6).
+- ✅ V-01 · ✅ V-02 · ✅ V-03 · ✅ V-04 · ✅ V-05 · ✅ V-06 · ✅ V-07 (pruebas `R7-V-01` a `R7-V-06` en `pruebas/r7e56_sistema.js` y `R7-V-07` en `pruebas/d01_diseno.js`; capturas `sistema-*` en `docs/capturas-ronda-7/`).
+- Pruebas adaptadas por mirar la interfaz vieja (con el ítem que lo pide): V-03 (sin emojis) en f01_rec E5a/E5b/E6, l01_biblioteca L2, r3_saved G3b/G4c (las recetas del selector van con "Receta · "), r4e27 R4-27-iconos, v188 V188-tarjetas, e3_hoy C3-6, r5e38_hoy R5-H-02, r5e39 R5-R-01, r5e40 M-03/M-05/A-01 y r6e47 C-02; V-05 (sin rellenos llenos) en d01 D5 y D6 (el naranja ya no existe: lo elegido se marca igual en toda la app). Ninguna prueba de datos ni de lógica se tocó. Pruebas: 1.108 de 1.108 (eran 1.068).
+
+### Etapa 57 · Navegación (v21.1.0, rama `rediseno-7-etapa-57-navegacion`)
+
+**Plan corto.** Archivos: `fuente/cuerpo/final.html` (barra de 4 pestañas con íconos: Hoy, Semana, Lista y Recetas), `fuente/cuerpo/inicio.html` (botón redondo Más con `aria-label` arriba a la derecha), `fuente/codigo/06-navegacion-y-armado-del-plato.js` (los nombres de las pestañas en `TABS`: Lista y Recetas; las claves `compras`, `miscomidas` y `mas` no cambian) y `32-pestanas.js` (Más escucha el mismo `switchTab`), `fuente/estilos.css` (barra, marca y botón). Riesgos para los datos: ninguno (la navegación no escribe; lo comprueba `R7-N-04`). Pruebas que cambian: las que buscaban `#sectionNav [data-section-tab="…"]` buscan `[data-section-tab="…"]` (Más ya no está en la barra) y las que contaban 5 pestañas o leían "← Compras" (n01 N1 y N4 y N12, e4 C4-2).
+
+**Decisiones**
+- Decisión: las rutas viejas no cambian (`openTab("compras")` abre la Lista, `openTab("miscomidas")` las Recetas y `openTab("mas")` Más); solo cambian los nombres que se leen ("← Lista", "← Recetas").
+- Decisión: la fila "Registro" de Más conserva la clase de principal de la Ronda 6, pero se dibuja con borde tomate y no con relleno (una sola principal llena por pantalla; sugerencia de `revisor-usuario` de la Etapa 56).
+- ✅ N-01 · ✅ N-02 · ✅ N-03 · ✅ N-04 (pruebas `R7-N-01` a `R7-N-04` en `pruebas/r7e57_navegacion.js`; capturas `nav-*`).
+
+### Etapa 58 · Hoy (v21.2.0, rama `rediseno-7-etapa-58-hoy`)
+
+**Plan corto.** Archivos: `fuente/cuerpo/pantallas/01-home.html` (cabeza con fecha y "Cambiar", título, línea del costo, `#todayRows`, avisos y el botón de texto "¿Otra idea para hoy?"; los 6 botones salen de la página), `fuente/codigo/31-hoy.js` (`Hoy.fechaCorta`, `tituloDelDia`, `slotPorHora`, `slotAhora`, `tienePasos`, `cocinar`, `abrirOtraIdea`; `tarjetaAhora`, `tarjetaSinPlan` y la fila del resto del día), `50-hoy-anticipa.js` (nota cálida y la línea "Te falta comprar …"), `47-modo-cocina.js` (al salir de un "Cocinar" abierto desde Hoy se vuelve a Hoy), `32-pestanas.js` (fecha y título), `fuente/estilos.css`, `herramientas/capturas.mjs` (hora de Argentina) y las pruebas viejas de Hoy. Riesgos para los datos: ninguno (nada se escribe distinto: "Lo comí", el registro y el plan usan los mismos manejadores). Pruebas que cambian: abajo.
+
+**Decisiones**
+- Decisión: la tarjeta "Ahora" y las filas del resto siguen siendo `.today-row` con `data-today-slot`; "Lo comí" conserva `data-plan-eaten` y `data-today-eaten`, así que los manejadores de siempre (registro, gustos, aviso de estado) no cambian. Los otros huecos se anotan desde su hoja ("Lo comí hoy"), igual que antes en Semana.
+- Decisión: "Ahora" pasa a la siguiente comida sin comer; si ya comiste todo, queda la de la hora, sin botones. Un hueco vacío en "Ahora" ofrece Elegir (principal).
+- Decisión: sin ninguna comida en el plan de hoy, "Ahora" ofrece Armame la semana (principal; abre Semana y toca su Armame) y Sugerime algo (secundario), y debajo van los 4 huecos con Elegir ("Las comidas de hoy").
+- Decisión: el cambio de tipo de día por hoy (chip de antes) es el botón de texto "Cambiar" (o "Elegir" sin rutina) a la derecha de la fecha; el título dice "Hoy entrenás.", "Día de descanso." o "¿Entrenás hoy?".
+- Decisión: la línea para comprar muestra los 2 primeros nombres y cuántos faltan ("palta, pan de molde y 6 más"); los ejemplos de la fruta de estación ("durazno, damasco o frutilla") quedan en la Lista y en la ficha de la receta.
+- Decisión: las baterías abren la app con el reloj ya fijado (`opciones.fecha` en `r5_base.js`, que usa `abrirEn` de `r6_base.js` y `abrirTema` de `r7_base.js`): dos pruebas de la Ronda 6 (R6-H-01 y V2011-manana) fallaban el lunes 30/11 porque la app arrancaba con la fecha real y recién después se fijaba la de la prueba. `capturas.mjs` fija la hora de Argentina (la tarjeta "Ahora" depende de la hora local).
+- ✅ H-01 · ✅ H-02 · ✅ H-03 · ✅ H-04 · ✅ H-05 · ✅ H-06 · ✅ H-07 (pruebas `R7-H-01` a `R7-H-07` en `pruebas/r7e58_hoy.js`; capturas `hoy-*`).
+- Pruebas adaptadas por mirar la interfaz vieja (ítem que lo pide): H-06 (los 6 atajos están en una hoja) en e1, e2, e3 (C3-6), e4, e6 (C6-2 cuenta 2 toques: ¿Otra idea? y Registro), e17 (C17-3), j01, n01 (N13), r5e38 (R5-H-02 y H-05, sin los 3 grupos), regression; H-02 y H-03 (tarjeta Ahora y filas con círculo) en n01 (N8 y N9), u01, e6 (C6-3), e3 (C3-2 y C3-3, el tipo de día pasó al título), r6e49, r6e53 (R6-O-03 y O-04: Hoy cuenta 10 botones con datos y 8 vacío, más los 6 de la hoja); H-05 en r6e50 (R6-H-03) y r6e54 (R6-E-02). `n01_nav`, `e6_registro`, `e17_pulido` y `j01_recorridos` corren con el reloj de un lunes a las 12:00 como las demás de Hoy (`run_all.js`). Ninguna prueba de datos ni de lógica se tocó.
+
+### Etapa 59 · Semana (v21.3.0, rama `rediseno-7-etapa-59-semana`)
+
+**Plan corto.** Archivos: `fuente/cuerpo/pantallas/05-plan.html` (cabecera con la etiqueta del rango, "Tu semana" y los botones redondos; barra de presupuesto; línea de objetivos; estado vacío y "¿Repetís el plan o empezás de cero?"; las 7 filas; los dos botones de abajo; el panel de un día de antes queda oculto), `fuente/codigo/10-plan-semanal.js` (`renderPlan`, `pintarNavSemana`, `abrirDiaSemana`), `38-selector-de-comida.js` (tocar un día abre su detalle; "Ver la lista"; el menú ⋯ en el orden pedido), `43-precios.js` (la barra "≈ $X de $Y · Entra / Te pasás $Z"), `fuente/estilos.css`. Riesgos para los datos: ninguno (no se escribe nada nuevo). Pruebas que cambian: abajo.
+
+**Decisiones**
+- Decisión: el detalle de un día es una hoja con las 4 comidas (cada una abre la hoja de siempre); el panel de un día de antes (`#currentPlanPanel`, `#planList`) sigue armándose pero oculto, para que lo que lo usa (Selector, Armame, copiar un día, pruebas) siga igual. No hay desplegables.
+- Decisión: ‹ y › siguen el modelo de dos semanas de la app: en esta semana, ‹ abre "Semanas anteriores y mes" (la herramienta de siempre) y › va a la que viene; en la que viene, ‹ vuelve a esta y › está apagado. El que cambia de semana conserva el id `planSemanaNav` y `data-semana-vista`.
+- Decisión: "Armame la semana" abajo siempre dice eso (secundario); "Rehacer semana" y "Mis planes" van en ⋯ (Mis planes aparece siempre, aunque no haya planes guardados: antes solo aparecía con alguno). El menú ⋯ queda: Rehacer semana, Mis planes, Repetir semana anterior, Copiar un día, Semanas anteriores y mes, Registro y objetivos, Recordarme armar la semana, Compartir la semana y Empezar de nuevo.
+- Decisión: "Semana vacía" (S-06 y O-02): si el plan es de la semana anterior, la tarjeta "¿Repetís el plan o empezás de cero?" sola (las filas y los botones de abajo se ocultan); si no hay nada, una frase y "Armame la semana" como única acción principal. `planHint` queda oculto con el texto de siempre ("N de 28 comidas en la semana.").
+- Decisión: sin presupuesto, la barra dice "≈ $X esta semana"; con precios apagados o sin precios, no hay barra. Los enlaces de la línea de precios (Completar, Revisar) se copian a la línea de los objetivos como enlaces de 44 px.
+- ✅ S-01 · ✅ S-02 · ✅ S-03 · ✅ S-04 · ✅ S-05 · ✅ S-06 (pruebas `R7-S-01` a `R7-S-06` en `pruebas/r7e59_semana.js`; capturas `semana-*`).
+- Pruebas adaptadas por mirar la interfaz vieja (ítem que lo pide): S-01 (título y rango) en e2 C2-10, e25 (dos), r4e32 R4-32-enlace; S-03 (filas) en r5e34 R5-S-17 (56 px, sin hueco horizontal), m01 M3, e24 (separación); S-04 y S-05 en e24 (el botón de abajo dice siempre "Armame la semana" y es secundario), r5e34 R5-S-15 (Mis planes se abre desde ⋯), r6e53 R6-O-04 (Semana cuenta 5 botones con datos y 4 sin datos); S-02 en e20 E20-frase (el enlace visible está en la línea de objetivos). Ninguna prueba de datos ni de lógica se tocó.
+
+### Etapa 60 · Lista (v21.4.0, rama `rediseno-7-etapa-60-lista`)
+
+**Plan corto.** Archivos: `fuente/cuerpo/pantallas/06-compras.html` (cabecera con la etiqueta del día, "La lista", Compartir y ⋯ redondos; píldora del período; la barra fija de abajo con el total, el estado y Terminé), `fuente/codigo/12-lista-de-compras.js` (filas nuevas: nombre, cantidad y precio; "En el carrito (N)"; la barra), `44-cantidades-de-platos.js` (`compraEnteros`), `41-compras-y-despensa.js` (la hoja con las 3 opciones del período), `39-comidas.js` (la ficha ⓘ dice la cantidad exacta), `datos/envases.json` (`unidadesDeCompra`: cebolla, tomate, zanahoria, pepino, morrón y remolacha por unidad; brócoli, repollo, coliflor y ajo por cabeza; espinaca, acelga y rúcula por atado) y `fuente/estilos.css`. Riesgos para los datos: ninguno (el redondeo solo cambia el texto de la fila: los costos, el presupuesto y lo que se pasa a la despensa usan las cantidades exactas; lo comprueba `R7-L-02`). Pruebas que cambian: abajo.
+
+**Decisiones**
+- Decisión: el texto de cada fila sigue siendo "Papa: 1,2 kg · ≈ $1.555" para lo que se copia, se comparte y miran las pruebas: los separadores van en spans ocultos a la vista y presentes en el texto.
+- Decisión: las 3 opciones del período ("Esta semana", "La semana que viene", "Las dos") siguen existiendo con sus atributos y su estado, pero en una hoja que abre la píldora; el grupo de botones de antes queda oculto.
+- Decisión: "Terminé de comprar" pasa a la barra fija con el texto "Terminé" y el `aria-label` "Terminé de comprar" (la barra se oculta sin lista); Compartir pasa a la cabecera como botón redondo.
+- Decisión: lo tachado baja a "En el carrito (N)" al final de la lista (el resto de las secciones solo muestran lo que falta); "Ya tenés" y "Ya en tu despensa" quedan como estaban.
+- Decisión: el redondeo a unidades enteras cubre las filas con unidades ("50 g + 1,5 unidades" de cebolla es "2 medianas") y las filas en gramos de lo que se cuenta por unidad ("Brócoli: 200 g" es "1 cabeza"); las papas, las batatas y todo lo demás en gramos siguen como estaban.
+- ⚠️ L-03 (filas de 56 px): choca con el control `R4-26-alto` (ver el motivo y las 2 opciones en `docs/ronda-7-lista.md`). Las otras partes del ítem están hechas.
+- ✅ L-01 · ✅ L-02 · ⚠️ L-03 · ✅ L-04 · ✅ L-05 · ✅ L-06 (pruebas `R7-L-01` a `R7-L-06` en `pruebas/r7e60_lista.js`; capturas `lista-*`).
+- Pruebas adaptadas por mirar la interfaz vieja (ítem que lo pide): L-01 en r6e46 R6-L-01 (la píldora), r5e41 R5-K-06 (Compartir redondo); L-02 en f01_int M1 ("Tomate: 2 medianos"), f02_units U2 ("Huevo: 6 unidades"), r3_rec E3 ("Cebolla: 1 mediana"); L-03 en r4e26 R4-26-casilla (casillas de 26 px); L-05 en e5 C5-5 (Terminé), r6e53 R6-O-03 y O-04 (la barra fija; Compras cuenta 52 botones con datos y 8 sin datos) y r6e55 R6-E55-2; V188-leche y e5 C5-9 miran el texto de la fila. Ninguna prueba de datos ni de lógica se tocó.
+- **Revisión de código (Etapa 60): BLOQUEANTE, corregido.** (1) Dos dientes de ajo decían "2 cabezas": el ajo ahora pesa 5 g por unidad (`pu` en `unidadesDeCompra`) y la cebolla de verdeo ya no se redondea como cebolla. (2) Con la despensa parcial la fila decía "faltan 50 g + 0,5 unidad": ahora lo que falta también va en unidades enteras. Pruebas nuevas en `R7-L-02`. Sugerencias aplicadas: la hoja del período dice el rango ("Ahora: del 30/11 al 6/12"). Sugerencias que quedan para el cierre: consolidar los overrides repetidos de `#comprasList` en `estilos.css`.
+- **Revisión de usuario (Etapa 60): NO BLOQUEANTE.** L-01 a L-06 HECHO. Sugerencias para la Etapa 64: unificar los títulos de "Ya tenés" y "Otros productos" con las etiquetas de sección, y la redacción de "sin precio · estimado".
+
+### Etapa 61 · Recetas y ficha (v21.5.0, rama `rediseno-7-etapa-61-recetas`)
+
+**Plan corto.** Archivos: `fuente/cuerpo/pantallas/18-misplatos.html` (título "Recetas"), `24-comida.html` (la ficha entera: etiqueta y ⋯ arriba, título con platito, tres datos, "Ingredientes" con el contador, "Cómo se hace" y la barra fija), `fuente/codigo/39-comidas.js` (tarjeta, contador de porciones, menú ⋯, barra), `21-recetas.js` (`pintarIngredientesReceta`, que escala las cantidades), `43-precios.js` (la línea del costo con la fuente chica), `47-modo-cocina.js` y `fuente/estilos.css`. Riesgos para los datos: ninguno; el contador solo cambia lo que se ve (`Comidas.porcionesVista`, en memoria; se reinicia al abrir otra comida), no escribe ninguna clave. Pruebas que cambian: abajo.
+
+**Decisiones**
+- Decisión: el contador "− N porciones +" arranca en lo que rinde la receta (sus cantidades quedan como las registró quien la cargó) o en las porciones de la ficha (hogar o hueco de la semana) para las ideas del catálogo. Aparece solo si la comida tiene cantidades que escalar (un plato armado sin cantidades no lo muestra). Con 0 comensales dice "Nadie come en casa" y el + lo lleva a 1. El modo cocina usa las mismas cantidades que se eligieron en la ficha.
+- Decisión: la tarjeta en dos columnas dice nombre, minutos, costo por porción y platito; los ingredientes ya no se ven en la tarjeta (siguen en la ficha y el buscador los sigue usando).
+- Decisión: tercer dato de la ficha: "En la semana: …" (toca y lleva a Semana) o "Agregar a la semana"; "Agregar otra vez" está en ⋯.
+- Decisión: Compartir, Editar nombre, Editar/Añadir receta, Favorita, Copiar, Descontar de la despensa, Duplicar, Agregar lo que falta a Compras y Eliminar (rojo oscuro con borde) están en ⋯; Lo comí y Cocinar paso a paso, en la barra fija. Los botones de siempre de la receta (`#recipeReadEdit`, `#recipeReadCookNow`…) quedan ocultos en la página porque ⋯ los toca con su misma lógica. Sin pasos, Lo comí pasa a ser el principal (es lo único lleno de la pantalla).
+- Decisión: "Mis comidas" queda como etiqueta de arriba y como solapa del segmento; el título de la pestaña es "Recetas".
+- ✅ R-01 · ✅ R-02 · ✅ R-03 (pruebas `R7-R-01` a `R7-R-03` en `pruebas/r7e61_recetas.js`; capturas `recetas-tarjetas`, `receta-ficha`, `receta-ficha-menu`, `cocina-ingredientes`, `cocina-paso`).
+- Pruebas adaptadas por mirar la interfaz vieja (R-01 y R-02): l01 L1 (título "Recetas"), r4e28 R4-28-detalle ("Cómo se hace" y "40 min en total" aparte), r6e51 R6-Q-03 (el contador dice "2,5 porciones" y "Nadie come en casa"), r6e54 R6-E-02 (lee el textContent), e4 y e6 y r6e47 y r6e49 (Lo comí está en la barra fija), r6e47 R6-C-01/02/03 (⋯ arriba y con las acciones, "En la semana" como dato, Cocinar paso a paso, Lo comí principal sin pasos) y r5e37 R5-C-03 (Editar y Añadir receta, dentro de ⋯). Ninguna prueba de datos ni de lógica se tocó.
+
+### Etapa 62 · Bienvenida y pantallas vacías (v21.6.0, rama `rediseno-7-etapa-62-vacios`)
+
+**Plan corto.** Archivos: `fuente/estilos.css` (la bienvenida: tarjetas de papel con radio 22 y sin borde, títulos en Fraunces, ilustraciones con los colores de los grupos y sin botón lleno de mentira; los vacíos), `fuente/codigo/09-mis-platos.js` y `12-lista-de-compras.js` (marcan la pantalla vacía con la clase `is-vacia`). Riesgos para los datos: ninguno (solo cambia lo que se muestra). Pruebas que cambian: ver abajo.
+
+**Decisiones**
+- Decisión: la Semana ya tenía una frase y una sola acción llena desde la Etapa 59; no cambia.
+- Decisión: la Lista vacía muestra la frase, "Armar mi semana" (única acción llena) y, abajo, "Otros productos" (se pueden agregar a mano aunque no haya semana, con el botón de borde). El período, el presupuesto y el interruptor de descontar se ocultan mientras no hay lista (`#compras.is-vacia`) y vuelven con la primera comida.
+- Decisión: Recetas vacías: la frase "Todavía no guardaste comidas", "Tocá + Nueva para armar un plato o escribir una receta" y el botón de siempre "+ Nueva" (única acción llena). Se sacó el segundo botón "Armar mi primer plato" (repetía la acción de + Nueva, que además ofrece escribir una receta o pegarla con IA) y se ocultan el buscador, los filtros y el orden hasta que haya una comida (`#misplatos.is-vacia`).
+- Decisión: en la bienvenida, el botón que dibuja la ilustración de la primera tarjeta ("Armame la semana") ya no es tomate lleno sino un contorno de tinta, para que no parezca un segundo botón de la pantalla; el pastel del plato del paso 1 se deja (sus etiquetas están adentro).
+- ✅ O-01 · ✅ O-02 (pruebas `R7-O-01` y `R7-O-02` en `pruebas/r7e62_vacios.js`, claro y oscuro; capturas `bienvenida-tarjetas`, `bienvenida-pasos`, `semana-vacia`, `lista-vacia`, `recetas-vacias`).
+- Decisión: si hay un presupuesto guardado, la banda del presupuesto se sigue viendo aunque la lista esté vacía; solo se oculta la invitación "Poner un presupuesto".
+- Pruebas adaptadas por mirar la interfaz vieja (O-01 y O-02): r5e43 R5-O-01 (el botón de la maqueta se ve por su borde claro en oscuro, ya no por el relleno) y r6e53 R6-O-04 (sin datos, Recetas cuenta 3 botones y Compras 6: se ocultan 10 y 2, que vuelven con datos y se cuentan en "normal"). Ninguna prueba de datos ni de lógica se tocó.
+- Revisión de usuario (Etapa 62): NO BLOQUEANTE. Sugerencias para la Etapa 64: unificar "Armame la semana" y "Armar mi semana", y una frase más corta en el paso 1 de la bienvenida.
+
+### Etapa 63 · Oscuro y accesibilidad (v21.7.0, rama `rediseno-7-etapa-63-oscuro`)
+
+**Plan corto.** Archivos: `fuente/estilos.css` (cinco reglas de tamaño de letra) y `pruebas/r7e63_oscuro.js` (nueva). Sin cambios de datos. La versión sube a 21.7.0 (regla 4: cambió la letra de la app).
+
+**Decisiones**
+- Decisión: D-01 y D-02 se miden en las 18 escenas (pantallas, hojas y modo cocina, con el respaldo de ejemplo) más una por cada una de las ~30 pantallas de la app: contraste (4,5:1; 3:1 en texto grande) en oscuro y en claro, tamaño de cada texto, `aria-label` de cada botón que es solo un ícono y orden de tabulación (el del documento, sin `tabindex` positivo y de arriba hacia abajo; lo fijo, como las barras de abajo, va al final y no cuenta). El contraste, las etiquetas y el orden ya cumplían: lo único que había que cambiar era la letra.
+- Decisión: se subieron a 13 px los textos de 10 a 12,5 px (letras de los días de Semana a 12 px porque van en mayúsculas; etiquetas de las tarjetas de Recetas, descripciones de las tarjetas de Más, filtros y leyendas de Ideas, calendario de entrenamiento, cantidades del plato y marcas del editor de recetas, y "Guardar idea").
+- ✅ D-01 · ✅ D-02 (pruebas `R7-D-01` y `R7-D-02` en `pruebas/r7e63_oscuro.js`; capturas `oscuro-*`).
+- Pruebas adaptadas: ninguna.
+- Revisión de usuario (Etapa 63): BLOQUEANTE (primera vuelta). En el Registro, el botón "Quitar" de las filas de comidas anotadas (un chip) quedaba como un círculo achatado y la palabra se salía de su borde (ya pasaba antes de la Ronda 7 y la medida de textos cortados no lo detectaba). Se corrigió (`.shop-item>.filter-chip--danger`: ancho mínimo de 76 px, sin achicarse) y `R7-D-02` ahora también mide que el texto de ningún botón se salga de su borde, con el Registro con filas anotadas; la prueba falla sin el arreglo y pasa con él. Sugerencias para la Etapa 64: etiquetas de "Presupuesto y gasto" que se parten en dos líneas, el selector de archivo en inglés del navegador en Respaldo y las dos tarjetas de Preferencias que no parecen interruptores.
+
+### Etapa 64 · Cierre (v21.7.0, rama `rediseno-7-etapa-64-cierre`)
+
+**Qué se hizo.** Recorrido final a 390, 360 y 320 px (Hoy, Semana, Lista, Recetas, Más y la ficha, en estado normal y vacío, claro y oscuro): sin scroll horizontal, textos cortados, controles superpuestos, elementos fuera de pantalla ni contraste bajo medidos. Resumen de la lista (`## Resumen (Etapa 64)` de `docs/ronda-7-lista.md`): **36 ✅ y 1 ⚠️ (L-03), ninguno pendiente**. `main` no cambió desde que se creó `rediseno-7`, así que no hubo nada que traer. Informe: `docs/informe-ronda-7.md` (es la descripción del PR `rediseno-7` → `main`, sin mergear).
+
+**Pendientes para vos**
+- Decidir L-03: Opción 1 (la que quedó: filas de 48 px) u Opción 2 (filas de 56 px y subir `R4-26-alto` a 4.000 px). Ver el motivo en `docs/ronda-7-lista.md`.
+- Mirar la lista de pulido del informe (sugerencias menores de los revisores).
+- Mergear el PR cuando lo revises: este trabajo no lo hace.
+- Revisión de usuario del recorrido final: NO BLOQUEANTE. Ningún ítem NO HECHO. Se agregó la captura `hoy-para-manana` (H-04), que no se veía en ninguna imagen aunque la prueba la medía. Quedan como pulido, en el informe: casillas sin marcar de la Lista en oscuro (cuadrados blancos llenos), barra del total y píldora en crema en oscuro, "Otros productos" a 320 px (el tacho baja de línea), etiqueta del día de la Lista que se parte a 320 px, tarjetas de Recetas con costo y minutos apretados a 320 px, y el platito de 3 sectores del paso 1 de la bienvenida.

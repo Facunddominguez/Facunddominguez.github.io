@@ -67,8 +67,11 @@
   // ---- O-03 y O-04: una sola acción principal por pestaña y cuántos botones hay ----
   const medir = tab => JSON.parse(H.w().eval(`(() => { const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest("[hidden]") }; const sc = document.querySelector("section.screen.is-active"); const bs = [...sc.querySelectorAll("button, [role=button]")].filter(vis); const pr = bs.filter(b => b.classList.contains("button--primary") || b.classList.contains("tool-button--primary")); return JSON.stringify({ botones: bs.length, principales: pr.map(b => (b.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 40)), alto: pr.map(b => Math.round(b.getBoundingClientRect().height)) }) })()`));
   const TABS = [["hoy", "hoy"], ["semana", "semana"], ["comidas", "miscomidas"], ["compras", "compras"], ["mas", "mas"]];
-  const ANTES = { normal: { hoy: 17, semana: 19, comidas: 26, compras: 54, mas: 8 }, vacio: { hoy: 11, semana: 14, comidas: 13, compras: 11, mas: 8 } };
-  const PRINCIPAL = { normal: { hoy: /^Lo comí$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé de comprar$/, mas: /Registro/ }, vacio: { hoy: /^Elegir$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
+  // Ronda 7 (S-03, S-04 y S-05): Semana muestra las 7 filas y 2 botones abajo (más ‹ › ⋯ y los enlaces); Rehacer semana, Mis planes, Repetir, Copiar un día, Compartir y Empezar de nuevo están en ⋯ (los comprueba R7-S-05), así que cuenta 5 botones con datos y 4 sin datos.
+  // Ronda 7 (H-06 y H-02): Hoy muestra una sola tarjeta "Ahora" con sus botones y los 6 atajos pasaron a la hoja de "¿Otra idea para hoy?" (los comprueba R7-H-06): Hoy cuenta 10 botones con el respaldo de ejemplo y 8 sin datos.
+  // Ronda 7 (O-02): sin datos, Recetas oculta el buscador, "Limpiar", los filtros y el orden (10 botones: vuelven con la primera comida y se cuentan con datos) y Compras oculta el período y el interruptor (2); no se eliminó ninguno.
+  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 26, compras: 52, mas: 8 }, vacio: { hoy: 8, semana: 4, comidas: 3, compras: 6, mas: 8 } };
+  const PRINCIPAL = { normal: { hoy: /^(Cocinar|Lo comí)$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé$/, mas: /Registro/ }, vacio: { hoy: /^Armame la semana$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
   for (const [estado, datos] of [["normal", normal()], ["vacio", {}]]) {
     await H.abrirEn("2026-11-24", datos);
     const r = {};
@@ -80,8 +83,9 @@
   // Compras: el botón principal va arriba de la lista (a la vista al abrir, sin bajar 3.000 px)
   await H.abrirEn("2026-11-24", normal());
   ev('openTab("compras")'); await espera(500);
-  const lista = $("comprasList").getBoundingClientRect(), r = $("comprasBought").getBoundingClientRect(), fijo = r.bottom <= lista.top + 1 ? "arriba de la lista" : "debajo";
-  ok("R6-O-03 en Compras 'Terminé de comprar' queda arriba de la lista: a la vista al abrir aunque la lista sea larga (antes estaba al final, a más de 3.000 px)", fijo === "arriba de la lista" && r.height >= 43.5 && r.bottom <= H.w().innerHeight && r.top >= 0, JSON.stringify([fijo, Math.round(r.top), Math.round(r.bottom), H.w().innerHeight]));
+  // Ronda 7 (L-05): Terminé va en la barra fija sobre las pestañas, a la vista al abrir.
+  const lista = $("comprasList").getBoundingClientRect(), r = $("comprasBought").getBoundingClientRect(), fijo = H.w().getComputedStyle($("comprasBarra")).position === "fixed" && r.bottom <= $("sectionNav").getBoundingClientRect().top + 1 ? "arriba de la lista" : "debajo";
+  ok("R6-O-03 en Compras 'Terminé' queda en la barra fija sobre las pestañas: a la vista al abrir aunque la lista sea larga", fijo === "arriba de la lista" && r.height >= 43.5 && r.bottom <= H.w().innerHeight && r.top >= 0, JSON.stringify([fijo, Math.round(r.top), Math.round(r.bottom), H.w().innerHeight]));
   // Semana con la pregunta de la semana nueva: solo "Repetir el plan" es principal
   await H.abrirEn("2026-11-30", normal());
   ev('openTab("semana")'); await espera(500);

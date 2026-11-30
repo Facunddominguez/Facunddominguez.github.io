@@ -84,7 +84,7 @@
   // C15-6 Interfaz: botón principal en Semana con a elección completar vacíos o rehacer todo, "Empezar de nuevo" en el menú ⋯, Deshacer.
   cargar({ ...MARCA, ...PRES(60000) }); await abrir();
   ev('openTab("semana")'); await espera(200);
-  const boton = q("#plan [data-armame]"), visibleBoton = boton.getClientRects().length > 0 && /Armame la semana/.test(boton.textContent);
+  const boton = [...doc().querySelectorAll("#plan [data-armame]")].find(b => b.getClientRects().length > 0) || q("#plan [data-armame]"), visibleBoton = boton.getClientRects().length > 0 && /Armame la semana/.test(boton.textContent);
   await tocar(boton);
   // v17.6: con la semana vacía, Armame la semana arma directo (sin la hoja de opciones).
   const opcionesVacia = [...doc().querySelectorAll(".hoja [data-armame-modo]")].filter(b => b.getClientRects().length > 0).map(b => b.dataset.armameModo + ":" + b.textContent);

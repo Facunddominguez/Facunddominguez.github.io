@@ -19,6 +19,13 @@ window.R5H = (ancho0 = 390) => {
     marco = document.createElement("iframe"); marco.id = "marcoPrueba";
     marco.style.cssText = `position:fixed;left:0;top:0;width:${ancho}px;height:844px;border:0;opacity:0;pointer-events:none;z-index:-1`;
     document.body.append(marco);
+    // Ronda 7: con opciones.fecha = [iso, hora] el reloj de la app ya está fijado cuando arranca (antes se fijaba después de cargar y, según el día real en que
+    // corría la batería, la app arrancaba con otra semana). Se abre la misma página con un <script> que reemplaza Date antes de que corra la app.
+    if (opciones.fecha && opciones.fecha.length) {
+      const html = await (await fetch("/index.html?marco=" + Date.now(), { cache: "no-store" })).text();
+      const parche = `<base href="${location.origin}/"><script>(()=>{const Real=Date,t=new Real(${JSON.stringify(opciones.fecha[0] + "T" + (opciones.fecha[1] || "12:00:00"))}).getTime();window.__DateReal=Real;class F extends Real{constructor(...a){if(a.length)super(...a);else super(t)}static now(){return t}}F.UTC=Real.UTC;F.parse=Real.parse;window.Date=F})()</script>`;
+      await new Promise((res, rej) => { marco.onload = res; marco.onerror = rej; marco.srcdoc = html.replace("<head>", "<head>" + parche) });
+    } else
     await new Promise((res, rej) => { marco.onload = res; marco.onerror = rej; marco.src = "/index.html?marco=" + Date.now() });
     await espera(500);
     w = marco.contentWindow; w.confirm = () => true; w.prompt = () => opciones.prompt !== undefined ? opciones.prompt : "";

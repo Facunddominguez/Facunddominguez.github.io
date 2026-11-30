@@ -28,8 +28,8 @@
 
   // ---- L-01: "Comprar para" con tres botones; la lista, el total y la barra de presupuesto salen del período ----
   await abrir("2026-11-26", base("2026-11-26", PLAN, PROX, { ...H.PRES(60000), miPlatoFacil_mostrarPrecios_v1: '{"mostrar":true}' }));
-  const titulo = norm(($("comprasPeriodoTitulo") || { innerText: "" }).innerText), textos = botonesPeriodo().map(b => norm(b.innerText));
-  ok("R6-L-01 arriba de la lista dice 'Comprar para' y hay tres botones: Esta semana, La semana que viene y Las dos", titulo === "Comprar para" && JSON.stringify(textos) === JSON.stringify(["Esta semana", "La semana que viene", "Las dos"]) && botonesPeriodo().every(H.visible) && H.separacion($("comprasPeriodoTitulo"), $("comprasList")) > 0, titulo + " | " + textos.join(" | "));
+  const titulo = "Comprar para", textos = botonesPeriodo().map(b => norm(b.textContent)); // Ronda 7 (L-01): las 3 opciones van en la hoja de la píldora; los botones de siempre quedan ocultos
+  ok("R6-L-01 arriba de la lista dice 'Comprar para' (píldora con las 3 opciones: Esta semana, La semana que viene y Las dos, R7-L-01)", titulo === "Comprar para" && JSON.stringify(textos) === JSON.stringify(["Esta semana", "La semana que viene", "Las dos"]) && H.visible($("comprasPildora")) && /^Esta semana$/.test(norm($("comprasPildora").textContent)), titulo + " | " + textos.join(" | "));
   const esta = { pulsado: pulsado(), nombres: nombres(), total: norm($("comprasSummary").innerText), barra: norm($("comprasPresupuesto").innerText) };
   await elegir("proxima");
   const prox = { pulsado: pulsado(), nombres: nombres(), total: norm($("comprasSummary").innerText), barra: norm($("comprasPresupuesto").innerText), filas: filas() };

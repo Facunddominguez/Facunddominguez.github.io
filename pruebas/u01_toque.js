@@ -3,7 +3,7 @@
 (async () => {
   const R = window.R2, { wait, results, reset, setAmounts, setRecipes, setSaved, setPlan, setStock, tradPlate, tradPlateTexto, recipePlate, IDEA1 } = R; const T = results();
   const $ = id => document.getElementById(id);
-  const tab = name => document.querySelector('#sectionNav [data-section-tab="' + name + '"]');
+  const tab = name => document.querySelector('[data-section-tab="' + name + '"]');
   const keys = () => JSON.stringify(Object.fromEntries(["miPlatoFacil_pantry", "miPlatoFacil_pantryQuantities_v1", "miPlatoFacil_pantryMoves_v1", "miPlatoFacil_cookingHistory_v1", "miPlatoFacil_consumption_v1", "miPlatoFacil_plan", "miPlatoFacil_saved"].map(k => [k, localStorage.getItem(k)])));
   const papasCase = () => { setAmounts({ [IDEA1]: { yield: 1, rows: [{ name: "Papa", quantity: 200, unit: "g" }] } }); setRecipes([{ id: "recipe_test0001", title: "Papas al horno", amountsTitle: IDEA1 }]) };
   window.confirm = () => true;
@@ -12,12 +12,12 @@
   setSaved([tradPlateTexto("t1", ["Papa"], ["Tomate"], ["Merluza"])]); setPlan([[todayPlanDay(), "almuerzo", "t1"]]);
   tab("semana").click(); await wait(40); tab("hoy").click(); await wait(60);
   const s0 = keys();
-  document.querySelector('#todayRows [data-today-slot="almuerzo"] button').click(); await wait(60);
-  const eaten = loadConsumption().length === 1 && /✓ Lo comí/.test(document.querySelector('#todayRows [data-today-slot="almuerzo"]').textContent);
+  document.querySelector('#todayRows [data-today-slot="almuerzo"] [data-today-eaten]').click(); await wait(60);
+  const eaten = loadConsumption().length === 1 && !!(document.querySelector('#todayRows [data-today-slot="almuerzo"]')).querySelector(".is-hecho");
   // Desde la v19.5 (R5-H-01) Hoy no tiene Deshacer: el Lo comí se quita desde el Registro.
   const sinDeshacer = !$("todayStatus").querySelector("[data-today-undo]");
   go("registro"); await wait(60); document.querySelector("#registroLista [data-registro-quitar]").click(); await wait(60); tab("hoy").click(); await wait(60);
-  T.ok("U1 'Lo comí' en Hoy no ofrece Deshacer y se quita desde Registro", eaten && sinDeshacer && loadConsumption().length === 0 && document.querySelector('#todayRows [data-today-slot="almuerzo"] button').textContent === "Lo comí");
+  T.ok("U1 'Lo comí' en Hoy no ofrece Deshacer y se quita desde Registro", eaten && sinDeshacer && loadConsumption().length === 0 && document.querySelector('#todayRows [data-today-slot="almuerzo"] [data-today-eaten]').textContent === "Lo comí");
   // U2 "Lo cociné" desde Mis comidas: anota la preparación de hoy y descuenta lo que tenés
   reset();
   setAmounts({ [IDEA1]: { yield: 2, rows: [{ name: "Lentejas", quantity: 300, unit: "g" }, { name: "Cebolla", quantity: 1, unit: "unidad" }, { name: "Sal", quantity: null, unit: "g" }] } });
@@ -38,8 +38,9 @@
   setAmounts({ [IDEA1]: { yield: 1, rows: [{ name: "Romero", quantity: null, unit: "g" }] } });
   const stockBefore = localStorage.getItem("miPlatoFacil_pantryQuantities_v1");
   go("ingredientes"); showRecipeView("browse"); showRecipeRead("recipe_test0001"); await wait(30);
-  const visible = $("recipeReadCookNow").getClientRects().length > 0 && $("recipeReadCooked").getClientRects().length === 0;
-  $("recipeReadCookNow").click(); await wait(30);
+  // Ronda 7 (R-02): Lo comí de la receta está en la barra fija de la ficha.
+  const visible = $("comidaLoComi").getClientRects().length > 0 && $("recipeReadCooked").getClientRects().length === 0;
+  $("comidaLoComi").click(); await wait(30);
   T.ok("U4 'Lo cociné' en la receta se ve en modo simple y, sin cantidades, solo anota", visible && loadCookingHistory().length === 1 && localStorage.getItem("miPlatoFacil_pantryQuantities_v1") === stockBefore && /no tiene cantidades/.test($("recipeReadStatus").textContent), $("recipeReadStatus").textContent);
   closeRecipeRead(false);
   // U5 "Lo compré" sin nada tachado avisa y no cambia nada

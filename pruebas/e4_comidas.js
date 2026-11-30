@@ -20,7 +20,7 @@
   const $ = id => { const e = doc().getElementById(id); if (!e) throw Error("no está en la pantalla: #" + id); return e };
   const q = s => { const e = doc().querySelector(s); if (!e) throw Error("no está en la pantalla: " + s + " (pantalla: " + ev("stack.at(-1)") + ")"); return e };
   const tocar = async el => { el.click(); toques++; await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const pantalla = () => ev("stack.at(-1)");
   const visible = e => !!e && e.getClientRects().length > 0;
   const hojaAbierta = () => ev("hoja.abierta()");
@@ -61,11 +61,11 @@
   await irA("miscomidas");
   const enMis = pantalla() === "misplatos" && visible(q('#misplatos [data-comidas-vista="mias"][aria-pressed="true"]'));
   await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
-  const enIdeas = pantalla() === "ideas" && !$("homeTop").classList.contains("is-visible") && q('#sectionNav [data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
-  await tocar(q('#sectionNav [data-section-tab="hoy"]')); await tocar(q('#sectionNav [data-section-tab="miscomidas"]'));
+  const enIdeas = pantalla() === "ideas" && !$("homeTop").classList.contains("is-visible") && q('[data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
+  await tocar(q('[data-section-tab="hoy"]')); await tocar(q('[data-section-tab="miscomidas"]'));
   const recuerda = pantalla() === "ideas";
   await tocar(q('#ideas [data-comidas-vista="mias"]'));
-  ok("C4-2 pestañas Hoy, Semana, Comidas, Compras y Más; segmento Mis comidas | Ideas; moverse no escribe", nombres === "Hoy,Semana,Comidas,Compras,Más" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
+  ok("C4-2 pestañas Hoy, Semana, Lista y Recetas (y el botón Más arriba); segmento Mis comidas | Ideas; moverse no escribe", nombres === "Hoy,Semana,Lista,Recetas" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
 
   // C4-3 Adaptador: la misma tarjeta para platos y recetas, sin juntar ni escribir los datos
   const cp = ev("comidaDesdePlato(MisPlatos.loadSaved().find(x => !x.recipeSourceId))"), cr = ev("comidaDesdeReceta(Object.values(loadRecipeDetails())[0], loadRecipeAmounts(), false)");
@@ -93,7 +93,7 @@
   ok("C4-4 Agregar a la semana asigna el plato al hueco elegido y Deshacer deja el plan como estaba", detallePlato && asignado4 && !!deshacer4 && localStorage.getItem("miPlatoFacil_plan") === planAntes);
   ev("hoja.cerrar()");
   const cocinadoAntes = guardados().find(x => x.id === idPlato).cooked || 0;
-  await tocar(q('#comidaPlatoAcciones [data-cook-saved="' + idPlato + '"]'));
+  await tocar(q('#comidaBarra [data-cook-saved="' + idPlato + '"]'));
   const prepHoy = JSON.parse(localStorage.getItem("miPlatoFacil_cookingHistory_v1") || "[]").filter(x => x.sourceId === idPlato && x.date === w.Rutina.localTrainingDate(new w.Date())).length === 1;
   const cocinado = (guardados().find(x => x.id === idPlato).cooked || 0) === cocinadoAntes + 1 && /Comiste/.test($("comidaEstado").textContent) && prepHoy;
   const antesCompartir = todo(); let compartido = "";
@@ -181,7 +181,7 @@
   ver("Buscar por tiempo y método", visible($("recipeCatalogTime")) && visible($("recipeCatalogMetodo")) && visible($("recipeCatalogPrecio")));
   ver("Priorizar lo que tengo en la despensa", visible($("recipeRecommendPantry")));
   ver("Pedir ideas a la IA solo con clave (sin clave no se ve)", !visible($("aiIdeasBoton")) && !visible($("aiIdeasPanel")));
-  await irA("hoy"); await tocar(q("#home [data-con-lo-que-tengo]"));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-con-lo-que-tengo]'));
   ver("Con lo que tengo", pantalla() === "ideas" && visible($("pantryResults")));
   await irA("compras"); await tocar(q("#compras [data-open-pantry]"));
   ver("Despensa", pantalla() === "ingredientes" && visible($("pantryChips")));
@@ -212,7 +212,7 @@
 
   // C4-9 Con lo que tengo: Ideas filtrada por la despensa (cambia al marcar un ingrediente) y las ideas se tocan
   cargar({ [MARCA]: '{"vista":true}' }); await abrir();
-  await irA("hoy"); await tocar(q("#home [data-con-lo-que-tengo]"));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-con-lo-que-tengo]'));
   const vacio = pantalla() === "ideas" && q("#ideasConLoQueTengoChip").getAttribute("aria-pressed") === "true" && !$("pantryResults").querySelector("[data-idea-open]");
   await irA("compras"); await tocar(q("#compras [data-open-pantry]"));
   await tocar(q('#pantryChips [data-pantry-toggle="pollo"]'));

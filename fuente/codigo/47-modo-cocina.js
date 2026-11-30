@@ -51,6 +51,7 @@ temporizadores:null,
 intervalo:null,
 bloqueo:null,
 abrirDesde:null,
+alCerrar:null,
 abierto(){
   return !!document.getElementById("modoCocina")
 },
@@ -98,9 +99,12 @@ cerrar(devolverFoco=true){
   ModoCocina.liberarPantalla();
   if(raiz)raiz.remove();
   document.body.classList.remove("cocina-abierta");
-  const foco=ModoCocina.abrirDesde;
+  const foco=ModoCocina.abrirDesde,alCerrar=ModoCocina.alCerrar;
   ModoCocina.abrirDesde=null;
+  ModoCocina.alCerrar=null;
   ModoCocina.datos=null;
+  // Si la abrió Hoy ("Cocinar"), al salir se vuelve a Hoy.
+  if(devolverFoco&&alCerrar)try{alCerrar()}catch(e){}
   if(devolverFoco&&foco&&foco.isConnected)try{foco.focus({
     preventScroll:true
   })}catch(e){}
@@ -177,7 +181,7 @@ pintar(){
   barra.replaceChildren();
   barra.classList.toggle("is-final",ultimo);
   if(ultimo){
-    const comi=boton("🍽️ Lo comí","cocinaLoComi","button--primary");
+    const comi=boton("Lo comí","cocinaLoComi","button--primary");
     comi.id="cocinaLoComi";
     barra.append(comi,boton("Anterior","cocinaAnterior"),boton("Salir","cocinaSalir"))
   }else{
@@ -304,15 +308,9 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"&&ModoCocina.abierto())ModoCocina.pedirPantalla()
 });
-// Las acciones de una receta (Editar, Duplicar, Lo comí…) se ven solo cuando se ve la receta.
+// Las acciones de una receta (Editar, Duplicar, Descontar…) están en ⋯ de la ficha desde la Ronda 7 (R-02) y Lo comí en su barra fija:
+// los botones de siempre quedan en la página, ocultos, porque ⋯ los toca con su misma lógica.
 (()=>{
-  const vista=document.getElementById("recipeReadView"),acciones=document.getElementById("recipeReadAcciones");
-  if(!vista||!acciones)return;
-  const sincronizar=()=>{
-    acciones.hidden=vista.hidden
-  };
-  new MutationObserver(sincronizar).observe(vista,{
-    attributes:true,attributeFilter:["hidden"]
-  });
-  sincronizar()
+  const acciones=document.getElementById("recipeReadAcciones");
+  if(acciones)acciones.hidden=true
 })();

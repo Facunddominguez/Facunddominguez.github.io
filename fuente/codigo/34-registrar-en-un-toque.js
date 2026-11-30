@@ -168,7 +168,7 @@ document.addEventListener("click",e=>{
         ultimaCompraClaves=r.keys;
         ultimaCompraCambios=r.cambios||[];
         ultimaCompraSinCantidad=r.sinCantidad||[];
-        const g=ce("button","filter-chip","🧾 Anotar gasto");
+        const g=ce("button","filter-chip","Anotar gasto");
         g.type="button";
         g.dataset.anotarGasto="";
         st.append(" ",g)

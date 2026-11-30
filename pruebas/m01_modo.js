@@ -73,7 +73,7 @@
   // Desde la v15.1 la Semana muestra el día elegido y lo ocasional está en su menú ⋯ (en los dos modos):
   // lo esencial se alcanza desde la Semana, se ve y muestra sus datos.
   go("plan"); await wait(30);
-  for (const sel of ["#currentPlanPanel", "#planList", "#planList [data-hueco]"]) if (!shown(document.querySelector("#plan " + sel.replace("#plan ", "")))) essentials.push(sel);
+  for (const sel of ["#planDias", "#planDias .semana-fila"]) if (!shown(document.querySelector("#plan " + sel.replace("#plan ", "")))) essentials.push(sel);
   const menuSemana = async () => { document.querySelector("#plan [data-plan-menu]").click(); await wait(30) };
   const porMenu = async (herr, sels) => {
     await menuSemana(); const b = document.querySelector(".hoja [data-plan-herr=\"" + herr + "\"]");

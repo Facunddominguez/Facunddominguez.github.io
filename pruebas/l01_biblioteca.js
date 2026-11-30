@@ -7,7 +7,7 @@
   // Desde la v15 los platos sin nombre se muestran con uno automático (mealName), no con "Almuerzo / Cena · Día libre".
   const platosVistos = t => ["p1", "p2"].filter(id => t.includes(mealName(MisPlatos.loadSaved().find(x => x.id === id)))).length;
   const appData = () => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("miPlatoFacil_") && k !== UI_MODE_KEY).sort().map(k => [k, localStorage.getItem(k)]));
-  const tab = name => document.querySelector('#sectionNav [data-section-tab="' + name + '"]');
+  const tab = name => document.querySelector('[data-section-tab="' + name + '"]');
   const openLibrary = async () => { tab("miscomidas").click(); await wait(60) };
   const search = async text => { $("savedSearch").value = text; $("savedSearch").dispatchEvent(new Event("input", { bubbles: true })); await wait(30) };
   window.confirm = () => true;
@@ -28,10 +28,10 @@
   const recetasPropias = () => [...list.querySelectorAll(".comida-card[data-recipe-id]")];
   // L1 Platos y recetas propias juntos, con un resumen
   const plates = cards("plato"), recipes = recetasPropias();
-  T.ok("L1 Mis comidas muestra platos y recetas propias en una sola pantalla", scr() === "misplatos" && $("misplatos").querySelector(".screen__title").textContent === "Mis comidas" && !!$("misplatos").querySelector(".segmento") && plates.length === 2 && cards("receta").length === 3 && recipes.map(c => c.dataset.recipeId).join(",") === "recipe_lib0001,recipe_lib0002" && $("savedHint").textContent === "Tenés 5 comidas guardadas.", $("savedHint").textContent);
+  T.ok("L1 Mis comidas muestra platos y recetas propias en una sola pantalla", scr() === "misplatos" && $("misplatos").querySelector(".screen__title").textContent === "Recetas" && !!$("misplatos").querySelector(".segmento") && plates.length === 2 && cards("receta").length === 3 && recipes.map(c => c.dataset.recipeId).join(",") === "recipe_lib0001,recipe_lib0002" && $("savedHint").textContent === "Tenés 5 comidas guardadas.", $("savedHint").textContent);
   // L2 Tarjeta de receta: ingredientes, tiempo, rinde y si está en el plan; el detalle muestra rinde y pasos
   const [guiso, tarta] = recipes;
-  const tarjetaOk = guiso.querySelector(".comida-card__componentes").textContent === "Lentejas, Zanahoria" && /⏱ 60 min/.test(guiso.textContent) && /Rinde 4/.test(guiso.textContent) && /📅 En el plan/.test(guiso.textContent) && !/En el plan/.test(tarta.textContent);
+  const tarjetaOk = guiso.querySelector(".comida-card__componentes").textContent === "Lentejas, Zanahoria" && /60 min/.test(guiso.textContent) && /Rinde 4/.test(guiso.textContent) && /En el plan/.test(guiso.textContent) && !/En el plan/.test(tarta.textContent);
   guiso.click(); await wait(60);
   const detalleOk = /Rinde 4 porciones/.test($("recipeReadIngredients").textContent) && $("recipeReadSteps").querySelectorAll("li").length === 2;
   $("recipeReadBack").click(); await wait(60);

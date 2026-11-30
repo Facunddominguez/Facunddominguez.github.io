@@ -366,7 +366,7 @@ function renderAiRunner(box){
   const s=loadAiSettings(),actions=ce("div","summary-actions"),st=ce("p","screen__hint");
   box.replaceChildren();
   if(!s.key)return;
-  const b=ce("button","button button--primary","✨ Pedir a Gemini");
+  const b=ce("button","button button--primary","Pedir a Gemini");
   b.type="button";
   b.setAttribute("data-ai-gemini","");
   actions.append(b);

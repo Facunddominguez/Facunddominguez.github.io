@@ -25,13 +25,13 @@
   const planText = document.getElementById("planList").textContent;
   T.ok("G3a el plan muestra el nombre actual de la receta (desde la Etapa 27, sin el emoji adelante)", planText.includes("Papas rústicas") && !planText.includes("Papas al horno"));
   go("misplatos"); await wait(30);
-  T.ok("G3b Mis comidas también (receta y copia del plan), sin reescribir lo guardado", document.querySelector("#savedList .comida-card[data-recipe-id] .comida-card__nombre").textContent === "Papas rústicas" && document.querySelector("#savedList .saved-recipes strong").textContent === "📖 Papas rústicas" && MisPlatos.loadSaved().find(p => p.recipeSourceId).title === "Papas al horno");
+  T.ok("G3b Mis comidas también (receta y copia del plan), sin reescribir lo guardado", document.querySelector("#savedList .comida-card[data-recipe-id] .comida-card__nombre").textContent === "Papas rústicas" && document.querySelector("#savedList .saved-recipes strong").textContent === "Papas rústicas" && MisPlatos.loadSaved().find(p => p.recipeSourceId).title === "Papas al horno");
   T.ok("G4a el plan muestra los ingredientes de la receta", planText.includes("Ingredientes: Papa, Romero"));
   const html = SemanasFechadas.buildWeeklyPlanExport(loadPlan(), MisPlatos.loadSaved(), "").html;
   T.ok("G4b la descarga del plan incluye los ingredientes", html.includes("<li>Ingredientes: Papa, Romero</li>"));
   abrirSelector("lunes", "cena"); await wait(20);
   const opts = [...hoja.elemento.querySelectorAll('[data-selector-seccion="recetas"] .selector-item__nombre')].map(o => o.textContent); hoja.cerrar();
-  T.ok("G4c los selectores del plan marcan las recetas con 📖", opts.some(t => t.startsWith("📖 Papas rústicas")));
+  T.ok("G4c los selectores del plan marcan las recetas con 'Receta · ' (sin emojis, R7-V-03)", opts.some(t => t.startsWith("Receta · Papas rústicas")));
   savedQuery = "romero"; go("misplatos"); renderSaved(); await wait(20);
   const found = document.querySelector("#savedList .comida-card[data-recipe-id]");
   T.ok("G5 buscar por ingrediente encuentra la receta", !!found && found.dataset.recipeId === "recipe_test0001" && !document.querySelector("#savedList .comida-card[data-comida-tipo=\"plato\"]"));

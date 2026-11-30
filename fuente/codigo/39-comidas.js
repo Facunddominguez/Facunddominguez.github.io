@@ -7,12 +7,52 @@
 var Comidas={
 // Etapa 51: si la ficha se abrió desde un hueco de la semana, sus cantidades usan las porciones de ese hueco; si no, las de siempre.
 contexto:null,
+// Ronda 7 (R-02): "− 3 porciones +" cambia las cantidades que se ven en la ficha (no guarda nada); null = las de siempre.
+porcionesVista:null,
 porcionesDeFicha(){
+  if(Comidas.porcionesVista!==null)return Comidas.porcionesVista;
   const c=Comidas.contexto;
   return c&&c.dia&&c.slot?porcionesEn(c.dia,c.slot):(typeof personasHogar==="function"?personasHogar():1)
 },
+// Las porciones con que arranca el contador: las de la receta (lo que rinde) o las de la ficha de un plato.
+porcionesBase(){
+  if(!comidaActual)return null;
+  if(comidaActual.origen==="receta"){
+    try{
+      const r=loadRecipeDetails()[comidaActual.id],am=loadRecipeAmounts(),a=r&&r.amountsTitle&&Object.prototype.hasOwnProperty.call(am,r.amountsTitle)?am[r.amountsTitle]:null;
+      return a&&a.yield>0?Number(a.yield):null
+    }catch(e){
+      return null
+    }
+  }
+  return Comidas.porcionesDeFicha()
+},
+cambiarPorciones(delta){
+  const base=Comidas.porcionesVista!==null?Comidas.porcionesVista:Comidas.porcionesBase();
+  if(base===null)return;
+  Comidas.porcionesVista=Math.min(24,Math.max(1,Math.round(base)+delta));
+  Comidas.repintarFicha()
+},
+repintarFicha(){
+  if(!comidaActual)return;
+  if(comidaActual.origen==="plato"){
+    const it=MisPlatos.loadSaved().find(x=>x.id===comidaActual.id);
+    if(it)pintarDetallePlato(it,true)
+  }else if(typeof pintarIngredientesReceta==="function"){
+    const r=loadRecipeDetails()[comidaActual.id];
+    if(r)pintarIngredientesReceta(r)
+  }
+},
+// El contador de porciones de la ficha: aparece solo si la comida tiene cantidades que escalar.
+pintarContador(n){
+  const caja=document.getElementById("comidaStepper"),t=document.getElementById("comidaPorciones");
+  if(!caja||!t)return;
+  caja.hidden=n===null;
+  if(n!==null)t.textContent=n===0?"Nadie come en casa":String(n).replace(".",",")+(n===1?" porción":" porciones")
+},
 abrirComida(origen,id,contexto){
   Comidas.contexto=contexto||null;
+  Comidas.porcionesVista=null;
   if(origen==="receta"){
     recipeReadReturnTo="misplatos";
     showRecipeRead(id);
@@ -28,8 +68,18 @@ mostrarDetallePlato(id){
   comidaActual={
     origen:"plato",id
   };
+  Comidas.porcionesVista=null;
   if(stack.at(-1)!=="comida")go("comida");
   pintarDetallePlato(it)
+},
+// Una fila de ingrediente: nombre a la izquierda y cantidad a la derecha. El texto sigue siendo "Nombre · cantidad": el separador solo no se ve.
+filaIngrediente(nombre,cantidad,sep,nutriente){
+  const b=ce("button","comida-ingrediente");
+  b.type="button";
+  b.dataset.nutrienteIngrediente=nutriente;
+  b.append(ce("span","comida-ingrediente__nombre",nombre));
+  if(cantidad)b.append(ce("span","sr-only",sep),ce("span","comida-ingrediente__cantidad",cantidad));
+  return b
 },
 textoDeComida(){
   if(!comidaActual)return "";
@@ -85,7 +135,9 @@ datosDeCocina(){
     let am=null;
     try{am=loadRecipeAmounts()}catch(e){}
     const a=receta&&receta.amountsTitle&&am&&Object.prototype.hasOwnProperty.call(am,receta.amountsTitle)?am[receta.amountsTitle]:null;
-    return a?a.rows.map(row=>row.name+": "+(row.quantity===null?"cantidad desconocida":row.quantity+" "+row.unit)):[]
+    // Ronda 7 (R-02): si se cambiaron las porciones en la ficha, el modo cocina usa las mismas cantidades.
+    const f=a&&Comidas.porcionesVista!==null&&Number(a.yield)>0?Comidas.porcionesVista/Number(a.yield):1;
+    return a?a.rows.map(row=>row.name+": "+(row.quantity===null?"cantidad desconocida":Number((row.quantity*f).toFixed(2))+" "+row.unit)):[]
   };
   let titulo="",ingredientes=[];
   if(comidaActual.origen==="receta"){
@@ -128,23 +180,22 @@ textoEnSemana(huecos){
   const t=huecos.slice(0,3).map(([d,s])=>Semana.planDayName(d).toLowerCase()+", "+Semana.planSlotName(s).toLowerCase()).join(" · ");
   return "En la semana: "+t+(huecos.length>3?" y "+(huecos.length-3)+" más":"")
 },
-// Fila principal de la ficha: Cocinar (si hay pasos) y, según esté o no en la semana, "Agregar a la semana" o "En la semana: martes, cena".
+// Ronda 7 (R-02): la barra fija lleva Cocinar paso a paso (principal, si hay pasos) y Lo comí; "En la semana: …" o "Agregar a la semana" quedan como tercer dato.
 pintarPrincipal(){
-  const caja=document.getElementById("comidaPrincipal");
-  if(!caja)return;
-  const pasos=Comidas.pasosDeComida(),h=Comidas.huecosEnLaSemana(),cocinar=caja.querySelector("[data-comida-cocinar]"),agregar=caja.querySelector("[data-comida-agregar]"),enSemana=caja.querySelector("[data-comida-en-semana]");
+  const caja=document.getElementById("comidaPrincipal"),barra=document.getElementById("comidaBarra");
+  if(!caja||!barra)return;
+  const pasos=Comidas.pasosDeComida(),h=Comidas.huecosEnLaSemana(),cocinar=barra.querySelector("[data-comida-cocinar]"),comi=barra.querySelector("[data-comida-lo-comi]"),agregar=caja.querySelector("[data-comida-agregar]"),enSemana=caja.querySelector("[data-comida-en-semana]");
   cocinar.hidden=!pasos.length;
-  const clase="button "+(pasos.length?"button--soft":"button--primary");
+  comi.className="button "+(pasos.length?"button--secondary":"button--primary");
+  if(comidaActual&&comidaActual.origen==="plato"){comi.dataset.cookSaved=comidaActual.id}else delete comi.dataset.cookSaved;
   if(h.length){
     enSemana.hidden=false;
-    enSemana.textContent="📅 "+Comidas.textoEnSemana(h);
-    enSemana.className=clase;
-    agregar.textContent="Agregar otra vez";
-    agregar.className="button button--soft"
+    enSemana.textContent=""+Comidas.textoEnSemana(h);
+    agregar.hidden=true
   }else{
     enSemana.hidden=true;
-    agregar.textContent="📅 Agregar a la semana";
-    agregar.className=clase
+    agregar.hidden=false;
+    agregar.textContent="Agregar a la semana"
   }
 },
 irASemana(){
@@ -199,21 +250,28 @@ abrirAgregarComida(){
 abrirMenuComida(){
   if(!comidaActual)return;
   const boton=(texto,clave,valor,clase,cerrar=true)=>{
-    const b=ce("button","button "+(clase||"button--soft"),texto);b.type="button";b.dataset[clave]=valor;if(cerrar)b.addEventListener("click",()=>setTimeout(()=>hoja.cerrar(),0));return b
+    const b=ce("button","button "+(clase||"button--secondary"),texto);b.type="button";b.dataset[clave]=valor;if(cerrar)b.addEventListener("click",()=>setTimeout(()=>hoja.cerrar(),0));return b
   };
+  // Ronda 7 (R-02): lo que ya no está en la ficha (agregar a la semana, editar, compartir…) está acá, a un toque.
+  const agregar=ce("button","button button--secondary",Comidas.huecosEnLaSemana().length?"Agregar otra vez a la semana":"Agregar a la semana");
+  agregar.type="button";
+  agregar.addEventListener("click",()=>{hoja.cerrar();Comidas.abrirAgregarComida()});
+  const compartir=ce("button","button button--secondary","Compartir");
+  compartir.type="button";
+  compartir.addEventListener("click",()=>{hoja.cerrar();Comidas.compartirComida()});
   let items;
   if(comidaActual.origen==="plato"){
     const it=MisPlatos.loadSaved().find(x=>x.id===comidaActual.id);
     if(!it)return;
-    items=[boton(it.fav?"⭐ Quitar de favoritas":"☆ Favorita","favSaved",it.id),boton("Copiar","copySaved",it.id),boton("Eliminar","delSaved",it.id,"button--danger")];
+    items=[agregar,boton("Editar nombre","renameSaved",it.id),boton(comidaTieneReceta(it)?"Editar receta":"Añadir receta","comidaRecetaDe",it.id),boton(it.fav?"★ Quitar de favoritas":"☆ Favorita","favSaved",it.id),boton("Copiar","copySaved",it.id),compartir,boton("Eliminar","delSaved",it.id,"button--danger")];
     if(it.deLaSemana)items.unshift(boton("Guardar en mis comidas","guardarEnMisComidas",it.id,"button--primary"))
   }else{
     const r=(id,texto,clase)=>{
-      const b=ce("button","button "+(clase||"button--soft"),texto);b.type="button";b.addEventListener("click",()=>{
+      const b=ce("button","button "+(clase||"button--secondary"),texto);b.type="button";b.addEventListener("click",()=>{
         hoja.cerrar();document.getElementById(id).click()
       });return b
     };
-    items=[r("recipeReadDuplicate","Duplicar receta"),r("recipeReadToShopping","Agregar lo que falta a Compras"),boton("Eliminar receta","comidaEliminarReceta",comidaActual.id,"button--danger")]
+    items=[agregar,r("recipeReadEdit","Editar receta"),r("recipeReadCooked","Descontar de la despensa"),r("recipeReadDuplicate","Duplicar receta"),r("recipeReadToShopping","Agregar lo que falta a Compras"),compartir,boton("Eliminar receta","comidaEliminarReceta",comidaActual.id,"button--danger")]
   }
   const caja=ce("div","menu-semana");
   caja.append(...items);
@@ -232,9 +290,11 @@ eliminarRecetaDesdeDetalle(id){
     openTab("miscomidas")
   }
 },
-abrirNutrientesDeIngrediente(nombre,precioPrimero){
+abrirNutrientesDeIngrediente(nombre,precioPrimero,exacto){
   const limpio=String(nombre||"").split(":")[0].trim();
   const contenido=[nutrientesDeIngrediente(limpio)];
+  // Ronda 7 (L-02): la lista dice lo que se compra en unidades enteras; la cantidad exacta del plan queda acá.
+  if(exacto)contenido.unshift(ce("p","screen__hint ficha-exacto","Cantidad exacta del plan: "+String(exacto).replace(/^[^:]*:\s*/,"")+". La lista la redondea hacia arriba a unidades enteras."));
   try{
     // Desde "Completar precios" el precio va primero; en los demás casos, después de los nutrientes.
     if(preciosActivos()&&preciosDataset()){
@@ -249,21 +309,21 @@ abrirNutrientesDeIngrediente(nombre,precioPrimero){
 },
 abrirNuevaComida(){
   const opcion=(emoji,texto,desc,accion,attrs)=>{
-    const b=ce("button","tool-button");b.type="button";b.append(ce("span","tool-button__emoji",emoji),ce("span","tool-button__label",texto),ce("span","tool-button__desc",desc));Object.assign(b.dataset,attrs||{
+    const b=ce("button","tool-button");b.type="button";b.append(Iconos.span("tool-button__emoji",emoji),ce("span","tool-button__label",texto),ce("span","tool-button__desc",desc));Object.assign(b.dataset,attrs||{
     });b.addEventListener("click",()=>{
       hoja.cerrar();accion()
     });return b
   };
   const grilla=ce("div","tools-grid nueva-comida");
-  grilla.append(opcion("🍳","Desayuno o merienda","Armala con el método del plato",()=>{
+  grilla.append(opcion("olla","Desayuno o merienda","Armala con el método del plato",()=>{
   },{
     start:"desayuno"
-  }),opcion("🥗","Almuerzo o cena","Armala con el método del plato",()=>{
+  }),opcion("hoy","Almuerzo o cena","Armala con el método del plato",()=>{
   },{
     start:"plato"
-  }),opcion("📝","Escribir receta","Ingredientes y preparación",()=>nuevaRecetaEnBlanco(),{
+  }),opcion("nota","Escribir receta","Ingredientes y preparación",()=>nuevaRecetaEnBlanco(),{
     nuevaReceta:""
-  }),...(loadAiSettings().key?[opcion("✨","Pegar receta con IA","La IA la ordena y vos la revisás",()=>{
+  }),...(loadAiSettings().key?[opcion("chispa","Pegar receta con IA","La IA la ordena y vos la revisás",()=>{
     nuevaRecetaEnBlanco();alternarPanel(document.getElementById("aiRecipeBoton"),true);document.getElementById("aiRecipePanel").scrollIntoView({
       block:"start"
     })
@@ -293,7 +353,7 @@ function comidaTipoDeComida(type){
 function comidaDesdePlato(item){
   const c=item.cooked||0,componentes=[...new Set(Semana.extractIngredients(item).map(x=>String(x).trim()).filter(Boolean))];
   return {
-    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),componentes,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
+    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),minutos:0,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
   }
 }
 // Una copia del plan (plato con recipeSourceId) cuya receta ya no está: se muestra como receta, con aviso.
@@ -307,7 +367,7 @@ function comidaDesdeCopia(item,aviso){
 function comidaDesdeReceta(r,amounts,enPlan){
   const a=r.amountsTitle&&Object.prototype.hasOwnProperty.call(amounts,r.amountsTitle)?amounts[r.amountsTitle]:null;
   return {
-    tipo:"receta",origen:"receta",id:r.id,nombre:r.title,componentes:MisPlatos.savedRecipeIngredients(r,amounts),etiquetas:["Receta",r.minutes?"⏱ "+r.minutes+" min":"",a&&a.yield?"Rinde "+String(a.yield).replace(".",","):"",enPlan?"📅 En el plan":""].filter(Boolean),fav:false,cocinado:0,enPlan:!!enPlan,fecha:r.updatedAt||r.createdAt||"",aviso:""
+    tipo:"receta",origen:"receta",id:r.id,nombre:r.title,minutos:r.minutes||0,state:null,componentes:MisPlatos.savedRecipeIngredients(r,amounts),etiquetas:["Receta",r.minutes?""+r.minutes+" min":"",a&&a.yield?"Rinde "+String(a.yield).replace(".",","):"",enPlan?"En el plan":""].filter(Boolean),fav:false,cocinado:0,enPlan:!!enPlan,fecha:r.updatedAt||r.createdAt||"",aviso:""
   }
 }
 function ordenarComidas(lista){
@@ -334,18 +394,31 @@ function tarjetaComida(c){
   b.dataset.comidaId=c.id;
   b.dataset.comidaOrigen=c.origen;
   if(c.origen==="receta")b.dataset.recipeId=c.id;
-  b.append(ce("strong","comida-card__nombre",(c.fav?"⭐ ":"")+c.nombre));
+  b.append(ce("strong","comida-card__nombre",(c.fav?"★ ":"")+c.nombre));
+  // Ronda 7 (R-01): en dos columnas, la tarjeta dice el nombre, los minutos, el costo por porción y el platito; el resto va debajo, chico.
+  const datos=ce("span","comida-card__datos");
+  if(c.minutos)datos.append(ce("span","comida-card__minutos",c.minutos+" min"));
+  const costo=typeof etiquetaCostoComida==="function"?etiquetaCostoComida(c):"";
+  if(costo)datos.append(ce("span","comida-card__costo",(c.minutos?" · ":"")+costo));
+  if(datos.childNodes.length)b.append(datos);
   b.append(ce("span","comida-card__componentes",c.componentes.length?c.componentes.join(", "):"Sin ingredientes cargados"));
-  const costo=typeof etiquetaCostoComida==="function"?etiquetaCostoComida(c):"",etiq=costo?c.etiquetas.concat([costo]):c.etiquetas;
+  const etiq=c.etiquetas.filter(t=>!/^\d+ min$/.test(t));
   if(etiq.length)b.append(ce("span","comida-card__etiquetas",etiq.join(" · ")));
   if(c.aviso)b.append(ce("span","comida-card__aviso",c.aviso));
+  b.append(Platito.el({componentes:c.componentes,state:c.state},44));
   b.setAttribute("aria-label",c.nombre+(c.tipo==="receta"?" (receta)":"")+". Ver detalle");
   return b
 }
 // Detalle (pantalla "comida"): las acciones comunes arriba y, abajo, el plato o la receta.
-function pintarCabeceraComida(nombre,etiquetas,conservarAviso){
+function pintarCabeceraComida(nombre,etiquetas,conservarAviso,c,minutos){
   document.getElementById("comidaTitulo").textContent=nombre;
   document.getElementById("comidaEtiquetas").textContent=etiquetas.join(" · ");
+  // Ronda 7 (R-02): la etiqueta de arriba es el tipo de comida; el platito va al lado del título; el tiempo, un dato más.
+  document.getElementById("comidaKicker").textContent=etiquetas[0]||"";
+  const pl=document.getElementById("comidaPlatito");
+  if(pl)pl.replaceChildren(...(c&&typeof Platito!=="undefined"?[Platito.el({componentes:c.componentes,state:c.state},56)]:[]));
+  const t=document.getElementById("comidaDatoTiempo");
+  if(t){t.hidden=!minutos;t.textContent=minutos?minutos+" min en total":""}
   if(!conservarAviso)document.getElementById("comidaEstado").textContent="";
   if(typeof pintarEnlaceRegistro==="function")pintarEnlaceRegistro();
   if(typeof pintarCostoComida==="function")pintarCostoComida();
@@ -361,43 +434,45 @@ function mostrarDetalleReceta(r){
   comidaActual={
     origen:"receta",id:r.id
   };
-  pintarCabeceraComida(r.title,comidaDesdeReceta(r,amounts,false).etiquetas);
+  Comidas.porcionesVista=null;
+  const c=comidaDesdeReceta(r,amounts,false);
+  pintarCabeceraComida(r.title,c.etiquetas,false,c,r.minutes||0);
   document.getElementById("comidaPlato").hidden=true;
   document.getElementById("comidaPlatoAcciones").hidden=true
 }
 // conservarAviso: al repintar después de una acción (Lo cociné, Favorita…) queda a la vista su aviso.
 function pintarDetallePlato(it,conservarAviso){
   const c=comidaDesdePlato(it);
-  pintarCabeceraComida((it.fav?"⭐ ":"")+c.nombre,c.etiquetas.concat(it.recipeSourceId?["Copia de una receta"]:[]),conservarAviso);
+  let ideaCab=null,minutos=0;
+  try{ideaCab=IdeasHoja.ideaDeComida(it)}catch(e){}
+  if(ideaCab&&ideaCab.minutos)minutos=ideaCab.minutos;
+  else try{const rid=recetaDeComida(it),rr=rid&&loadRecipeDetails()[rid];if(rr&&rr.minutes)minutos=rr.minutes}catch(e){}
+  pintarCabeceraComida((it.fav?"★ ":"")+c.nombre,c.etiquetas.concat(it.recipeSourceId?["Copia de una receta"]:[]),conservarAviso,c,minutos);
   const box=document.getElementById("comidaPlato"),ul=document.getElementById("comidaComponentes"),acts=document.getElementById("comidaPlatoAcciones");
   box.hidden=false;
   // Etapa 28: si la comida es una idea del catálogo, "Qué lleva" trae la cantidad para el hogar y debajo "Cómo se hace" con los pasos.
   let idea=null;
   try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
   const personas=Comidas.porcionesDeFicha(),pasos=document.getElementById("comidaPasos");
-  if(idea&&Array.isArray(idea.cantidades)&&idea.cantidades.length){
+  const conCantidades=!!(idea&&Array.isArray(idea.cantidades)&&idea.cantidades.length);
+  if(conCantidades){
     ul.replaceChildren(...idea.cantidades.map(([n,q,u])=>{
-      const li=ce("li"),b=ce("button","comida-ingrediente",(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n)+" · "+IdeasHoja.textoCantidad(q*personas,u));b.type="button";b.dataset.nutrienteIngrediente=n;li.append(b);return li
+      const li=ce("li");li.append(Comidas.filaIngrediente(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n,IdeasHoja.textoCantidad(q*personas,u)," · ",n));return li
     }))
   }else ul.replaceChildren(...(c.componentes.length?c.componentes.map(n=>{
-    const li=ce("li"),b=ce("button","comida-ingrediente",(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n));b.type="button";b.dataset.nutrienteIngrediente=n;li.append(b);return li
+    const li=ce("li");li.append(Comidas.filaIngrediente(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n,"","",n));return li
   }):[ce("li",null,"Sin ingredientes cargados")]));
-  {
-    const h=document.querySelector("#comidaPlato h4");
-    if(h)h.textContent=idea&&Array.isArray(idea.cantidades)&&idea.cantidades.length?(personas===0?"Qué lleva · nadie come en casa":"Qué lleva · para "+String(personas).replace(".",",")+(personas===1?" porción":" porciones")):"Qué lleva"
-  }
+  Comidas.pintarContador(conCantidades?personas:null);
   if(pasos){
     const lista=Comidas.pasosDeComida(),hay=lista.length>0;
     pasos.hidden=!hay;
     document.getElementById("comidaPasosLista").replaceChildren(...(hay?lista.map(p=>ce("li",null,p)):[]));
-    document.getElementById("comidaPasosTitulo").textContent="Cómo se hace"+(hay&&idea&&idea.minutos?" · "+idea.minutos+" min":"")
+    document.getElementById("comidaPasosTitulo").textContent="Cómo se hace"
   }
-  const boton=(texto,clave,valor,clase)=>{
-    const b=ce("button","button "+(clase||"button--soft"),texto);b.type="button";b.dataset[clave]=valor;return b
-  };
-  // v19.4 (R5-C-03): "Editar receta" si la comida tiene receta; si no, "Añadir receta".
-  acts.hidden=false;
-  acts.replaceChildren(boton("🍽️ Lo comí","cookSaved",it.id),boton("Editar nombre","renameSaved",it.id),boton(comidaTieneReceta(it)?"Editar receta":"Añadir receta","comidaRecetaDe",it.id))
+  // v19.4 (R5-C-03): "Editar receta" si la comida tiene receta; si no, "Añadir receta". Desde la Ronda 7 (R-02) esas acciones están en ⋯
+  // (Comidas.abrirMenuComida); Lo comí va en la barra fija de abajo.
+  acts.hidden=true;
+  acts.replaceChildren()
 }
 // La receta propia que corresponde a una comida (su copia de receta, la que se armó desde su idea o la que tiene su mismo nombre), o null.
 function recetaDeComida(it){
@@ -488,6 +563,11 @@ document.addEventListener("click",e=>{
       ideasMenuTodas=!ideasMenuTodas;return Ideas.renderMenuIdeas()
     }
     if(d.comidaCocinar!==undefined)return ModoCocina.abrir();
+    if(d.comidaPorciones!==undefined)return Comidas.cambiarPorciones(Number(d.comidaPorciones));
+    if(d.comidaLoComi!==undefined&&!d.cookSaved){
+      if(comidaActual&&comidaActual.origen==="receta")document.getElementById("recipeReadCookNow").click();
+      return
+    }
     if(d.comidaEnSemana!==undefined)return Comidas.irASemana();
     if(d.comidaAgregar!==undefined)return Comidas.abrirAgregarComida();
     if(d.comidaCompartir!==undefined)return Comidas.compartirComida();

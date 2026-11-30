@@ -326,7 +326,7 @@ function renderRecipeIngredientRows(key){
 }
 function renderRecipeReadExtras(r,all){
   const parts=[];
-  if(r.minutes)parts.push("⏱ "+r.minutes+" min");
+  if(r.minutes)parts.push(""+r.minutes+" min");
   if(r.tags&&r.tags.length)parts.push("Etiquetas: "+r.tags.join(", "));
   const parent=r.variantOf&&all[r.variantOf]?all[r.variantOf]:null,root=parent?parent.id:r.id;
   if(parent)parts.push("Variante de: "+parent.title);

@@ -28,36 +28,40 @@
   await abrir();
   await ficha("plato", "rp_recipe_cocina6a");
   const regP = doc().querySelector("#comidaRegistro button"), compP = doc().querySelector("[data-comida-compartir]"), menuP = doc().querySelector("[data-comida-menu]");
-  ok("R6-C-01 en la ficha de una comida, los ingredientes y los pasos van primero; Ver en el registro, Compartir y ⋯ van después de los pasos",
-    visible($("comidaComponentes")) && visible($("comidaPasosLista")) && /Ver en el registro/.test(txt(regP)) && arriba($("comidaComponentes")) < arriba($("comidaPasosLista")) && arriba($("comidaPasosLista")) < arriba(regP) && arriba($("comidaPasosLista")) < arriba(compP) && arriba($("comidaPasosLista")) < arriba(menuP) && /Remojá las lentejas/.test(txt($("comidaPasosLista"))),
+  // Ronda 7 (R-02): ⋯ pasó arriba, a la derecha del tipo de comida, y Compartir está dentro de ⋯.
+  ok("R6-C-01 en la ficha de una comida, ⋯ está arriba, los ingredientes y los pasos van primero y Ver en el registro va después de los pasos",
+    visible($("comidaComponentes")) && visible($("comidaPasosLista")) && /Ver en el registro/.test(txt(regP)) && arriba($("comidaComponentes")) < arriba($("comidaPasosLista")) && arriba($("comidaPasosLista")) < arriba(regP) && !visible(compP) && visible(menuP) && arriba(menuP) < arriba($("comidaComponentes")) && /Remojá las lentejas/.test(txt($("comidaPasosLista"))),
     JSON.stringify([arriba($("comidaComponentes")), arriba($("comidaPasosLista")), arriba(regP), arriba(compP), arriba(menuP)]));
   await ficha("receta", "recipe_cocina6a");
   const regR = doc().querySelector("#comidaRegistro button"), compR = doc().querySelector("[data-comida-compartir]"), menuR = doc().querySelector("[data-comida-menu]");
-  ok("R6-C-01 en la ficha de una receta pasa lo mismo: ingredientes y preparación primero; Ver en el registro, Compartir y ⋯ después de los pasos",
-    visible($("recipeReadIngredients")) && visible($("recipeReadSteps")) && arriba($("recipeReadIngredients")) < arriba($("recipeReadSteps")) && arriba($("recipeReadSteps")) < arriba(regR) && arriba($("recipeReadSteps")) < arriba(compR) && arriba($("recipeReadSteps")) < arriba(menuR) && visible(regR) && visible(compR) && visible(menuR),
+  ok("R6-C-01 en la ficha de una receta pasa lo mismo: ⋯ arriba, ingredientes y preparación primero y Ver en el registro después de los pasos",
+    visible($("recipeReadIngredients")) && visible($("recipeReadSteps")) && arriba($("recipeReadIngredients")) < arriba($("recipeReadSteps")) && arriba($("recipeReadSteps")) < arriba(regR) && !visible(compR) && arriba(menuR) < arriba($("recipeReadIngredients")) && visible(regR) && visible(menuR),
     JSON.stringify([arriba($("recipeReadIngredients")), arriba($("recipeReadSteps")), arriba(regR), arriba(compR), arriba(menuR)]));
   // v20.11: Duplicar y "Agregar lo que falta a Compras" ya estaban en ⋯: se ocultan abajo para no repetirlos (y "Volver a Comidas" repetía el "← Comidas" de arriba).
   // La prueba sigue mirando que estén todos: Editar y Lo comí después de los pasos, y Duplicar y Agregar lo que falta dentro de ⋯.
   await tocar(menuR, 250);
   const enMenu = qa(".hoja-fondo:not([hidden]) .menu-semana button").map(b => norm(b.innerText));
   const hojaAbierta = doc().querySelector(".hoja-fondo:not([hidden])"); if (hojaAbierta) { ev("hoja.cerrar()"); await espera(150) }
-  ok("R6-C-01 los botones de la receta siguen todos: Editar y Lo comí después de los pasos, y Duplicar y Agregar lo que falta a Compras en ⋯ (sin repetirse abajo)", ["recipeReadEdit", "recipeReadCookNow"].every(id => visible($(id)) && arriba($(id)) > arriba($("recipeReadSteps"))) && !visible($("recipeReadDuplicate")) && !visible($("recipeReadToShopping")) && enMenu.includes("Duplicar receta") && enMenu.includes("Agregar lo que falta a Compras"), ["recipeReadEdit", "recipeReadDuplicate", "recipeReadToShopping", "recipeReadCookNow"].map(id => id + ":" + visible($(id)) + ":" + Math.round(arriba($(id)))).join(" ") + " menú " + JSON.stringify(enMenu));
+  // Ronda 7 (R-02): Lo comí va en la barra fija; Editar, Descontar de la despensa, Duplicar, Agregar lo que falta y Compartir están todos en ⋯.
+  ok("R6-C-01 los botones de la receta siguen todos: Lo comí en la barra fija, y Editar, Descontar, Duplicar, Agregar lo que falta a Compras y Compartir en ⋯ (sin repetirse en la ficha)", visible(doc().querySelector("#comidaBarra [data-comida-lo-comi]")) && ["recipeReadEdit", "recipeReadCookNow", "recipeReadCooked", "recipeReadDuplicate", "recipeReadToShopping"].every(id => !visible($(id))) && ["Editar receta", "Descontar de la despensa", "Duplicar receta", "Agregar lo que falta a Compras", "Compartir"].every(t => enMenu.includes(t)), ["recipeReadEdit", "recipeReadDuplicate", "recipeReadToShopping", "recipeReadCookNow"].map(id => id + ":" + visible($(id)) + ":" + Math.round(arriba($(id)))).join(" ") + " menú " + JSON.stringify(enMenu));
   await ficha("plato", "rp_recipe_cocina6a");
-  ok("R6-C-01 al ver una comida (no una receta) esos botones de la receta no se ven", !visible($("recipeReadEdit")) && !visible($("recipeReadCookNow")) && visible(doc().querySelector("#comidaPlatoAcciones button")));
+  ok("R6-C-01 al ver una comida (no una receta) esos botones de la receta no se ven", !visible($("recipeReadEdit")) && !visible($("recipeReadCookNow")) && visible(doc().querySelector("#comidaBarra [data-comida-lo-comi]")));
 
   // ---- C-02: si ya está en la semana que se ve, se lee "En la semana: jueves, cena" ----
   await ficha("plato", "rp_recipe_cocina6a");
   const enSem = doc().querySelector("[data-comida-en-semana]"), otra = doc().querySelector("[data-comida-agregar]");
-  ok("R6-C-02 una comida que ya está en la semana dice 'En la semana: jueves, cena' en lugar de 'Agregar a la semana', y agregarla otra vez queda como botón secundario",
-    visible(enSem) && /En la semana: jueves, cena/.test(txt(enSem)) && visible(otra) && txt(otra) === "Agregar otra vez" && otra.classList.contains("button--soft") && !otra.classList.contains("button--primary") && !qa("#comidaPrincipal button").some(b => visible(b) && /^📅 Agregar a la semana$/.test(txt(b))), txt(enSem) + " | " + txt(otra));
+  // Ronda 7 (R-02): "En la semana: …" es el tercer dato de la ficha y agregarla otra vez está en ⋯.
+  ok("R6-C-02 una comida que ya está en la semana dice 'En la semana: jueves, cena' en lugar de 'Agregar a la semana', y agregarla otra vez está en ⋯",
+    visible(enSem) && /En la semana: jueves, cena/.test(txt(enSem)) && !visible(otra) && !qa("#comidaPrincipal button").some(b => visible(b) && /^Agregar a la semana$/.test(txt(b))), txt(enSem) + " | " + txt(otra));
   await ficha("receta", "recipe_cocina6a");
   ok("R6-C-02 lo mismo en la ficha de la receta (cuenta sus copias en la semana)", /En la semana: jueves, cena/.test(txt(doc().querySelector("[data-comida-en-semana]"))) && visible(doc().querySelector("[data-comida-en-semana]")));
   await ficha("plato", "rp_recipe_cocina6c");
   const agregarC = doc().querySelector("[data-comida-agregar]");
-  ok("R6-C-02 una comida que no está en la semana sigue con '📅 Agregar a la semana' (y no dice 'En la semana')", visible(agregarC) && /Agregar a la semana/.test(txt(agregarC)) && !visible(doc().querySelector("[data-comida-en-semana]")));
+  ok("R6-C-02 una comida que no está en la semana sigue con 'Agregar a la semana' (y no dice 'En la semana')", visible(agregarC) && /Agregar a la semana/.test(txt(agregarC)) && !visible(doc().querySelector("[data-comida-en-semana]")));
   await ficha("plato", "rp_recipe_cocina6a");
-  await tocar(doc().querySelector("[data-comida-agregar]"), 300);
-  ok("R6-C-02 'Agregar otra vez' abre la hoja de siempre para elegir día y comida", /Agregar a la semana/.test(H.textoHoja()) && !!doc().getElementById("hojaComidaDia"), H.textoHoja().slice(0, 80));
+  await tocar(doc().querySelector("[data-comida-menu]"), 300);
+  await tocar(qa(".hoja button").find(b => /^Agregar otra vez/.test(txt(b))), 300);
+  ok("R6-C-02 'Agregar otra vez' (en ⋯) abre la hoja de siempre para elegir día y comida", /Agregar a la semana/.test(H.textoHoja()) && !!doc().getElementById("hojaComidaDia"), H.textoHoja().slice(0, 80));
   await H.cerrarHoja();
   await tocar(doc().querySelector("[data-comida-en-semana]"), 400);
   ok("R6-C-02 tocar 'En la semana: …' lleva a Semana", ev("activeTab") === "semana" && ev("stack.at(-1)") === "plan", ev("activeTab") + " " + ev("stack.at(-1)"));
@@ -70,7 +74,7 @@
   const cocinarR = { visible: visible(doc().querySelector("[data-comida-cocinar]")), primario: doc().querySelector("[data-comida-cocinar]").classList.contains("button--primary") };
   await ficha("plato", "rp_recipe_cocina6b");
   const sinPasos = visible(doc().querySelector("[data-comida-cocinar]")), agregarSin = doc().querySelector("[data-comida-agregar]");
-  ok("R6-C-03 toda comida y receta con pasos tiene el botón principal 'Cocinar'; sin pasos no aparece (y entonces 'Agregar a la semana' pasa a ser el principal)", cocinarP.visible && cocinarR.visible && cocinarP.primario && cocinarR.primario && /Cocinar/.test(cocinarP.texto) && !sinPasos && /Agregar a la semana/.test(txt(agregarSin)) && agregarSin.classList.contains("button--primary"), JSON.stringify({ cocinarP, cocinarR, sinPasos, agregar: txt(agregarSin) }));
+  ok("R6-C-03 toda comida y receta con pasos tiene el botón principal 'Cocinar paso a paso'; sin pasos no aparece (y entonces 'Lo comí' pasa a ser el principal)", cocinarP.visible && cocinarR.visible && cocinarP.primario && cocinarR.primario && /Cocinar/.test(cocinarP.texto) && !sinPasos && /Agregar a la semana/.test(txt(agregarSin)) && doc().querySelector("#comidaBarra [data-comida-lo-comi]").classList.contains("button--primary"), JSON.stringify({ cocinarP, cocinarR, sinPasos, agregar: txt(agregarSin) }));
   await ficha("plato", "rp_recipe_cocina6a");
   const antesLS = JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]));
   await tocar(doc().querySelector("[data-comida-cocinar]"), 300);
@@ -147,7 +151,7 @@
   const STOCK = { miPlatoFacil_pantryQuantities_v1: JSON.stringify({ '["lentejas","g"]': { name: "Lentejas", quantity: 500, unit: "g" }, '["arroz","g"]': { name: "Arroz", quantity: 500, unit: "g" } }) };
   // desde la ficha de la comida
   await abrir(STOCK); await ficha("plato", "rp_recipe_cocina6a");
-  await tocar(doc().querySelector("#comidaPlatoAcciones [data-cook-saved]"), 400);
+  await tocar(doc().querySelector("#comidaBarra [data-cook-saved]"), 400);
   const viaFichaPlato = estado();
   await abrir(STOCK); await ficha("plato", "rp_recipe_cocina6a");
   await tocar(doc().querySelector("[data-comida-cocinar]"), 300);

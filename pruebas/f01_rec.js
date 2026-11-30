@@ -31,17 +31,17 @@
   const nombres = () => tarjetas().map(c => c.querySelector("strong").textContent);
   showRecipeView("browse"); filtro("metodo", "horno"); await wait(10);
   const card = tarjetas().find(c => c.querySelector("strong").textContent === "Papas rústicas");
-  T.ok("E5a el filtro de método 'Horno' encuentra la receta (por sus pasos y etiquetas) y muestra el tiempo", !!card && /⏱ 30 min/.test(card.textContent) && /Mi receta/.test(card.textContent));
+  T.ok("E5a el filtro de método 'Horno' encuentra la receta (por sus pasos y etiquetas) y muestra el tiempo", !!card && /30 min/.test(card.textContent) && /Mi receta/.test(card.textContent));
   filtro("metodo", ""); filtro("tiempo", "15"); await wait(10);
-  const n15 = nombres(), min15 = tarjetas().map(c => (c.textContent.match(/⏱ (\d+) min/) || [])[1]).map(Number);
+  const n15 = nombres(), min15 = tarjetas().map(c => (c.textContent.match(/(\d+) min/) || [])[1]).map(Number);
   filtro("tiempo", "30"); await wait(10);
-  const n30 = nombres(), min30 = tarjetas().map(c => (c.textContent.match(/⏱ (\d+) min/) || [])[1]).map(Number);
+  const n30 = nombres(), min30 = tarjetas().map(c => (c.textContent.match(/(\d+) min/) || [])[1]).map(Number);
   T.ok("E5b filtro por tiempo: 15 min excluye la receta de 30 y solo deja ideas de hasta 15; 30 min la incluye", !n15.includes("Papas rústicas") && min15.length > 0 && min15.every(m => m > 0 && m <= 15) && n30.includes("Papas rústicas") && min30.every(m => m > 0 && m <= 30), n15.length + " / " + n30.length);
   filtro("tiempo", ""); renderRecipeCatalog();
   // Read view with substitutions and pantry note
   R.setStock([["Batata", 500, "g"]]);
   showRecipeRead(r.id);
-  T.ok("E6 la lectura muestra tiempo, etiquetas y reemplazos con la despensa", /⏱ 30 min · Etiquetas: rápido, horno/.test($("recipeReadMeta").textContent) && /Papa → Batata \(en tu despensa: 500 g\)/.test($("recipeReadSubstitutions").textContent), $("recipeReadMeta").textContent + " | " + $("recipeReadSubstitutions").textContent);
+  T.ok("E6 la lectura muestra tiempo, etiquetas y reemplazos con la despensa", /30 min · Etiquetas: rápido, horno/.test($("recipeReadMeta").textContent) && /Papa → Batata \(en tu despensa: 500 g\)/.test($("recipeReadSubstitutions").textContent), $("recipeReadMeta").textContent + " | " + $("recipeReadSubstitutions").textContent);
   // Variants
   Recetas.duplicateRecipeFromButton(r.id); await wait(10);
   const all2 = loadRecipeDetails(), copy = Object.values(all2).find(x => x.title === "Copia de Papas rústicas");

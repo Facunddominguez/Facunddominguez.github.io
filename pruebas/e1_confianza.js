@@ -20,7 +20,7 @@
   const $ = id => { const e = doc().getElementById(id); if (!e) throw Error("no está en la pantalla: #" + id); return e };
   const q = s => { const e = doc().querySelector(s); if (!e) throw Error("no está en la pantalla: " + s + " (pantalla: " + ev("stack.at(-1)") + ")"); return e };
   const tocar = async el => { el.click(); await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const pantalla = () => ev("stack.at(-1)");
   const R = await (await fetch("/tests/fixtures/respaldo-v14.9.94.json", { cache: "no-store" })).json();
   const cargar = datos => { localStorage.clear(); for (const [k, v] of Object.entries(datos)) if (v !== null) localStorage.setItem(k, v) };
@@ -43,7 +43,7 @@
   ok("C1-1b los platos viejos se corrigen al mostrarlos, sin reescribir lo guardado", localStorage.getItem("miPlatoFacil_saved") === datos.miPlatoFacil_saved && w.mealName(w.MisPlatos.loadSaved().find(x => x.id === "plato_b1")) === "Fruta en trozos con huevo y pan de molde");
   // La fruta elegida va a la lista (no la forma).
   cargar({}); await abrir(); await irA("hoy");
-  await tocar(q('#home [data-start="desayuno"]'));
+  await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="desayuno"]'));
   await tocar(q('#fruitForms [data-fruta-forma="En trozos"]')); await tocar(q('#fruit [data-name="Banana"]')); await tocar(q("#nextBottom")); await espera(100);
   await tocar(q('#bfprot [data-name="Huevo | Clara de huevo"]')); await espera(100);
   await tocar(q('#bfcarb [data-name="Avena arrollada o instantánea"]')); await espera(100);
@@ -74,12 +74,12 @@
 
   // C1-3 Con rutina, el armado de almuerzo o cena no pregunta "¿Entrenás hoy?" y arranca en Verduras
   cargar({ miPlatoFacil_trainingWeek: JSON.stringify({ version: 1, days: [1, 2, 3, 4, 5] }) }); await abrir();
-  await irA("hoy"); await tocar(q('#home [data-start="plato"]'));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
   const p3 = pantalla(), chip = doc().querySelector("#lunch_veg [data-day-chip]"), hoyEntrena = w.Rutina.trainingDayForDate(new Date());
   ok("C1-3 con rutina, el armado no pregunta \"¿Entrenás hoy?\" y arranca en Verduras", p3 === "lunch_veg" && !!chip && !chip.hidden && chip.textContent.includes(hoyEntrena ? "entrenamiento" : "libre") && ev("state.day") === (hoyEntrena ? "Día de entrenamiento" : "Día libre") && $("bottom").classList.contains("is-visible"), p3);
   await tocar(chip);
   ok("C1-3b el chip cambia el día sin salir del paso", pantalla() === "lunch_veg" && ev("state.day") === (hoyEntrena ? "Día libre" : "Día de entrenamiento") && $("vegHint").textContent.startsWith(hoyEntrena ? "1/2" : "1/3"));
-  cargar({}); await abrir(); await irA("hoy"); await tocar(q('#home [data-start="plato"]'));
+  cargar({}); await abrir(); await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
   ok("C1-3c sin rutina, pregunta como antes", pantalla() === "day");
   // Desde un hueco de la Semana se usa la rutina de ese día (solo los lunes se entrena)
   cargar({ miPlatoFacil_trainingWeek: JSON.stringify({ version: 1, days: [1] }) }); await abrir(); await irA("semana");
@@ -99,14 +99,14 @@
   ok("C1-4 50 sugerencias seguidas de almuerzo o cena salen del catálogo o de tus comidas", !fuera.length, fuera.slice(0, 3).join(" | ") || deMias + " de tus comidas");
   const libres = w.sugerenciasPara("almuerzo", "Día libre").filter(x => x.tipo === "mia"), entreno = w.sugerenciasPara("almuerzo", "Día de entrenamiento").filter(x => x.tipo === "mia");
   ok("C1-4b con rutina, tus comidas de otro tipo de día no salen", libres.length > 0 && entreno.length > 0 && libres.every(x => x.item.state.day === "Día libre") && entreno.every(x => x.item.state.day === "Día de entrenamiento") && ![...libres, ...entreno].some(x => x.item.recipeSourceId));
-  await irA("hoy"); await tocar(q('#home [data-sugerime]')); ev('hoja.cerrar(); go("azar")'); await espera(150); // desde la v19.5 (R5-H-03) no hay botón "Al azar" en Sugerime: la pantalla se abre directo
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-sugerime]')); ev('hoja.cerrar(); go("azar")'); await espera(150); // desde la v19.5 (R5-H-03) no hay botón "Al azar" en Sugerime: la pantalla se abre directo
   await tocar(q('#azar [data-random-type="plato"]'));
   const nombre = ev("state.nombreSugerido");
   ok("C1-4c \"Sugerir al azar\" muestra una idea del catálogo o una comida tuya, con su nombre", pantalla() === "resumen" && (catalogo.has(nombre) || w.MisPlatos.loadSaved().some(x => w.mealName(x) === nombre)) && ev("state.verduras.length + state.almidones.length + state.proteinas.length + state.legCarb.length + state.legProt.length") > 0, nombre);
   await tocar(q('#azar [data-random-type="desayuno"]'));
   ok("C1-4d \"Sugerir al azar\" de desayuno elige una fruta real", ev("data.frutas.some(f => f[0] === state.fruta.name) && data.frutaFormas.includes(state.fruta.forma)"), ev("JSON.stringify(state.fruta)"));
   localStorage.setItem("miPlatoFacil_recipePreferences_v1", JSON.stringify({ enabled: true, words: "a, e, ra, la, ta, na, ca, de, es, on, an, en, or, er, ar, pa, po, ll, ro, to, ma, co, ri, ce, li, ga, za, ne, bo, ho" }));
-  await irA("hoy"); await tocar(q('#home [data-sugerime]')); ev('hoja.cerrar(); go("azar")'); await espera(150); // desde la v19.5 (R5-H-03) no hay botón "Al azar" en Sugerime: la pantalla se abre directo
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-sugerime]')); ev('hoja.cerrar(); go("azar")'); await espera(150); // desde la v19.5 (R5-H-03) no hay botón "Al azar" en Sugerime: la pantalla se abre directo
   const antes = ev("JSON.stringify(state)");
   await tocar(q('#azar [data-random-type="plato"]'));
   ok("C1-4e si las preferencias dejan sin ideas, se avisa y nunca se combinan ingredientes sueltos", w.sugerenciasPara("almuerzo", "").length === 0 && pantalla() === "azar" && /No hay ideas que no tengan lo que evitás/.test($("azarStatus").textContent) && ev("JSON.stringify(state)") === antes, $("azarStatus").textContent);
@@ -186,7 +186,7 @@
   // v15.3: la despensa se abre desde Compras y las ideas con lo que tenés, desde Hoy → Con lo que tengo (Ideas filtrada).
   await irA("compras"); await tocar(q('#compras [data-open-pantry]'));
   await tocar(q('#pantryChips [data-pantry-toggle="pollo"]'));
-  await irA("hoy"); await tocar(q('#home [data-con-lo-que-tengo]'));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-con-lo-que-tengo]'));
   await tocar(q('#pantryResults [data-idea-open]'));
   ok("E1-9 las ideas de \"Con lo que tengo\" también se pueden tocar", ev("hoja.abierta()") && ev("data.menuCatalog").some(x => x.text === $("hojaTitulo").textContent));
   ev("hoja.cerrar()");

@@ -547,7 +547,11 @@ function pintarCostoComida(){
   const p=document.getElementById("comidaCosto");
   if(!p)return;
   const t=comidaActual?textoCostoComida(costoPorPorcion(comidaActual.origen,comidaActual.id)):"";
-  p.textContent=t?t+" · "+fuenteSimplePrecios():"";
+  // Ronda 7 (R-02): el costo va como dato; la fuente de los precios, chica a continuación (el texto completo no cambia).
+  if(t){
+    const f=ce("span","ficha-dato__fuente"," · "+fuenteSimplePrecios());
+    p.replaceChildren(ce("span","ficha-dato__costo",t),f)
+  }else p.textContent="";
   p.hidden=!t
 }
 // v18.8: la fuente en palabras simples para el detalle de una comida ("precios de verdulería y súper · GBA · 4 nov. 2026").
@@ -600,6 +604,24 @@ function pintarCostoDia(){
   }catch(e){
     t="";
     u=null
+  }
+  // Ronda 7 (S-02): la barra de presupuesto de Semana: "≈ $58.400 de $60.000 · Entra" o "… · Te pasás $X" (en rojo oscuro). Sin presupuesto, "≈ $58.400 esta semana".
+  const barra=document.getElementById("planPresupuesto");
+  if(barra){
+    let txt="",pasa=false;
+    if(u){
+      let lim=null;
+      try{lim=typeof ArmameSemana!=="undefined"?ArmameSemana.presupuestoSemanal():null}catch(e){}
+      const pe=n=>formatoPesos(n).replace(/^≈\s*/,"");
+      txt="≈ "+(u.sinEstimar?"al menos ":"")+pe(u.semana);
+      if(lim>0){
+        pasa=u.semana>lim;
+        txt+=" de "+pe(lim)+" · "+(pasa?"Te pasás "+pe(u.semana-lim):"Entra")
+      }else txt+=Semana.viendoProxima()?" la semana que viene":" esta semana"
+    }
+    barra.textContent=txt;
+    barra.classList.toggle("is-pasa",pasa);
+    barra.hidden=!txt
   }
   p.textContent=t;
   p.hidden=!t;

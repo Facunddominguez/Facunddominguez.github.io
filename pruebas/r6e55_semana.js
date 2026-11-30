@@ -31,7 +31,7 @@
   ev('openTab("compras")'); await espera(500);
   const pressed = qa("[data-compras-periodo]").filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.comprasPeriodo);
   const filas = qa("#comprasList input[type=checkbox]");
-  ok("R6-E55-2 el viernes la lista abre en 'La semana que viene' y trae productos con su botón 'Terminé de comprar' arriba de la lista", pressed.join() === "proxima" && filas.length >= 6 && visible($("comprasBought")) && $("comprasBought").getBoundingClientRect().bottom <= $("comprasList").getBoundingClientRect().top + 1, JSON.stringify([pressed, filas.length]));
+  ok("R6-E55-2 el viernes la lista abre en 'La semana que viene' y trae productos con su botón 'Terminé' en la barra fija (R7-L-05)", pressed.join() === "proxima" && filas.length >= 6 && visible($("comprasBought")) && H.w().getComputedStyle($("comprasBarra")).position === "fixed", JSON.stringify([pressed, filas.length]));
   await tocar(filas[0], 300);
   const marcas = J("miPlatoFacil_shoppingChecks_v1") || {};
   ok("R6-E55-2 tachar un producto se guarda en la semana que viene (lunes 30/11) y no toca esta semana", !!marcas[PROX] && marcas[PROX].t.length === 1 && !marcas["2026-11-23"], JSON.stringify(marcas));

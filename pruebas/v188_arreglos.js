@@ -36,7 +36,7 @@
   // V188-tarjetas
   const detalles = [...doc().querySelectorAll("#planList .hueco__detalle")].map(e => e.textContent);
   ok("V188-tarjetas las tarjetas de Semana muestran los minutos de la receta y no las etiquetas del plato",
-    detalles.length > 0 && detalles.some(t => /⏱ \d+ min/.test(t)) && !detalles.some(t => /Fruta:|Proteína:|\(1\/3\)|No elegido/.test(t)), JSON.stringify(detalles));
+    detalles.length > 0 && detalles.some(t => /\d+ min/.test(t)) && !detalles.some(t => /Fruta:|Proteína:|\(1\/3\)|No elegido/.test(t)), JSON.stringify(detalles));
 
   // V188-ajustar
   const totalAntes = ev("costoSemanaPlan().total"), planAntes = localStorage.getItem("miPlatoFacil_plan");
@@ -61,7 +61,7 @@
   // V188-leche
   ev('openTab("compras")'); await espera(300);
   const lista = doc().getElementById("comprasList").innerText;
-  const lineaLeche = lista.split("\n").find(l => /^Leche/.test(l)) || "";
+  const lineaLeche = [...doc().querySelectorAll("#comprasList .shop-item")].map(r => r.textContent.trim()).find(t => /^Leche/.test(t)) || "";
   ok("V188-leche la leche se compra en sachets, no en gramos", !lineaLeche || (/sachet/.test(lineaLeche) && !/:\s*[\d.]+\s*g\b/.test(lineaLeche)), lineaLeche);
 
   // V188-receta y V188-precio: desde la hoja de un hueco con idea, "Ver receta" abre los pasos.

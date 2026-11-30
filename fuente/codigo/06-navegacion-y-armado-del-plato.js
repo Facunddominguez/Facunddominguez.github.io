@@ -252,7 +252,7 @@ fmtList(a){
   return a&&a.length?`<span class="selection-list">${a.map(x=>`<span class="selection-chip">${x.name}</span>`).join("")}</span>`:"No elegido"
 },
 editLine(label,value,target,icon){
-  return `<div class="summary__line"><div class="summary__edit-row"><div>${icon} <strong>${label}:</strong><br>${value}</div><button class="edit-button" type="button" data-edit="${target}">Cambiar</button></div></div>`
+  return `<div class="summary__line"><div class="summary__edit-row"><div><strong>${label}:</strong><br>${value}</div><button class="edit-button" type="button" data-edit="${target}">Cambiar</button></div></div>`
 },
 groupLabel(base,leg,baseArr,legArr){
   return baseArr.length&&legArr.length?`${base} + legumbres`:legArr.length&&!baseArr.length?leg:base
@@ -484,7 +484,7 @@ function go(id){
 }
 // Pestañas de la barra inferior y la pantalla de inicio de cada una. La barra está en 32-pestanas.js.
 const TABS={
-  hoy:{root:"home",label:"Hoy"},semana:{root:"plan",label:"Semana"},compras:{root:"compras",label:"Compras"},miscomidas:{root:"misplatos",label:"Comidas"},mas:{root:"home",label:"Más"}
+  hoy:{root:"home",label:"Hoy"},semana:{root:"plan",label:"Semana"},compras:{root:"compras",label:"Lista"},miscomidas:{root:"misplatos",label:"Recetas"},mas:{root:"home",label:"Más"}
 };
 let activeTab="hoy";
 // En Comidas, Ideas es la otra mitad del segmento "Mis comidas | Ideas": no muestra "← Comidas". Igual la Despensa en
@@ -555,7 +555,7 @@ function merged(a,b){
 }
 function summary(){
   let h="";
-  if(state.type==="desayuno")h=`<div class="summary__line"><strong>${nombreDesdeEstado(state,"desayuno")||"Desayuno / Merienda"}</strong></div>${Armado.editLine("Fruta",state.fruta?fmt({name:frutaTexto(state.fruta),quantity:state.fruta.quantity}):fmt(null),"bf_fruit","🍓")}${Armado.editLine("Proteína",fmt(state.bfprot),"bf_prot","🥛")}${Armado.editLine("Cereal",fmt(state.bfcarb),"bf_carb","🌾")}${Armado.editLine("Grasa opcional",fmt(state.grasa),"bf_fat","🥑")}`;
+  if(state.type==="desayuno")h=`<div class="summary__line"><strong>${nombreDesdeEstado(state,"desayuno")||"Desayuno / Merienda"}</strong></div>${Armado.editLine("Fruta",state.fruta?fmt({name:frutaTexto(state.fruta),quantity:state.fruta.quantity}):fmt(null),"bf_fruit")}${Armado.editLine("Proteína",fmt(state.bfprot),"bf_prot")}${Armado.editLine("Cereal",fmt(state.bfcarb),"bf_carb")}${Armado.editLine("Grasa opcional",fmt(state.grasa),"bf_fat")}`;
   else if(state.type==="plato"){
     const p=portions(),other=state.day==="Día de entrenamiento"?"Día libre":"Día de entrenamiento",carbArr=merged(state.almidones,state.legCarb),protArr=merged(state.proteinas,state.legProt),carb=Armado.groupLabel("Almidones","Legumbres como almidón",state.almidones,state.legCarb),prot=Armado.groupLabel("Proteínas","Legumbres como proteína",state.proteinas,state.legProt);
     const platoMissing=[],platoPresent=[];
@@ -568,11 +568,11 @@ function summary(){
     const joinY=a=>a.length===1?a[0]:a.slice(0,-1).join(", ")+" y "+a[a.length-1];
     const platoRedis=platoPresent.length?` Si querés mantener el plato completo, podés editar las proporciones para redistribuir ese espacio ${platoPresent.length===1?"en "+platoPresent[0]:"entre "+joinY(platoPresent)}.`:" Si querés, podés editar las proporciones antes de finalizar.";
     const platoWarn=platoMissing.length?`<article class="notice">No seleccionaste ${joinY(platoMissing)}.${platoRedis}<div class="divider"></div><button class="button button--soft" type="button" data-edit-portions-summary>Editar proporciones</button></article>`:"";
-    h=`<div class="summary__line"><strong>${nombreDesdeEstado(state,"plato")||"Almuerzo / Cena"} · ${state.day}</strong></div>${Armado.editLine(`Verduras · ${p.vegetables} del plato`,Armado.fmtList(state.verduras),"lunch_veg","🥗")}${Armado.editLine(`${carb} · ${p.carbs} del plato`,Armado.fmtList(carbArr),"lunch_carb","🍚")}${Armado.editLine(`${prot} · ${p.protein} del plato`,Armado.fmtList(protArr),"lunch_prot","🔵")}${platoWarn}<div class="divider"></div><div class="summary-actions"><button class="button button--soft" type="button" data-toggle-day>Cambiar a ${other}</button><button class="button button--soft" type="button" data-edit-portions-summary>Editar proporciones</button></div>`
-  }else if(state.type==="snack")h=`<div class="summary__line"><strong>Snack</strong></div>${Armado.editLine("Opción",fmt(state.snack),"snack","🥜")}`;
+    h=`<div class="summary__line"><strong>${nombreDesdeEstado(state,"plato")||"Almuerzo / Cena"} · ${state.day}</strong></div>${Armado.editLine(`Verduras · ${p.vegetables} del plato`,Armado.fmtList(state.verduras),"lunch_veg")}${Armado.editLine(`${carb} · ${p.carbs} del plato`,Armado.fmtList(carbArr),"lunch_carb")}${Armado.editLine(`${prot} · ${p.protein} del plato`,Armado.fmtList(protArr),"lunch_prot")}${platoWarn}<div class="divider"></div><div class="summary-actions"><button class="button button--soft" type="button" data-toggle-day>Cambiar a ${other}</button><button class="button button--soft" type="button" data-edit-portions-summary>Editar proporciones</button></div>`
+  }else if(state.type==="snack")h=`<div class="summary__line"><strong>Snack</strong></div>${Armado.editLine("Opción",fmt(state.snack),"snack")}`;
   else h=`<div class="summary__line"><strong>Pre-entreno</strong></div><div class="summary__line">${fmt(state.pre)}</div>`;
   if(lastRandomType){
-    h+=`<div class="divider"></div><button class="button button--soft" type="button" data-regen-random>🎲 Generar otra sugerencia</button>`
+    h+=`<div class="divider"></div><button class="button button--soft" type="button" data-regen-random>Generar otra sugerencia</button>`
   }
   el.summary.innerHTML=h;
   nav()

@@ -53,12 +53,14 @@
   await H.cerrarHoja();
 
   // R5-S-15: elegir un plan guardado desde la Semana, aplicarlo y deshacer.
+  // Ronda 7 (S-05): "Mis planes" está siempre en el menú ⋯ (ya no es un botón suelto de la pantalla).
   const sinPlanes = H.boton(/^Mis planes$/, doc().querySelector("#plan"));
   ev('Semana.persistVars({ "Semana liviana": loadPlan() })');
   ev('setSlot("lunes", "almuerzo", null); setSlot("martes", "cena", null)'); await espera(200);
   const vacio = JSON.stringify(ev("loadPlan()")) !== planArmado;
   ev("renderPlan()");
-  const boton = H.boton(/^Mis planes$/, doc().querySelector("#plan"));
+  await abrirMenu();
+  const boton = H.boton(/^Mis planes$/, H.hoja());
   await tocar(boton);
   const nombres = H.botonesHoja().filter(t => t !== "Cerrar");
   await tocar(H.boton(/^Semana liviana$/, H.hoja()));
@@ -84,8 +86,9 @@
     return { n: chips.length, hueco: H.huecoHorizontal(chips), encimados: H.seSuperponen(chips), cuenta: doc().querySelectorAll("#planDias .semana-dia-chip__cuenta,#planDias .semana-dia-chip__barra").length, alto: Math.min(...chips.map(c => c.getBoundingClientRect().height)), scroll: doc().documentElement.scrollWidth > ancho + 1, texto: doc().getElementById("planDias").innerText.replace(/\s+/g, " ") };
   };
   const c390 = await medir(390), c320 = await medir(320);
-  ok("R5-S-17 los 7 chips de los días tienen 8 px o más entre sí y nada encimado, a 390 y a 320 px, sin barra ni '4/4' y con 44 px de alto",
-    [c390, c320].every(c => c.n === 7 && c.hueco >= 8 && !c.encimados && c.cuenta === 0 && !/\d\/4/.test(c.texto) && c.alto >= 44 && !c.scroll), JSON.stringify({ c390, c320 }));
+  // Ronda 7 (S-03): los días son 7 filas apiladas (el hueco horizontal ya no aplica): sin encimarse, sin barra ni "4/4" y de 56 px o más.
+  ok("R5-S-17 los 7 días (filas) no se encima nada, a 390 y a 320 px, sin barra ni '4/4' y con 56 px de alto",
+    [c390, c320].every(c => c.n === 7 && !c.encimados && c.cuenta === 0 && !/\d\/4/.test(c.texto) && c.alto >= 56 && !c.scroll), JSON.stringify({ c390, c320 }));
 
   return H.terminar();
 })()

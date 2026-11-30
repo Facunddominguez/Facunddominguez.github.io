@@ -22,7 +22,7 @@
   const qa = s => [...doc().querySelectorAll(s)];
   const $ = id => q("#" + id);
   const tocar = async el => { el.click(); toques++; await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const pantalla = () => ev("stack.at(-1)");
   const visible = e => !!e && e.getClientRects().length > 0;
   const seVe = (e, texto) => visible(e) && e.innerText.includes(texto);
@@ -199,7 +199,7 @@
   const claves = qa("#comprasList [data-shop-key]").map(c => c.dataset.shopKey);
   await tocar(q('#comprasList [data-shop-key="' + claves[0] + '"]')); await tocar($("comprasBought"));
   const checks = JSON.parse(localStorage.getItem("miPlatoFacil_shoppingChecks_v1") || "{}"), semanaC = Object.values(checks)[0];
-  const comoLoCompre = !!semanaC && semanaC.c.includes(claves[0]) && q("#comprasBought").textContent === "Terminé de comprar";
+  const comoLoCompre = !!semanaC && semanaC.c.includes(claves[0]) && q("#comprasBought").textContent === "Terminé" && q("#comprasBought").getAttribute("aria-label") === "Terminé de comprar";
   const sinCompras = localStorage.getItem(COMPRAS) === null && localStorage.getItem(PRECIOS) === null;
   await tocar(q("#comprasBoughtStatus [data-anotar-gasto]"));
   const formCargado = pantalla() === "comprasHerramientas" && visible($("purchasesPanel")) && $("purchaseUpdatePrices").checked && !$("purchaseAddStock").checked && qa("#purchaseItems .purchase-row").length === 1 && q("#purchaseItems [data-purchase-name]").value !== "";
@@ -279,7 +279,7 @@
   cargar({ ...conReceta("recipe_e5prue03", "Licuado", [{ name: "Leche", quantity: 250, unit: "ml" }, { name: "Banana", quantity: 1, unit: "unidad" }, { name: "Avena", quantity: 30, unit: "g" }]), [STOCK]: JSON.stringify({ '["leche","taza"]': { name: "Leche", quantity: 1, unit: "taza" }, '["banana","unidad"]': { name: "Banana", quantity: 3, unit: "unidad" } }) });
   await abrir(); await irA("compras");
   const leche = ev("shoppingDisplayItems()").find(x => x.name === "Leche"), banana = ev("shoppingDisplayItems()").find(x => x.name === "Banana");
-  const revisa = leche.group === "pendiente" && /unidad no coincide/.test(leche.suggestion.text) && seVe($("comprasList"), "Leche: 1 sachet de 1.000 ml · revisá") && banana.group === "tenes";
+  const revisa = leche.group === "pendiente" && /unidad no coincide/.test(leche.suggestion.text) && $("comprasList").textContent.includes("Leche: 1 sachet de 1.000 ml · revisá") && banana.group === "tenes";
   await tocar(q('#comprasList .shop-group [data-shop-key="banana"]'));
   ok("C5-9 una 'info' de unidad distinta no se esconde en 'Ya tenés' y el contador cuenta lo tachado en 'Ya tenés'", revisa && /2 pendientes · 1 tachados/.test($("comprasSummary").textContent), $("comprasSummary").textContent);
 

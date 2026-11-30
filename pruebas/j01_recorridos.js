@@ -21,7 +21,7 @@
   const $ = id => { const e = doc().getElementById(id); if (!e) throw Error("no está en la pantalla: #" + id); return e };
   const q = s => { const e = doc().querySelector(s); if (!e) throw Error("no está en la pantalla: " + s + " (pantalla: " + w.eval("stack.at(-1)") + ")"); return e };
   const tocar = async el => { if (!el) throw Error("no se encontró el control"); el.click(); await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (w.eval("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (w.eval("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const plan = () => JSON.parse(localStorage.getItem("miPlatoFacil_plan") || "{}");
   const guardados = () => JSON.parse(localStorage.getItem("miPlatoFacil_saved") || "[]");
   const hoy = () => w.eval("DAYS[(new Date().getDay()+6)%7][0]");
@@ -29,7 +29,7 @@
   const manejo = {
     async armarAlmuerzo(verdura, almidon, proteina) {
       await irA("hoy");
-      await tocar(q('#home [data-start="plato"]'));
+      await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
       if (w.eval("stack.at(-1)") === "day") await tocar(q('#day [data-day="Día libre"]'));
       if (w.eval("stack.at(-1)") === "plate_static") await tocar(q('#plate_static [data-go="lunch_veg"]'));
       await tocar(q('#boxv [data-name="' + verdura + '"]')); await tocar($("nextBottom"));
@@ -50,7 +50,7 @@
       return [...doc().querySelectorAll("#comprasList [data-shop-key]")].map(cb => cb.dataset.shopKey);
     },
     async tacharYLoCompre(clave) { await tocar(q('#comprasList [data-shop-key="' + clave + '"]')); await tocar($("comprasBought")) },
-    async loComi(comida) { await irA("hoy"); await tocar(q('#todayRows [data-today-slot="' + comida + '"] button')) },
+    async loComi(comida) { await irA("hoy"); await tocar(q('#todayRows [data-today-slot="' + comida + '"] [data-today-eaten]')) },
     // Desde la v19.5 (R5-H-01) Hoy no ofrece Deshacer: el Lo comí se quita desde Registro (Más → Registro → Quitar).
     async deshacerLoComi() { await irA("mas"); await tocar(q("#sectionSettings [data-open-registro]")); await tocar(q("#registroLista [data-registro-quitar]")) },
     async respaldar() {

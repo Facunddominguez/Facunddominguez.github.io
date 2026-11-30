@@ -279,6 +279,32 @@ function envasar(nombre,units){
   else texto=n+" "+plural+" de "+textoNumeroEnvase(e.tam)+" "+(e.ut||(e.u==="g"?"g":e.u==="ml"?"ml":"unidades"));
   return {texto,units:new Map([[e.u==="g"?"g":e.u,total]]),envases:n}
 }
+// Ronda 7 (L-02): lo que se compra por unidad, en unidades enteras ("3 medianas", "1 cabeza", "2 atados"). Solo cambia el texto de la fila:
+// el precio y el presupuesto se calculan con las cantidades exactas. units: Map unidad→cantidad. Devuelve {texto, n} o null si la fila no tiene
+// unidades (una cantidad en gramos o en envases ya es entera).
+function compraEnteros(nombre,units){
+  if(!units||!units.size)return null;
+  let u=0,g=0;
+  for(const [un,q] of units){
+    const i=Ingredientes.unitInfo(un);
+    if(i.dim==="unidad")u+=q;
+    else if(i.dim==="masa")g+=q*i.factor;
+    else return null
+  }
+  // "Cebolla de verdeo" se vende por atado, no por unidad: no entra en el redondeo de la cebolla.
+  const e=/verdeo/i.test(nombre)?null:(((datosEnvases().unidadesDeCompra||[]).find(x=>nombreEmpiezaCon(nombre,x.n)))||null);
+  // Una cantidad en gramos de algo que se cuenta por unidad ("Brócoli: 200 g") también se dice entera ("1 cabeza").
+  if(!(u>0)&&!(e&&g>0))return null;
+  // El peso de una unidad: el de la tabla curada, el de la porción por unidad (un huevo, 55 g) o el de la unidad de compra.
+  let pu=pesoUnidadCurado(nombre);
+  if(!pu){for(const [n,o] of Object.entries(datosEnvases().pesoPorcion||{}))if(o&&o.unidad&&nombreEmpiezaCon(nombre,n)){pu=o.unidad;break}}
+  if(!pu&&e)pu=e.pu||e.g;
+  let n;
+  if(g>0&&!pu)n=Math.ceil(u-1e-9)+1;
+  else if(e)n=Math.max(1,Math.ceil((u*(pu||e.g)+g)/e.g-1e-9));
+  else n=Math.max(1,Math.ceil(u+(g>0?g/pu:0)-1e-9));
+  return {texto:n+" "+(n===1?(e?e.s:"unidad"):(e?e.p:"unidades")),n}
+}
 // Personas por hogar (Preferencias) y básicos de alacena (Despensa).
 function renderHogar(){
   const sel=document.getElementById("hogarPersonas");

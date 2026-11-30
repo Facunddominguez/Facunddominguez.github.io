@@ -22,7 +22,7 @@ renderUiModeControls(){
   const simple=Interfaz.isSimpleMode();
   document.querySelectorAll("[data-mode-note]").forEach(note=>{
     const group=ADVANCED_TOOLS[note.dataset.modeNote];
-    note.querySelector("p").textContent=simple?"🧰 Herramientas ocultas: "+group.list+". Tus datos siguen guardados.":"🧰 Estás viendo todas las herramientas, también las avanzadas.";
+    note.querySelector("p").textContent=simple?"Herramientas ocultas: "+group.list+". Tus datos siguen guardados.":"Estás viendo todas las herramientas, también las avanzadas.";
     note.querySelector("button").textContent=simple?"Mostrar herramientas avanzadas":"Ocultar herramientas avanzadas"
   });
   const card=document.getElementById("uiModeToggle");
@@ -84,13 +84,13 @@ const ADVANCED_TOOLS={
   card.type="button";
   card.id="uiModeToggle";
   card.dataset.uiModeToggle="";
-  card.append(ce("span","tool-button__emoji","🧰"),ce("span","tool-button__label"),ce("span","tool-button__desc"));
+  card.append(Iconos.span("tool-button__emoji","ajustes"),ce("span","tool-button__label"),ce("span","tool-button__desc"));
   // Desde la v15.3 la tarjeta está en Más → Preferencias; desde la v15.7 junto a la de los precios.
   const precios=ce("button","tool-button");
   precios.type="button";
   precios.id="preciosToggle";
   precios.dataset.preciosToggle="";
-  precios.append(ce("span","tool-button__emoji","💲"),ce("span","tool-button__label"),ce("span","tool-button__desc"));
+  precios.append(Iconos.span("tool-button__emoji","plata"),ce("span","tool-button__label"),ce("span","tool-button__desc"));
   document.getElementById("preferenciasModo").append(precios,card);
   document.addEventListener("click",e=>{
     if(e.target.closest("[data-precios-toggle]")){

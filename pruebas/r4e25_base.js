@@ -39,7 +39,7 @@
       await espera(500);
     } else await tocar(doc().querySelector("#bienvenida [data-bienvenida-saltar]"));
     const enSemana = camino === "armar" ? pantallaActiva() === "plan" : pantallaActiva() === "home";
-    await tocar(doc().querySelector('#sectionNav [data-section-tab="hoy"]'));
+    await tocar(doc().querySelector('[data-section-tab="hoy"]'));
     ok(`R4-25-bienvenida después de ${camino === "armar" ? "Armar mi semana" : "Saltar"}, tocar Hoy muestra la pantalla home`,
       enSemana && pantallaActiva() === "home", "pantalla: " + pantallaActiva() + " · antes: " + enSemana);
   }

@@ -192,7 +192,7 @@ function registroFila(r){
   const fila=ce("div","registro-fila");
   fila.dataset.registroTipo=r.tipo;
   fila.dataset.registroId=r.id;
-  const texto="🍽️ Lo comí · "+registroNombreComida(r.meal)+" · "+r.title+(r.tipo==="comi"&&r.planned?" (del plan)":"");
+  const texto="Lo comí · "+registroNombreComida(r.meal)+" · "+r.title+(r.tipo==="comi"&&r.planned?" (del plan)":"");
   fila.append(ce("span","registro-fila__texto",texto));
   const b=ce("button","button button--danger registro-fila__quitar","Quitar");
   b.type="button";
@@ -291,7 +291,7 @@ function pintarEnlaceRegistro(){
     const it=saved.find(p=>p.id===comidaActual.id);
     if(it&&it.recipeSourceId)ids.push(it.recipeSourceId)
   }
-  const f=registroUltimaFecha(ids),b=ce("button","button button--soft","📒 Ver en el registro"+(f?" (último: "+typedAppDateLabel(f).slice(0,5)+")":""));
+  const f=registroUltimaFecha(ids),b=ce("button","button button--soft","Ver en el registro"+(f?" (último: "+typedAppDateLabel(f).slice(0,5)+")":""));
   b.type="button";
   b.dataset.openRegistro="";
   if(f)b.dataset.registroFecha=f;

@@ -85,6 +85,14 @@
     "r6e52_ticket.js",
     "r6e53_orden.js",
     "r6e54_estacion.js",
-    "r6e55_semana.js"
+    "r6e55_semana.js",
+    "r7e56_sistema.js",
+    "r7e57_navegacion.js",
+    "r7e58_hoy.js",
+    "r7e59_semana.js",
+    "r7e60_lista.js",
+    "r7e61_recetas.js",
+    "r7e62_vacios.js",
+    "r7e63_oscuro.js"
   ]
 }

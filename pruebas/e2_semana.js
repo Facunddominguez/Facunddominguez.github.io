@@ -21,7 +21,7 @@
   const $ = id => { const e = doc().getElementById(id); if (!e) throw Error("no está en la pantalla: #" + id); return e };
   const q = s => { const e = doc().querySelector(s); if (!e) throw Error("no está en la pantalla: " + s + " (pantalla: " + ev("stack.at(-1)") + ")"); return e };
   const tocar = async el => { el.click(); toques++; await espera(120) };
-  const irA = async pestana => { await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('#sectionNav [data-section-tab="' + pestana + '"]')) };
+  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
   const pantalla = () => ev("stack.at(-1)");
   const visible = e => !!e && e.getClientRects().length > 0;
   const hojaAbierta = () => ev("hoja.abierta()");
@@ -74,7 +74,7 @@
   ok("C2-3 armar desde un hueco vuelve a la Semana con la comida asignada en ese hueco", g3.length === 1 && plan().viernes && plan().viernes.cena === g3[0].id && pantalla() === "plan" && !!chip3 && chip3.dataset.planDia === "viernes" && ev("state.type") === "" && ev("armadoDestino") === null, pantalla());
   await armar("sabado", "cena");
   ok("C2-3b si la comida ya estaba guardada, asigna la existente sin duplicarla", guardados().length === 1 && plan().sabado.cena === g3[0].id && plan().viernes.cena === g3[0].id);
-  await irA("hoy"); await tocar(q('#home [data-start="plato"]'));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
   ok("C2-3c un armado que no empieza en un hueco no asigna nada", ev("armadoDestino") === null);
 
   // C2-4 Semana nueva: aviso, copia fechada antes de vaciar, variación si la copia ya existe, nada se pierde
@@ -234,7 +234,7 @@
   ok("C2-8c desayuno y merienda muestran las ideas de desayuno (Etapa 29); una receta propia se asigna con su copia", sinIdeas && !!rid && !!asignada && asignada.recipeSourceId === rid && asignada.type === "desayuno");
 
   // C2-9 Listas largas del armado: grilla de chips con buscador; lo elegido no se pierde al filtrar
-  cargar({}); await abrir(); await irA("hoy"); await tocar(q('#home [data-start="plato"]'));
+  cargar({}); await abrir(); await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
   if (pantalla() === "day") await tocar(q('#day [data-day="Día libre"]'));
   if (pantalla() === "plate_static") await tocar(q('#plate_static [data-go="lunch_veg"]'));
   await tocar(q('#boxv [data-name="Tomate"]'));
@@ -248,7 +248,7 @@
   const lunesHoy = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d })(), dom = new Date(lunesHoy); dom.setDate(dom.getDate() + 6);
   const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], corto = d => d.getDate() + " " + MES[d.getMonth()];
   const chips = [...doc().querySelectorAll("#planDias [data-plan-dia]")];
-  ok("C2-10 \"Esta semana · 26 oct – 1 nov\" y chips de lunes a domingo, todos con las 4 comidas", $("planSemanaTitulo").textContent === "Esta semana · " + corto(lunesHoy) + " – " + corto(dom) && chips.map(c => c.dataset.planDia).join() === DIAS.join() && chips.every(c => /: 4 de 4 comidas$/.test(c.getAttribute("aria-label")) && c.classList.contains("es-completo")) && chips.filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.dataset.planDia).join() === hoy(), $("planSemanaTitulo").textContent);
+  ok("C2-10 (Ronda 7, S-01) \"26 oct – 1 nov\" como etiqueta, \"Tu semana\" y filas de lunes a domingo, todos con las 4 comidas", $("planSemanaRango").textContent === corto(lunesHoy) + " – " + corto(dom) && $("planSemanaTitulo").textContent === "Tu semana" && chips.map(c => c.dataset.planDia).join() === DIAS.join() && chips.every(c => /: 4 de 4 comidas$/.test(c.getAttribute("aria-label")) && c.classList.contains("es-completo")) && chips.filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.dataset.planDia).join() === hoy(), $("planSemanaRango").textContent);
 
   document.getElementById("marcoPrueba").remove();
   localStorage.clear();

@@ -32,7 +32,7 @@
   w.addEventListener("error", e => errores.push(e.message));
   const consola = w.console.error; w.console.error = (...a) => { errores.push(a.map(String).join(" ")); consola.apply(w.console, a) };
   for (const s of w.document.querySelectorAll("section.screen[id]")) { try { w.go(s.id) } catch (e) { errores.push(s.id + ": " + e.message) } await espera(30) }
-  for (const b of w.document.querySelectorAll("#sectionNav [data-section-tab]")) { try { b.click() } catch (e) { errores.push(b.dataset.sectionTab + ": " + e.message) } await espera(40) }
+  for (const b of w.document.querySelectorAll("[data-section-tab]")) { try { b.click() } catch (e) { errores.push(b.dataset.sectionTab + ": " + e.message) } await espera(40) }
   ok("K3 cada pantalla y pestaña abre sin errores con el respaldo de ejemplo", errores.length === 0, errores.slice(0, 5).join(" | "));
   // K4 Recorrer las pantallas no reescribe nada de lo guardado
   ok("K4 recorrer todas las pantallas no cambia nada de lo guardado", guardado() === antes);
@@ -62,7 +62,7 @@
   const mal = Object.entries(cuentas).filter(([, [a, b]]) => a !== b || !(b > 0));
   ok("K5 los conteos de cada módulo coinciden con el respaldo (y ninguno está vacío)", mal.length === 0, mal.map(([k, [a, b]]) => k + " " + a + "≠" + b).join(", "));
   // K6 Las pantallas muestran esos datos
-  const doc = w.document, tab = t => doc.querySelector('#sectionNav [data-section-tab="' + t + '"]');
+  const doc = w.document, tab = t => doc.querySelector('[data-section-tab="' + t + '"]');
   tab("semana").click(); await espera(80);
   // v15.1: la Semana muestra los chips de lunes a domingo con "N/4"; se suman los que se ven.
   const semana = [...doc.querySelectorAll("#planDias [data-plan-dia]")].reduce((t, c) => t + Number((c.getAttribute("aria-label").match(/: (\d) de 4 comidas$/) || [0, NaN])[1]), 0) + " de 28";

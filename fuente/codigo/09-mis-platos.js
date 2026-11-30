@@ -152,14 +152,14 @@ matchSavedRecipe(r,amounts,q){
 savedRecipeCard(r,amounts,inPlan){
   const card=ce("div","summary__line recipe-lib-card"),names=MisPlatos.savedRecipeIngredients(r,amounts),a=r.amountsTitle&&Object.prototype.hasOwnProperty.call(amounts,r.amountsTitle)?amounts[r.amountsTitle]:null;
   card.dataset.recipeId=r.id;
-  card.append(ce("strong",null,"📖 "+r.title));
+  card.append(ce("strong",null,""+r.title));
   const ul=ce("ul","recipe-lib-card__lines");
   ul.append(ce("li",null,names.length?"Ingredientes: "+names.join(", "):"Sin ingredientes cargados"));
   card.append(ul);
-  const meta=[r.minutes?"⏱ "+r.minutes+" min":"",a&&a.yield?"Rinde "+String(a.yield).replace(".",",")+" porci"+(a.yield===1?"ón":"ones"):"",r.steps.length?r.steps.length+" paso"+(r.steps.length===1?"":"s"):"",inPlan?"📅 En el plan":""].filter(Boolean).join(" · ");
+  const meta=[r.minutes?""+r.minutes+" min":"",a&&a.yield?"Rinde "+String(a.yield).replace(".",",")+" porci"+(a.yield===1?"ón":"ones"):"",r.steps.length?r.steps.length+" paso"+(r.steps.length===1?"":"s"):"",inPlan?"En el plan":""].filter(Boolean).join(" · ");
   if(meta)card.append(ce("div","recipe-lib-card__meta",meta));
   const acts=ce("div","recipe-lib-card__actions");
-  for(const [text,key] of [["Ver receta","savedRecipeView"],["🍽️ Lo comí","savedRecipeCook"],["Planificar","savedRecipePlan"],["Editar","savedRecipeEdit"]]){
+  for(const [text,key] of [["Ver receta","savedRecipeView"],["Lo comí","savedRecipeCook"],["Planificar","savedRecipePlan"],["Editar","savedRecipeEdit"]]){
     const b=ce("button","button button--soft",text);
     b.type="button";
     b.dataset[key]=r.id;
@@ -321,7 +321,7 @@ function renameSaved(id){
 function savedCard(item){
   const card=ce("div","summary__line");
   const head=ce("div",null);
-  head.append(ce("strong",null,(item.fav?"⭐ ":"")+(item.recipeSourceId?"📖":Compartir.typeEmoji(item.type))+" "+mealName(item)));
+  head.append(ce("strong",null,(item.fav?"★ ":"")+mealName(item)));
   const lines=(Array.isArray(item.lines)?savedItemLines(item):(item.text?item.text.split(NL).slice(1).map(x=>x.replace(/^•\s*/,"")):[])).map(textoCorregido);
   const ul=ce("ul");
   ul.style.margin="6px 0 0";
@@ -330,7 +330,7 @@ function savedCard(item){
   ul.style.fontSize="13px";
   lines.forEach(t=>ul.append(ce("li",null,t)));
   const c=item.cooked||0;
-  const meta=ce("div",null,MisPlatos.fmtWhen(item.savedAt)+(c>0?" · 🍽️ Comido "+c+" ve"+(c===1?"z":"ces"):""));
+  const meta=ce("div",null,MisPlatos.fmtWhen(item.savedAt)+(c>0?" · Comido "+c+" ve"+(c===1?"z":"ces"):""));
   meta.style.color="var(--muted)";
   meta.style.fontSize="12px";
   meta.style.marginTop="6px";
@@ -340,10 +340,10 @@ function savedCard(item){
   tog.dataset.toggleActions=item.id;
   tog.setAttribute("aria-expanded",String(open));
   const acts=ce("div","summary-actions"+(open?"":" is-hidden"));
-  const bCook=ce("button","button button--soft","🍽️ Lo comí");
+  const bCook=ce("button","button button--soft","Lo comí");
   bCook.type="button";
   bCook.dataset.cookSaved=item.id;
-  const bFav=ce("button","button button--soft",item.fav?"⭐ Favorito":"☆ Favorito");
+  const bFav=ce("button","button button--soft",item.fav?"★ Favorito":"☆ Favorito");
   bFav.type="button";
   bFav.dataset.favSaved=item.id;
   bFav.setAttribute("aria-pressed",String(!!item.fav));
@@ -395,10 +395,12 @@ function renderSaved(){
     else if(q)hint.textContent="Encontré "+plural((savedKind==="recetas"?0:platesF.length)+(savedKind==="platos"?0:recipesF.length+orphansF.length),"comida","comidas")+".";
     else hint.textContent="Tenés "+plural(nP+nR,"comida guardada","comidas guardadas")+"."
   }
-  if(!nP&&!nR&&!copies.length&&!storeError){
-    list.replaceChildren(Interfaz.emptyState("🍽️","Todavía no guardaste comidas","Tocá + Nueva para armar una comida o escribir una receta.",{
-      label:"Armar mi primer plato",key:"start",value:"plato"
-    }));
+  // Ronda 7 (O-02): sin comidas, una frase y una sola acción principal ("+ Nueva"); el buscador y los filtros no tienen nada que buscar.
+  const vacia=!nP&&!nR&&!copies.length&&!storeError;
+  const pantalla=document.getElementById("misplatos");
+  if(pantalla)pantalla.classList.toggle("is-vacia",vacia);
+  if(vacia){
+    list.replaceChildren(Interfaz.emptyState("recetas","Todavía no guardaste comidas","Tocá + Nueva para armar un plato o escribir una receta."));
     return
   }
   // v15.3: una sola lista con la misma tarjeta para platos y recetas (39-comidas.js). Los datos siguen separados:
@@ -420,7 +422,7 @@ function renderSaved(){
     // v19.9 (R5-G-01): a la vista, sin desplegable.
     const box=ce("div","home-group saved-recipes");
     box.setAttribute("data-avanzado","misplatos");
-    box.append(ce("h3","plan-day__title","🗂️ Copias de recetas usadas en el plan ("+copiesF.length+")"),ce("p","screen__hint","Se crean al asignar una receta al plan y guardan su nombre e ingredientes por si la receta se borra."),...copiesF.map(savedCard));
+    box.append(ce("h3","plan-day__title","Copias de recetas usadas en el plan ("+copiesF.length+")"),ce("p","screen__hint","Se crean al asignar una receta al plan y guardan su nombre e ingredientes por si la receta se borra."),...copiesF.map(savedCard));
     nodes.push(box)
   }
   list.replaceChildren(...nodes)

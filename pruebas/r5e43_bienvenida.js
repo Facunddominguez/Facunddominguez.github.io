@@ -55,8 +55,8 @@
   // En tema oscuro los textos de la ilustración se leen (fondo oscuro, texto claro).
   await H.abrir({}); ev('document.documentElement.setAttribute("data-theme","dark")'); await espera(150);
   const lum = c => { const n = (c.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number); return (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]) / 255 };
-  const fondoIlu = lum(W.getComputedStyle(q(".ilu__fondo")).fill), precio = lum(W.getComputedStyle(q(".ilu__boton")).fill);
-  ok("R5-O-01 en tema oscuro la ilustración usa el fondo oscuro de la app y el botón verde sigue a la vista", fondoIlu < 0.35 && precio > 0.15 && W.getComputedStyle(q(".bienvenida__tarjeta h3")).color !== W.getComputedStyle(q(".bienvenida__tarjeta")).backgroundColor, fondoIlu + " / " + precio);
+  const fondoIlu = lum(W.getComputedStyle(q(".ilu__fondo")).fill), precio = lum(W.getComputedStyle(q(".ilu__boton")).stroke);
+  ok("R5-O-01 en tema oscuro la ilustración usa el fondo oscuro de la app y el botón de la maqueta sigue a la vista (con borde claro)", fondoIlu < 0.35 && precio > 0.5 && W.getComputedStyle(q(".bienvenida__tarjeta h3")).color !== W.getComputedStyle(q(".bienvenida__tarjeta")).backgroundColor, fondoIlu + " / " + precio);
 
   // ---- O-02: Ingredientes a evitar (con la dieta) dentro del paso 3 ----
   await H.abrir({});
