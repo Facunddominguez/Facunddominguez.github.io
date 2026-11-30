@@ -4174,6 +4174,6 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .bienvenida__borde{fill:var(--superficie);stroke:var(--linea)}
 #misplatos.is-vacia .menu-search,#misplatos.is-vacia #savedKindRow,#misplatos.is-vacia #sortRow{display:none}
 #misplatos.is-vacia #savedList .empty-state{padding:36px 8px 24px}
-#compras.is-vacia #comprasPildora,#compras.is-vacia #comprasPresupuesto,#compras.is-vacia .compras-controles{display:none}
+#compras.is-vacia #comprasPildora,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
 .empty-state__title{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.2}
 .empty-state__text{margin-bottom:0;color:var(--secundario);font-size:15px}
