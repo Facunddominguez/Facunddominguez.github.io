@@ -40,7 +40,8 @@
   ok("R6-E-02 en la ficha de la receta: 'Fruta de estación (durazno, damasco o frutilla): 2 unidad'", chips.some(t => /^Fruta de estación \(durazno, damasco o frutilla\):/.test(t)), JSON.stringify(chips));
   ev('openTab("hoy")'); await espera(400);
   const comprar = norm(($("hoyAvisos") || { innerText: "" }).innerText);
-  ok("R6-E-02 en Hoy: 'Para comprar hoy' dice 'Fruta de estación (durazno, damasco o frutilla)'", /Para comprar hoy: .*Fruta de estación \(durazno, damasco o frutilla\)/i.test(comprar), comprar);
+  // Ronda 7 (H-05): en Hoy es una sola línea ("Te falta comprar fruta de estación, … y N más →"); los ejemplos (durazno, damasco o frutilla) quedan en la lista y en la ficha.
+  ok("R6-E-02 en Hoy: 'Te falta comprar' nombra la fruta de estación (los ejemplos quedan en la lista y en la ficha)", /Te falta comprar .*fruta de estación/i.test(comprar), comprar);
   H.fijarFecha("2026-07-16"); await compras();
   const frutaJul = fila(/^Fruta de estación/), precioJul = frutaJul && (frutaJul.querySelector(".shop-item__precio") || {}).textContent;
   ok("R6-E-02 en julio cambian los ejemplos (mandarina, manzana o pomelo) y el precio de la fila es el mismo que en noviembre", !!frutaJul && /^Fruta de estación \(mandarina, manzana o pomelo\)/.test(norm(frutaJul.innerText)) && precioNov === precioJul, JSON.stringify([frutaJul && norm(frutaJul.innerText), precioNov, precioJul]));

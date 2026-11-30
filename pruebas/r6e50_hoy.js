@@ -82,14 +82,15 @@
   const comprar = () => qa("#hoyAvisos [data-hoy-comprar-hoy]"), claves = () => JSON.parse(ev(`JSON.stringify(["Zapallito", "Tomate", "Queso cremoso"].map(n => ingredientKey(n)))`));
   const baseC = extra => ({ ...H.recetas(COMPRAR), miPlatoFacil_plan: JSON.stringify(H.planDe([["martes", "almuerzo", f]])), ...extra });
   await abrir("2026-11-24", baseC({})); await hoy();
-  ok("R6-H-03 'Para comprar hoy: …' con lo que piden las comidas de hoy y no tenés ni tachaste", comprar().length === 1 && /Para comprar hoy: zapallito, tomate y queso cremoso/.test(norm(comprar()[0].querySelector("p").innerText)) && visible(comprar()[0]), texto());
-  ok("R6-H-03 no se confunde con el 'Te falta: fruta' del plato completo (es otra línea, en otro lugar)", /Te falta/.test(norm($("todayCosto").innerText)) && !/Te falta/.test(texto()) && !/Para comprar/.test(norm($("todayCosto").innerText)));
+  // Ronda 7 (H-05): "Para comprar hoy: …" es una línea, "Te falta comprar X, Y y N más →", que abre la Lista.
+  ok("R6-H-03 'Te falta comprar …' con lo que piden las comidas de hoy y no tenés ni tachaste", comprar().length === 1 && /^Te falta comprar zapallito, tomate y queso cremoso →$/.test(norm(comprar()[0].querySelector("button").innerText)) && visible(comprar()[0]), texto());
+  ok("R6-H-03 no se confunde con el 'Te falta: fruta' del plato completo (es otra línea, en otro lugar)", /Te falta:/.test(norm($("todayCosto").innerText)) && /^Te falta comprar /.test(norm(comprar()[0].innerText)) && !/Te falta comprar/.test(norm($("todayCosto").innerText)));
   const verLista = comprar()[0].querySelector("button");
-  ok("R6-H-03 tiene el botón 'Ver en la lista' de al menos 44 px", /^Ver en la lista$/.test(norm(verLista.innerText)) && verLista.getBoundingClientRect().height >= 43.5);
+  ok("R6-H-03 la línea 'Te falta comprar …' que abre la lista mide al menos 44 px (R7-H-05)", /^Te falta comprar .+ →$/.test(norm(verLista.innerText)) && verLista.getBoundingClientRect().height >= 43.5);
   // Tachar uno y tener otro en la Despensa
   const [kz, kt, kq] = claves();
   await abrir("2026-11-24", baseC({ miPlatoFacil_shoppingChecks_v1: JSON.stringify({ "2026-11-23": { t: [kz], c: [] } }), miPlatoFacil_pantry: JSON.stringify(["Tomate"]) })); await hoy();
-  ok("R6-H-03 lo tachado en la lista y lo marcado en la Despensa no aparece: queda solo el queso", comprar().length === 1 && /Para comprar hoy: queso cremoso$/.test(norm(comprar()[0].querySelector("p").innerText)), texto());
+  ok("R6-H-03 lo tachado en la lista y lo marcado en la Despensa no aparece: queda solo el queso", comprar().length === 1 && /^Te falta comprar queso cremoso →$/.test(norm(comprar()[0].querySelector("button").innerText)), texto());
   await abrir("2026-11-24", baseC({ miPlatoFacil_shoppingChecks_v1: JSON.stringify({ "2026-11-23": { t: [], c: [kz, kt] } }), miPlatoFacil_pantryQuantities_v1: JSON.stringify({ [ev(`Existencias.stockKey("Queso cremoso", "g")`)]: { name: "Queso cremoso", unit: "g", quantity: 500 } }) })); await hoy();
   ok("R6-H-03 lo comprado y lo que tenés con cantidad en la Despensa tampoco: sin faltantes, no aparece", !comprar().length && !/Para comprar/.test(texto()), texto());
   await abrir("2026-11-24", baseC({})); await hoy();
@@ -101,7 +102,7 @@
   // Máximo de nombres
   const MUCHAS = [{ id: "recipe_hoy50g", titulo: "Mucho de todo", filas: ["Zapallito", "Tomate", "Berenjena", "Brócoli", "Choclo", "Remolacha"].map(n => ({ name: n, quantity: 1, unit: "unidad" })) }];
   await abrir("2026-11-24", { ...H.recetas(MUCHAS), miPlatoFacil_plan: JSON.stringify(H.planDe([["martes", "cena", "rp_recipe_hoy50g"]])) }); await hoy();
-  ok("R6-H-03 con muchos faltantes muestra 3 y cuenta el resto ('… y otros 3')", comprar().length === 1 && /Para comprar hoy: .+ y otros 3$/.test(norm(comprar()[0].querySelector("p").innerText)), texto());
+  ok("R6-H-03 con muchos faltantes muestra los 2 primeros y cuenta el resto ('… y 4 más' con 6 faltantes)", comprar().length === 1 && /^Te falta comprar .+ y 4 más →$/.test(norm(comprar()[0].querySelector("button").innerText)), texto());
 
   // ---- Datos: respaldo ----
   await abrir("2026-11-24", {});

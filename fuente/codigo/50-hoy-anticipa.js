@@ -123,6 +123,11 @@ texto(nombres){
   const a=nombres.length>3?nombres.slice(0,3).concat("otros "+(nombres.length-3)):nombres;
   return a.length>1?a.slice(0,-1).join(", ")+" y "+a.at(-1):a[0]
 },
+// Ronda 7 (H-05): "palta, pan de molde y 6 más" (hasta 3 nombres sueltos; con más, los 2 primeros y cuántos faltan).
+textoCorto(nombres){
+  const a=nombres.length>3?nombres.slice(0,2).concat((nombres.length-2)+" más"):nombres;
+  return a.length>1?a.slice(0,-1).join(", ")+" y "+a.at(-1):a[0]
+},
 pintar(){
   const caja=document.getElementById("hoyAvisos");
   if(!caja)return;
@@ -131,27 +136,29 @@ pintar(){
   try{comprar=HoyAnticipa.paraComprarHoy()}catch(e){}
   const hijos=[];
   if(manana.length){
-    const sec=ce("section","hoy-aviso"),t=ce("p","settings-label","Para mañana"),ul=ce("ul","hoy-aviso__lista");
+    const sec=ce("section","hoy-aviso hoy-aviso--nota"),t=ce("p","settings-label sr-only","Para mañana"),ul=ce("ul","hoy-aviso__lista");
     t.id="hoyAvisoManana";
     sec.setAttribute("aria-labelledby","hoyAvisoManana");
     sec.dataset.hoyAvisoManana="";
     for(const a of manana){
-      const li=ce("li","hoy-aviso__fila"),b=ce("button","button button--soft","Listo");
+      const li=ce("li","hoy-aviso__fila"),b=ce("button","button button--text","Listo"),tx=ce("span","hoy-aviso__texto");
       b.type="button";
       b.dataset.hoyAvisoListo=a.id;
       b.setAttribute("aria-label","Listo: "+a.texto);
-      li.append(ce("span","hoy-aviso__texto",a.texto),b);
+      tx.append(document.createTextNode(a.texto));
+      li.append(tx,b);
       ul.append(li)
     }
     sec.append(t,ul);
     hijos.push(sec)
   }
   if(comprar.length){
-    const sec=ce("section","hoy-aviso hoy-aviso--comprar"),b=ce("button","button button--soft","Ver en la lista");
+    const sec=ce("section","hoy-aviso hoy-aviso--comprar"),b=ce("button","hoy-compras-linea","Te falta comprar "+HoyAnticipa.textoCorto(comprar)+" →");
     sec.dataset.hoyComprarHoy="";
     b.type="button";
     b.dataset.hoyVerLista="";
-    sec.append(ce("p","hoy-aviso__texto","Para comprar hoy: "+(typeof Estacion!=="undefined"?Estacion.conEjemplos(HoyAnticipa.texto(comprar)):HoyAnticipa.texto(comprar))),b);
+    b.setAttribute("aria-label","Te falta comprar "+HoyAnticipa.textoCorto(comprar)+". Ver la lista");
+    sec.append(b);
     hijos.push(sec)
   }
   caja.replaceChildren(...hijos);

@@ -30,7 +30,7 @@
   T.ok("N5 tocar la pestaña activa vuelve a su inicio", scr() === "compras");
   // N6 Cada pestaña recuerda su recorrido (un plato a medio armar)
   await clickTab("hoy");
-  document.querySelector('#home [data-start="plato"]').click(); await wait(80);
+  document.getElementById("hoyOtraIdea").click(); await wait(80); document.querySelector('.hoja [data-start="plato"]').click(); await wait(80);
   document.querySelector('[data-day="Día de entrenamiento"]').click(); await wait(80);
   document.querySelector('#plate_static [data-go="lunch_veg"]').click(); await wait(80);
   const before = scr();
@@ -49,12 +49,12 @@
   await clickTab("semana"); await clickTab("hoy");
   const rows = [...document.querySelectorAll("#todayRows .today-row")];
   const lunch = rows.find(r => r.dataset.todaySlot === "almuerzo");
-  T.ok("N8 Hoy muestra las 4 comidas del día en orden, con lo planificado", rows.map(r => r.dataset.todaySlot).join(",") === "desayuno,almuerzo,merienda,cena" && lunch.querySelector(".today-row__plate").textContent === mealName(MisPlatos.loadSaved()[0]) && lunch.querySelector("button").textContent === "Lo comí" && rows.filter(r => r.querySelector(".today-row__plate.is-empty")).length === 3 && $("home").querySelector(".screen__title").textContent.startsWith("Hoy · "), rows.map(r => r.textContent).join(" | "));
+  T.ok("N8 Hoy muestra las 4 comidas del día en orden, con lo planificado", rows.map(r => r.dataset.todaySlot).sort().join(",") === "almuerzo,cena,desayuno,merienda" && rows[0].dataset.todaySlot === "almuerzo" && rows[0].classList.contains("today-row--ahora") && lunch.querySelector(".ahora__nombre").textContent === nombreCortoDeComida(MisPlatos.loadSaved()[0]) && lunch.querySelector("[data-today-eaten]").textContent === "Lo comí" && rows.filter(r => r.querySelector(".today-row__plate.is-empty")).length === 3 && /^[a-záéíóú]+ \d+ de [a-z]+$/.test($("home").querySelector(".screen__kicker").textContent), rows.map(r => r.textContent).join(" | "));
   // N9 "Lo comí" registra la comida en un toque y no cambia el plan
   const planBefore = localStorage.getItem("miPlatoFacil_plan");
-  lunch.querySelector("button").click(); await wait(60);
+  lunch.querySelector("[data-today-eaten]").click(); await wait(60);
   const recs = loadConsumption(), lunchAfter = document.querySelector('#todayRows [data-today-slot="almuerzo"]');
-  T.ok("N9 'Lo comí' en Hoy registra la comida (del plan, hoy) sin cambiar el plan", recs.length === 1 && recs[0].meal === "almuerzo" && recs[0].planned === true && recs[0].date === Rutina.localTrainingDate(new Date()) && recs[0].sourceId === "t1" && localStorage.getItem("miPlatoFacil_plan") === planBefore && /✓ Lo comí/.test(lunchAfter.textContent) && /Anotado en tu registro/.test($("todayStatus").textContent), $("todayStatus").textContent);
+  T.ok("N9 'Lo comí' en Hoy registra la comida (del plan, hoy) sin cambiar el plan", recs.length === 1 && recs[0].meal === "almuerzo" && recs[0].planned === true && recs[0].date === Rutina.localTrainingDate(new Date()) && recs[0].sourceId === "t1" && localStorage.getItem("miPlatoFacil_plan") === planBefore && !!lunchAfter.querySelector(".is-hecho") && /Anotado en tu registro/.test($("todayStatus").textContent), $("todayStatus").textContent);
   // N10 "Elegir" en una comida sin plan abre el Selector de esa comida sin salir de Hoy (v15.2; antes abría la Semana)
   document.querySelector('#todayRows [data-today-slot="cena"] button').click(); await wait(150);
   T.ok("N10 'Elegir' en una comida sin plan abre el Selector sin salir de Hoy", scr() === "home" && tab("hoy").getAttribute("aria-current") === "page" && hoja.abierta() && /^Elegir cena del /.test(document.getElementById("hojaTitulo").textContent) && !!hoja.elemento.querySelector("[data-selector-seccion=\"mias\"]"), document.getElementById("hojaTitulo").textContent);
@@ -66,14 +66,14 @@
   T.ok("N11 Más reúne Mi rutina, Preferencias, Mis datos, Asistente de IA, Apariencia, Fuentes de datos y Cómo funciona", ["Mi rutina", "Preferencias", "Mis datos", "Asistente de IA", "Fuentes de datos", "Cómo funciona"].every(x => masCards.includes(x)) && ![...document.querySelectorAll("#home .tool-button")].filter(shown).some(b => /Plato del día|Sugerir al azar/.test(b.textContent)) && masCards.some(x => /^Tema:/.test(x)) && !shown($("todayPanel")), masCards.join(" | "));
   // N12 "Con lo que tengo" se abre desde Hoy (Ideas filtrada, con Comidas marcada) y la despensa, desde Compras
   await clickTab("hoy");
-  document.querySelector("#home [data-con-lo-que-tengo]").click(); await wait(60);
+  document.getElementById("hoyOtraIdea").click(); await wait(80); document.querySelector(".hoja [data-con-lo-que-tengo]").click(); await wait(60);
   const ideasOk = scr() === "ideas" && tab("miscomidas").getAttribute("aria-current") === "page" && shown($("pantryResults")) && !$("homeTop").classList.contains("is-visible");
   await clickTab("compras"); document.querySelector("#compras [data-open-pantry]").click(); await wait(60);
   T.ok("N12 Con lo que tengo se abre desde Hoy y la despensa desde Compras, con su pestaña marcada", ideasOk && scr() === "ingredientes" && tab("compras").getAttribute("aria-current") === "page" && $("homeTop").textContent === "← Lista");
   ideasConLoQueTengo = false; pintarFiltroConLoQueTengo();
   // N13 Hoy no muestra lo de Más
   await clickTab("hoy");
-  T.ok("N13 Hoy muestra el día y los atajos para armar, sin ideas ni ajustes", shown($("todayPanel")) && shown(document.querySelector('#home [data-start="plato"]')) && !shown($("sectionSettings")) && shown(document.querySelector("#home [data-sugerime]")));
+  T.ok("N13 Hoy muestra el día y el botón '¿Otra idea para hoy?' (los atajos van en su hoja), sin ideas ni ajustes", shown($("todayPanel")) && shown($("hoyOtraIdea")) && !document.querySelector('#home [data-start="plato"]') && !shown($("sectionSettings")));
   // N14 En Compras, "Ver el plan de la semana" abre la pestaña Semana
   // R5-K-06: el pie de las herramientas de Compras ya no tiene "Ver la semana"; la pestaña Semana abre el plan.
   await clickTab("compras"); const sinVerLaSemana = !document.querySelector("[data-back-plan]");

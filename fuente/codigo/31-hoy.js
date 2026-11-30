@@ -69,6 +69,65 @@ aplicarEntrenoHoy(valor){
     Hoy.avisoHoy(err.message)
   }
 },
+// Ronda 7 (H-01): la fecha como etiqueta ("lunes 26 de octubre"; el estilo la pone en mayúsculas) y el título según la rutina.
+fechaCorta(){
+  return new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"}).replace(",","")
+},
+tituloDelDia(){
+  let t=null;
+  try{t=Rutina.trainingDayForDate(new Date())}catch(e){}
+  return t===true?"Hoy entrenás.":t===false?"Día de descanso.":"¿Entrenás hoy?"
+},
+// Ronda 7 (H-02): la comida de "Ahora" según la hora: desayuno hasta las 10:30, almuerzo hasta las 15, merienda hasta las 19 y después la cena.
+slotPorHora(fecha){
+  const m=fecha.getHours()*60+fecha.getMinutes();
+  return m<630?"desayuno":m<900?"almuerzo":m<1140?"merienda":"cena"
+},
+// Si esa comida ya se comió (o nadie la come en casa), pasa a la siguiente; si no queda ninguna, la de la hora.
+slotAhora(day,plan,byId,fecha){
+  const orden=["desayuno","almuerzo","merienda","cena"],ini=orden.indexOf(Hoy.slotPorHora(fecha));
+  const pendiente=s=>{
+    const it=plan[day]&&plan[day][s]?byId.get(plan[day][s]):null;
+    if(!it)return true;
+    return !eatenToday(it,s)&&!(typeof Comensales!=="undefined"&&Comensales.nadieEn(day,s))
+  };
+  for(let k=0;k<orden.length;k++){
+    const s=orden[(ini+k)%4];
+    if(pendiente(s))return s
+  }
+  return orden[ini]
+},
+tienePasos(it){
+  try{
+    const idea=IdeasHoja.ideaDeComida(it);
+    if(idea&&Array.isArray(idea.pasos)&&idea.pasos.length)return true;
+    const rid=recetaDeComida(it),r=rid&&loadRecipeDetails()[rid];
+    return !!(r&&Array.isArray(r.steps)&&r.steps.some(x=>String(x).trim()))
+  }catch(e){
+    return false
+  }
+},
+// "Cocinar" desde Hoy: abre la ficha de la comida de ese hueco y, encima, el modo cocina; al salir vuelve a Hoy.
+cocinar(day,slot){
+  const id=(loadPlan()[day]||{})[slot],it=id?MisPlatos.loadSaved().find(p=>p.id===id):null;
+  if(!it)return;
+  Comidas.abrirComida("plato",it.id,{dia:day,slot});
+  ModoCocina.abrir();
+  if(ModoCocina.abierto())ModoCocina.alCerrar=()=>openTab("hoy")
+},
+// Ronda 7 (H-06): los seis botones de antes, en una hoja a un toque.
+abrirOtraIdea(){
+  const caja=ce("div","hueco-hoja__acciones");
+  for(const [texto,attrs,id] of [["Ver tu registro de hoy",{openRegistro:""},"todayRegistro"],["Mañana",{hoyManana:""},"todayMananaBoton"],["Desayuno o merienda",{start:"desayuno"}],["Almuerzo o cena",{start:"plato"}],["Sugerime algo",{sugerime:""}],["Con lo que tengo",{conLoQueTengo:""}]]){
+    const b=ce("button","button button--soft",texto);
+    b.type="button";
+    if(id)b.id=id;
+    Object.assign(b.dataset,attrs);
+    b.addEventListener("click",()=>hoja.cerrar());
+    caja.append(b)
+  }
+  hoja.abrir({titulo:"¿Otra idea para hoy?",contenido:[caja],botones:[],foco:false})
+},
 abrirEntrenoHoy(){
   const caja=ce("div","hueco-hoja__acciones"),si=ce("button","button button--primary","Sí, entreno"),no=ce("button","button button--soft","No, descanso"),rutina=ce("button","button button--soft","Configurar mi rutina");
   for(const b of [si,no,rutina])b.type="button";
@@ -95,7 +154,7 @@ function diaSiguienteDelPlan(dia){
 function esPrimeraVez(plan,day){
   return !MisPlatos.loadSaved().length&&!HOY_COMIDAS.some(s=>plan[day]&&plan[day][s])
 }
-function filaHoy(day,slot,plan,byId,esHoy,primera,principal){
+function filaHoyAntes(day,slot,plan,byId,esHoy,primera,principal){
   const label=SLOTS.find(s=>s[0]===slot)[1],name=Semana.planSlotName(slot),id=plan[day]&&plan[day][slot],it=id?byId.get(id):null,row=ce("div","today-row"+(it?"":" today-row--vacia"));
   row.dataset.todaySlot=slot;
   // Etapa 48: un hueco marcado "Afuera" se lee "Afuera" (con el gasto, si se anotó).
@@ -134,6 +193,110 @@ function filaHoy(day,slot,plan,byId,esHoy,primera,principal){
   }else row.append(ce("span","today-row__slot",label),plato);
   return row
 }
+// Fila del resto del día (Ronda 7, H-03): un círculo (lleno y con el nombre tachado si se comió) y el nombre; tocar la fila abre la hoja de siempre.
+// En los huecos vacíos va "Elegir" al lado. La fila de Mañana (hoja) sigue siendo la de antes.
+function filaHoy(day,slot,plan,byId,esHoy,primera,principal){
+  if(!esHoy)return filaHoyAntes(day,slot,plan,byId,esHoy,primera,principal);
+  const label=SLOTS.find(s=>s[0]===slot)[1],id=plan[day]&&plan[day][slot],it=id?byId.get(id):null,row=ce("div","today-row today-row--resto"+(it?"":" today-row--vacia"));
+  row.dataset.todaySlot=slot;
+  let textoAfuera="";
+  if(!it)try{textoAfuera=SemanaAjustes.textoAfuera(day,slot)}catch(e){}
+  const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(day,slot),comido=!!it&&!nadie&&eatenToday(it,slot);
+  const circulo=ce("span","today-row__circulo"+(comido?" is-hecho":""));
+  circulo.setAttribute("aria-hidden","true");
+  if(comido)circulo.innerHTML=Iconos.svg("check","ico--sm");
+  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty")+(comido?" is-tachado":""),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+  const texto=ce("span","today-row__texto");
+  texto.append(ce("span","today-row__slot",label),plato);
+  if(it){
+    const b=ce("button","today-row__nombre");
+    b.type="button";
+    b.dataset.huecoHoy=day+"|"+slot;
+    b.setAttribute("aria-label",Semana.nombreDelHueco(day,slot)+": "+mealName(it)+(comido?" (ya lo comiste)":"")+". Cambiar, quitar y más");
+    b.append(circulo,texto);
+    row.append(b)
+  }else{
+    const b=ce("button","today-row__nombre");
+    b.type="button";
+    b.dataset.todayChoose=slot;
+    b.setAttribute("aria-label","Elegir "+Semana.nombreDelHueco(day,slot).toLowerCase());
+    b.append(circulo,texto,ce("span","today-row__elegir","Elegir"));
+    row.append(b)
+  }
+  return row
+}
+// La tarjeta "Ahora" (Ronda 7, H-02): la próxima comida según la hora, con su nombre en serif, los minutos, las porciones, el costo,
+// el platito, los chips de grupos, Cocinar (principal, si tiene pasos) y Lo comí.
+function tarjetaAhora(day,slot,plan,byId,principalSiempre){
+  const label=SLOTS.find(s=>s[0]===slot)[1],id=plan[day]&&plan[day][slot],it=id?byId.get(id):null;
+  const card=ce("article","today-row today-row--ahora"+(it?"":" today-row--vacia"));
+  card.dataset.todaySlot=slot;
+  card.append(ce("p","etiqueta ahora__etiqueta","Ahora · "+label));
+  const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(day,slot);
+  let textoAfuera="";
+  if(!it)try{textoAfuera=SemanaAjustes.textoAfuera(day,slot)}catch(e){}
+  if(!it){
+    card.append(ce("p","nombre-comida ahora__nombre"+(textoAfuera||nadie?"":" is-empty"),textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+    const ac=ce("div","ahora__acciones");
+    if(!nadie){
+      const el=ce("button","button button--primary","Elegir");
+      el.type="button";
+      el.dataset.todayChoose=slot;
+      el.setAttribute("aria-label","Elegir "+Semana.nombreDelHueco(day,slot).toLowerCase());
+      ac.append(el)
+    }
+    card.append(ac);
+    return card
+  }
+  const comido=eatenToday(it,slot),cuerpo=ce("div","ahora__cuerpo"),txt=ce("div","ahora__texto");
+  const nombre=ce("button","today-row__nombre ahora__nombre nombre-comida");
+  nombre.type="button";
+  nombre.dataset.huecoHoy=day+"|"+slot;
+  nombre.setAttribute("aria-label",Semana.nombreDelHueco(day,slot)+": "+mealName(it)+". Cambiar, quitar y más");
+  nombre.textContent=nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":"");
+  const meta=[];
+  try{const d=detalleCortoHueco(it);if(/^\d+ min/.test(d))meta.push(d)}catch(e){}
+  try{const n=porcionesEn(day,slot);if(n>0)meta.push("para "+String(n).replace(".",","))}catch(e){}
+  try{const ct=costoDeLaComida(it,undefined,day,slot);if(ct)meta.push("≈ "+ct.replace(/^≈\s*/,""))}catch(e){}
+  txt.append(nombre);
+  if(meta.length)txt.append(ce("p","ahora__meta",meta.join(" · ")));
+  cuerpo.append(txt,Platito.el(it,64));
+  card.append(cuerpo);
+  const chips=Platito.chips(it);
+  if(chips.childNodes.length){const c=ce("div","ahora__chips");c.append(chips);card.append(c)}
+  const ac=ce("div","ahora__acciones");
+  if(comido){
+    ac.append(ce("span","today-row__done","Lo comí"))
+  }else if(!nadie){
+    const pasos=Hoy.tienePasos(it);
+    if(pasos){
+      const co=ce("button","button button--primary","Cocinar");
+      co.type="button";
+      co.dataset.hoyCocinar=day+"|"+slot;
+      co.setAttribute("aria-label","Cocinar: "+mealName(it));
+      ac.append(co)
+    }
+    const lc=ce("button","button "+(pasos?"button--secondary":"button--primary"),"Lo comí");
+    lc.type="button";
+    lc.dataset.planEaten=day+"|"+slot;
+    lc.dataset.todayEaten="";
+    lc.setAttribute("aria-label","Lo comí: "+mealName(it)+" ("+Semana.planSlotName(slot)+")");
+    ac.append(lc)
+  }
+  card.append(ac);
+  return card
+}
+// Sin comidas en el plan de hoy (Ronda 7, H-07): la tarjeta "Ahora" ofrece armar la semana o una sugerencia.
+function tarjetaSinPlan(){
+  const card=ce("article","today-row--ahora today-row--sinplan");
+  card.append(ce("p","etiqueta ahora__etiqueta","Ahora"),ce("p","nombre-comida ahora__nombre","Todavía no hay comidas para hoy"),ce("p","ahora__meta","Armá la semana o pedí una idea y listo."));
+  const ac=ce("div","ahora__acciones"),a=ce("button","button button--primary","Armame la semana"),b=ce("button","button button--secondary","Sugerime algo");
+  a.type="button";a.dataset.hoyArmame="";
+  b.type="button";b.dataset.sugerime="";
+  ac.append(a,b);
+  card.append(ac);
+  return card
+}
 function renderEntrenoHoy(){
   const box=document.getElementById("todayEntreno");
   if(!box)return;
@@ -142,10 +305,10 @@ function renderEntrenoHoy(){
     t=Rutina.trainingDayForDate(new Date())
   }catch(e){
   }
-  const b=ce("button","filter-chip today__chip");
+  const b=ce("button","button button--text today__chip");
   b.type="button";
   b.dataset.hoyEntreno=t===null?"elegir":"cambiar";
-  b.append(ce("span",null,t===true?"Hoy entrenás":t===false?"Hoy descansás":"¿Entrenás hoy?"),ce("span","today__chip-accion"," · "+(t===null?"elegir":"cambiar")));
+  b.append(ce("span","today__chip-accion",t===null?"Elegir":"Cambiar"));
   b.setAttribute("aria-label",t===null?"¿Entrenás hoy? Elegir":(t?"Hoy entrenás":"Hoy descansás")+". Cambiar solo por hoy");
   box.replaceChildren(b)
 }
@@ -183,6 +346,8 @@ function renderToday(){
   if(!box)return;
   const day=todayPlanDay(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),primera=esPrimeraVez(plan,day);
   renderEntrenoHoy();
+  // El título de Hoy dice el tipo de día ("Hoy entrenás." o "Día de descanso."): se actualiza si se cambió solo por hoy.
+  {const ti=document.querySelector("#home .screen__title");if(ti&&activeTab==="hoy")ti.textContent=Hoy.tituloDelDia()}
   try{RespaldoAviso.pintar()}catch(e){}
   const tc=document.getElementById("todayCosto");
   if(tc){
@@ -199,7 +364,13 @@ function renderToday(){
   // Etapa 53 (R6-O-03): una sola acción principal: "Lo comí" de la primera comida por anotar (o, sin comidas, "Elegir" el almuerzo).
   const hayAlgo=HOY_COMIDAS.some(s=>plan[day]&&plan[day][s]&&byId.get(plan[day][s])),
     principal=HOY_COMIDAS.find(s=>{const it=plan[day]&&plan[day][s]?byId.get(plan[day][s]):null;return !!it&&!eatenToday(it,s)&&!(typeof Comensales!=="undefined"&&Comensales.nadieEn(day,s))})||(hayAlgo?null:"almuerzo");
-  box.replaceChildren(...HOY_COMIDAS.map(slot=>filaHoy(day,slot,plan,byId,true,primera,principal)));
+  // Ronda 7: "Ahora" (la próxima comida según la hora) y, debajo, el resto del día. Sin comidas en el plan, la tarjeta ofrece armar la semana.
+  const hijos=[];
+  if(hayAlgo){
+    const ahora=Hoy.slotAhora(day,plan,byId,new Date());
+    hijos.push(tarjetaAhora(day,ahora,plan,byId),ce("p","etiqueta hoy-resto__titulo","El resto del día"),...HOY_COMIDAS.filter(s=>s!==ahora).map(slot=>filaHoy(day,slot,plan,byId,true,primera,principal)))
+  }else hijos.push(tarjetaSinPlan(),ce("p","etiqueta hoy-resto__titulo","Las comidas de hoy"),...HOY_COMIDAS.map(slot=>filaHoy(day,slot,plan,byId,true,primera,principal)));
+  box.replaceChildren(...hijos);
   try{HoyAnticipa.pintar()}catch(e){}
   // v19.5 (R5-H-01): sin Deshacer debajo de las comidas. El cambio hecho desde Hoy se cuenta en una línea y se va con el siguiente.
   const st=document.getElementById("todayStatus");
@@ -290,6 +461,17 @@ document.addEventListener("click",e=>{
     }
     return
   }
+  if(b.dataset.hoyCocinar){
+    const [d,s]=b.dataset.hoyCocinar.split("|");
+    return Hoy.cocinar(d,s)
+  }
+  if(b.dataset.hoyArmame!==undefined){
+    openTab("semana");
+    const a=document.querySelector("#plan [data-armame]");
+    if(a)a.click();
+    return
+  }
+  if(b.id==="hoyOtraIdea")return Hoy.abrirOtraIdea();
   if(b.dataset.sugerime!==undefined)return abrirSugerime();
   if(b.dataset.hoyManana!==undefined)return abrirMananaHoy()
 });

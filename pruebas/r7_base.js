@@ -15,7 +15,8 @@ window.R7H = (ancho0 = 390) => {
   const css = (el, p) => H.w().getComputedStyle(el).getPropertyValue(p).trim();
   const variable = nombre => css(H.doc().documentElement, "--" + nombre).toUpperCase();
   // Abre la app en claro o en oscuro con esos datos.
-  const abrirTema = async (tema, datos, opciones) => H.abrir({ ...H.MARCA, ...(datos || {}), miPlatoFacil_theme: tema === "oscuro" ? "dark" : "light" }, opciones);
+  // El reloj de la app queda fijado desde que arranca (lunes 26/10/2026, 12:00) para que nada dependa del día real en que corre la batería; opciones.fecha = null lo deja suelto.
+  const abrirTema = async (tema, datos, opciones) => H.abrir({ ...H.MARCA, ...(datos || {}), miPlatoFacil_theme: tema === "oscuro" ? "dark" : "light" }, { fecha: ["2026-10-26", "12:00:00"], ...(opciones || {}) });
   const sinAnimar = () => { const d = H.doc(), s = d.createElement("style"); s.textContent = "*{animation:none!important;transition:none!important}"; d.head.append(s) };
   const EMOJI = /\p{Extended_Pictographic}/u;
   return { ...H, rgb, hsl, nums, contrasteRgb, css, variable, abrirTema, sinAnimar, EMOJI };

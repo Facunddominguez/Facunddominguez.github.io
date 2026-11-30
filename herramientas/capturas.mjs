@@ -291,6 +291,8 @@ try {
       // Datos del estado, tema y modo; después se recarga la app.
       const datos = estado === 'vacio' ? {} : respaldo.data;
       await evaluar(`(() => { localStorage.clear(); const d = ${JSON.stringify(datos)}; for (const [k, v] of Object.entries(d)) if (v !== null) localStorage.setItem(k, v); localStorage.setItem("miPlatoFacil_theme", ${JSON.stringify(tema === 'oscuro' ? 'dark' : 'light')}); if (${JSON.stringify(estado)} === "todo") localStorage.setItem("miPlatoFacil_uiMode_v1", "completo"); return true })()`);
+      // Hora de Argentina (el reloj fijo de las capturas es lunes 12:00 de allá): "Ahora" de Hoy depende de la hora local.
+      await enviar('Emulation.setTimezoneOverride', { timezoneId: 'America/Argentina/Buenos_Aires' }, S);
       await enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: tema === 'oscuro' ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] }, S);
       const desdeCarga = eventos.length;
       await cargar();

@@ -51,6 +51,7 @@ temporizadores:null,
 intervalo:null,
 bloqueo:null,
 abrirDesde:null,
+alCerrar:null,
 abierto(){
   return !!document.getElementById("modoCocina")
 },
@@ -98,9 +99,12 @@ cerrar(devolverFoco=true){
   ModoCocina.liberarPantalla();
   if(raiz)raiz.remove();
   document.body.classList.remove("cocina-abierta");
-  const foco=ModoCocina.abrirDesde;
+  const foco=ModoCocina.abrirDesde,alCerrar=ModoCocina.alCerrar;
   ModoCocina.abrirDesde=null;
+  ModoCocina.alCerrar=null;
   ModoCocina.datos=null;
+  // Si la abrió Hoy ("Cocinar"), al salir se vuelve a Hoy.
+  if(devolverFoco&&alCerrar)try{alCerrar()}catch(e){}
   if(devolverFoco&&foco&&foco.isConnected)try{foco.focus({
     preventScroll:true
   })}catch(e){}
