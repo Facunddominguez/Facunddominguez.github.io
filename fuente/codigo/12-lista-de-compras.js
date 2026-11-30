@@ -582,6 +582,9 @@ function renderCompras(){
     for(const x of lista)box.append(Compras.shoppingRow(x,i++,false,x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
     nodes.push(box)
   }
+  // Ronda 7 (O-02): sin lista, solo la frase y "Armar mi semana"; el período, el presupuesto y el interruptor no tienen nada que mostrar.
+  const pantallaCompras=document.getElementById("compras");
+  if(pantallaCompras)pantallaCompras.classList.toggle("is-vacia",!items.length);
   if(!pending.length){
     if(items.length)nodes.push(ce("p","screen__hint","No queda nada por comprar."));
     else{
