@@ -59,14 +59,14 @@
     JSON.stringify({ estimados: estimados.length, sinNada: sinNada.length, textosEst: textosEst.slice(0, 3), cm, raro }));
 
   // E20-frase: "Semana ≈ $X · hoy ≈ $Y" y "Con precio: N de M productos · Completar K precios"; faltan cuenta productos distintos.
-  ev('openTab("semana")'); await espera(250);
+  ev('openTab("semana")'); await espera(500);
   const estado = texto("planPreciosEstado"), boton = doc().querySelector("#planObjetivos [data-completar-precios]"); // Ronda 7 (S-02): el enlace visible está en la línea de los objetivos
   const m = /Con precio: (\d+) de (\d+) productos/.exec(estado);
   const distintos = ev(`new Set(shoppingDisplayItems().map(x => x.key)).size`), apariciones = ev(`Semana.planEntriesFlat().reduce((n, e) => n + 1, 0)`);
   const faltanDistintos = prods.filter(p => p.tipo !== "real").length;
   const K = boton ? Number(/Completar (\d+)/.exec(boton.textContent)[1]) : -1;
   const botonVisible = !!boton && boton.getClientRects().length > 0 && boton.getBoundingClientRect().height >= 44;
-  if (boton) boton.click(); await espera(250);
+  if (boton) boton.click(); await espera(500);
   // v19.3 (R5-S-07 y S-08): se abre directo el primer producto y la hoja dice "1 de K".
   const hojaAbierta = Number((/^1 de (\d+)$/.exec((doc().querySelector(".completar-precios__pos") || { textContent: "" }).textContent) || [0, 0])[1]);
   ev("hoja.cerrar()"); await espera(100);
