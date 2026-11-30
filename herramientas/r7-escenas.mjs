@@ -34,6 +34,7 @@ export const ESCENAS = [
   { id: 'hoy-cena', items: ['H-02'], oscuro: true, ir: HOY('2026-10-26', '20:30:00') + 'openTab("hoy"); ' + esperar },
   { id: 'hoy-comido', items: ['H-02', 'H-03'], ir: 'openTab("hoy"); ' + esperar + 'const b = document.querySelector("[data-today-eaten]"); if (b) b.click(); ' + esperar },
   { id: 'hoy-otra-idea', items: ['H-06'], oscuro: true, ir: 'openTab("hoy"); ' + esperar + '{ const b = [...document.querySelectorAll("button")].find(x => /Otra idea para hoy/.test(x.textContent)); if (b) b.click(); } ' + esperar, medir: '.hoja' },
+  { id: 'hoy-para-manana', items: ['H-04'], oscuro: true, ir: HOY('2026-10-26') + 'IdeasHoja.agregarIdeaALaSemana(data.menuCatalog.find(x => x.corto === "Cazuela de porotos negros"), "martes", "cena"); if (typeof hoja !== "undefined") hoja.cerrar(); openTab("semana"); openTab("hoy"); ' + esperar },
   { id: 'hoy-sin-plan', items: ['H-07'], oscuro: true, estado: 'vacio', ir: 'openTab("hoy"); ' + esperar },
   { id: 'hoy-hoja-comida', items: ['H-03'], ir: 'openTab("hoy"); ' + esperar + '{ const r = document.querySelector("#todayRows [data-hueco], #todayRows button, .hoy-resto button"); if (r) r.click(); } ' + esperar, medir: '.hoja' },
   // Etapa 59 · Semana

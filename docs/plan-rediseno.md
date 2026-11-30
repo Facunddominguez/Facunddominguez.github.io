@@ -3697,3 +3697,13 @@ Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pr
 - ✅ D-01 · ✅ D-02 (pruebas `R7-D-01` y `R7-D-02` en `pruebas/r7e63_oscuro.js`; capturas `oscuro-*`).
 - Pruebas adaptadas: ninguna.
 - Revisión de usuario (Etapa 63): BLOQUEANTE (primera vuelta). En el Registro, el botón "Quitar" de las filas de comidas anotadas (un chip) quedaba como un círculo achatado y la palabra se salía de su borde (ya pasaba antes de la Ronda 7 y la medida de textos cortados no lo detectaba). Se corrigió (`.shop-item>.filter-chip--danger`: ancho mínimo de 76 px, sin achicarse) y `R7-D-02` ahora también mide que el texto de ningún botón se salga de su borde, con el Registro con filas anotadas; la prueba falla sin el arreglo y pasa con él. Sugerencias para la Etapa 64: etiquetas de "Presupuesto y gasto" que se parten en dos líneas, el selector de archivo en inglés del navegador en Respaldo y las dos tarjetas de Preferencias que no parecen interruptores.
+
+### Etapa 64 · Cierre (v21.7.0, rama `rediseno-7-etapa-64-cierre`)
+
+**Qué se hizo.** Recorrido final a 390, 360 y 320 px (Hoy, Semana, Lista, Recetas, Más y la ficha, en estado normal y vacío, claro y oscuro): sin scroll horizontal, textos cortados, controles superpuestos, elementos fuera de pantalla ni contraste bajo medidos. Resumen de la lista (`## Resumen (Etapa 64)` de `docs/ronda-7-lista.md`): **36 ✅ y 1 ⚠️ (L-03), ninguno pendiente**. `main` no cambió desde que se creó `rediseno-7`, así que no hubo nada que traer. Informe: `docs/informe-ronda-7.md` (es la descripción del PR `rediseno-7` → `main`, sin mergear).
+
+**Pendientes para vos**
+- Decidir L-03: Opción 1 (la que quedó: filas de 48 px) u Opción 2 (filas de 56 px y subir `R4-26-alto` a 4.000 px). Ver el motivo en `docs/ronda-7-lista.md`.
+- Mirar la lista de pulido del informe (sugerencias menores de los revisores).
+- Mergear el PR cuando lo revises: este trabajo no lo hace.
+- Revisión de usuario del recorrido final: NO BLOQUEANTE. Ningún ítem NO HECHO. Se agregó la captura `hoy-para-manana` (H-04), que no se veía en ninguna imagen aunque la prueba la medía. Quedan como pulido, en el informe: casillas sin marcar de la Lista en oscuro (cuadrados blancos llenos), barra del total y píldora en crema en oscuro, "Otros productos" a 320 px (el tacho baja de línea), etiqueta del día de la Lista que se parte a 320 px, tarjetas de Recetas con costo y minutos apretados a 320 px, y el platito de 3 sectores del paso 1 de la bienvenida.
