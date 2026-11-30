@@ -3706,3 +3706,4 @@ Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pr
 - Decidir L-03: Opción 1 (la que quedó: filas de 48 px) u Opción 2 (filas de 56 px y subir `R4-26-alto` a 4.000 px). Ver el motivo en `docs/ronda-7-lista.md`.
 - Mirar la lista de pulido del informe (sugerencias menores de los revisores).
 - Mergear el PR cuando lo revises: este trabajo no lo hace.
+- Revisión de usuario del recorrido final: NO BLOQUEANTE. Ningún ítem NO HECHO. Se agregó la captura `hoy-para-manana` (H-04), que no se veía en ninguna imagen aunque la prueba la medía. Quedan como pulido, en el informe: casillas sin marcar de la Lista en oscuro (cuadrados blancos llenos), barra del total y píldora en crema en oscuro, "Otros productos" a 320 px (el tacho baja de línea), etiqueta del día de la Lista que se parte a 320 px, tarjetas de Recetas con costo y minutos apretados a 320 px, y el platito de 3 sectores del paso 1 de la bienvenida.
