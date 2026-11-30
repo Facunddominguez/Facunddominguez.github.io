@@ -100,7 +100,7 @@
   const llega = [];
   await irA("mas"); toques = 0; await tocar(q("[data-section-tab=\"mas\"]")); await tocar(q("#sectionSettings [data-open-registro]"));
   llega.push(["Más", pantalla() === "registro" && toques <= 2]);
-  await irA("hoy"); toques = 0; await tocar(q("[data-section-tab=\"hoy\"]")); await tocar($("todayRegistro"));
+  await irA("hoy"); toques = 0; await tocar(q("#hoyOtraIdea")); await tocar($("todayRegistro")); // Ronda 7 (H-06): el Registro de hoy está en la hoja de ¿Otra idea para hoy?: 2 toques desde Hoy.
   llega.push(["Hoy", pantalla() === "registro" && toques <= 2 && ev("registroFecha") === hoyF() && ev("activeTab") === "hoy"]);
   await irA("semana"); toques = 0; await tocar(q("#plan [data-plan-menu]")); await tocar(q('.hoja [data-plan-herr="consumo"]')); await espera(80);
   llega.push(["Semana", pantalla() === "registro" && toques <= 2 && visible($("consumptionPanel")) && visible($("consumptionSave"))]);
@@ -115,13 +115,13 @@
   localStorage.setItem("miPlatoFacil_plan", planDe([[DIAS[(new Date().getDay() + 6) % 7], "almuerzo", "t1"]]));
   await abrir(); await irA("hoy");
   await tocar(q('#todayRows [data-today-slot="almuerzo"] [data-plan-eaten]'));
-  const marca = /✓ Lo comí/.test(q('#todayRows [data-today-slot="almuerzo"]').textContent), conUno = localStorage.getItem(CONS), plan3 = localStorage.getItem("miPlatoFacil_plan");
-  await tocar($("todayRegistro"));
+  const marca = !!(q('#todayRows [data-today-slot="almuerzo"]')).querySelector(".is-hecho"), conUno = localStorage.getItem(CONS), plan3 = localStorage.getItem("miPlatoFacil_plan");
+  await tocar(q("#hoyOtraIdea")); await tocar($("todayRegistro"));
   const r3 = filas().find(f => f.tipo === "comi");
   await tocar(r3.quitar);
   const borrada = localStorage.getItem(CONS) === null && !!doc().querySelector('#todayRows [data-today-slot="almuerzo"] [data-plan-eaten]');
   const sinChip3 = !doc().querySelector("#registro [data-registro-deshacer]");
-  ok("C6-3 Lo comí de Hoy aparece en el Registro; Quitar vuelve a 'Lo comí' en Hoy (la clave queda vacía y no hay Deshacer en el Registro)", marca && !!r3 && /Pollo con arroz/.test(r3.texto) && borrada && sinChip3 && !/✓ Lo comí/.test(q('#todayRows [data-today-slot="almuerzo"]').textContent) && localStorage.getItem("miPlatoFacil_plan") === plan3 && !pidioConfirmar, JSON.stringify({ marca, r3: !!r3, borrada, sinChip3, conf: pidioConfirmar, texto: r3 && r3.texto }));
+  ok("C6-3 Lo comí de Hoy aparece en el Registro; Quitar vuelve a 'Lo comí' en Hoy (la clave queda vacía y no hay Deshacer en el Registro)", marca && !!r3 && /Pollo con arroz/.test(r3.texto) && borrada && sinChip3 && !!!(q('#todayRows [data-today-slot="almuerzo"]')).querySelector(".is-hecho") && localStorage.getItem("miPlatoFacil_plan") === plan3 && !pidioConfirmar, JSON.stringify({ marca, r3: !!r3, borrada, sinChip3, conf: pidioConfirmar, texto: r3 && r3.texto }));
 
   // C6-4 Lo cociné de un plato: contador +1 y preparación de hoy; Deshacer; respaldo; Quitar no toca el contador; −1
   cargar({ [SAVED]: JSON.stringify([plato("t1", "Pollo con arroz", 0)]) });

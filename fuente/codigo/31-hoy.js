@@ -288,7 +288,7 @@ function tarjetaAhora(day,slot,plan,byId,principalSiempre){
 }
 // Sin comidas en el plan de hoy (Ronda 7, H-07): la tarjeta "Ahora" ofrece armar la semana o una sugerencia.
 function tarjetaSinPlan(){
-  const card=ce("article","today-row today-row--ahora today-row--sinplan");
+  const card=ce("article","today-row--ahora today-row--sinplan");
   card.append(ce("p","etiqueta ahora__etiqueta","Ahora"),ce("p","nombre-comida ahora__nombre","Todavía no hay comidas para hoy"),ce("p","ahora__meta","Armá la semana o pedí una idea y listo."));
   const ac=ce("div","ahora__acciones"),a=ce("button","button button--primary","Armame la semana"),b=ce("button","button button--secondary","Sugerime algo");
   a.type="button";a.dataset.hoyArmame="";
@@ -346,6 +346,8 @@ function renderToday(){
   if(!box)return;
   const day=todayPlanDay(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),primera=esPrimeraVez(plan,day);
   renderEntrenoHoy();
+  // El título de Hoy dice el tipo de día ("Hoy entrenás." o "Día de descanso."): se actualiza si se cambió solo por hoy.
+  {const ti=document.querySelector("#home .screen__title");if(ti&&activeTab==="hoy")ti.textContent=Hoy.tituloDelDia()}
   try{RespaldoAviso.pintar()}catch(e){}
   const tc=document.getElementById("todayCosto");
   if(tc){

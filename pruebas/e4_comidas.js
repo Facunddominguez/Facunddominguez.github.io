@@ -181,7 +181,7 @@
   ver("Buscar por tiempo y método", visible($("recipeCatalogTime")) && visible($("recipeCatalogMetodo")) && visible($("recipeCatalogPrecio")));
   ver("Priorizar lo que tengo en la despensa", visible($("recipeRecommendPantry")));
   ver("Pedir ideas a la IA solo con clave (sin clave no se ve)", !visible($("aiIdeasBoton")) && !visible($("aiIdeasPanel")));
-  await irA("hoy"); await tocar(q("#home [data-con-lo-que-tengo]"));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-con-lo-que-tengo]'));
   ver("Con lo que tengo", pantalla() === "ideas" && visible($("pantryResults")));
   await irA("compras"); await tocar(q("#compras [data-open-pantry]"));
   ver("Despensa", pantalla() === "ingredientes" && visible($("pantryChips")));
@@ -212,7 +212,7 @@
 
   // C4-9 Con lo que tengo: Ideas filtrada por la despensa (cambia al marcar un ingrediente) y las ideas se tocan
   cargar({ [MARCA]: '{"vista":true}' }); await abrir();
-  await irA("hoy"); await tocar(q("#home [data-con-lo-que-tengo]"));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-con-lo-que-tengo]'));
   const vacio = pantalla() === "ideas" && q("#ideasConLoQueTengoChip").getAttribute("aria-pressed") === "true" && !$("pantryResults").querySelector("[data-idea-open]");
   await irA("compras"); await tocar(q("#compras [data-open-pantry]"));
   await tocar(q('#pantryChips [data-pantry-toggle="pollo"]'));

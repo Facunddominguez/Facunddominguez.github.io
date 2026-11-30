@@ -29,7 +29,7 @@
   const manejo = {
     async armarAlmuerzo(verdura, almidon, proteina) {
       await irA("hoy");
-      await tocar(q('#home [data-start="plato"]'));
+      await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
       if (w.eval("stack.at(-1)") === "day") await tocar(q('#day [data-day="Día libre"]'));
       if (w.eval("stack.at(-1)") === "plate_static") await tocar(q('#plate_static [data-go="lunch_veg"]'));
       await tocar(q('#boxv [data-name="' + verdura + '"]')); await tocar($("nextBottom"));
@@ -50,7 +50,7 @@
       return [...doc().querySelectorAll("#comprasList [data-shop-key]")].map(cb => cb.dataset.shopKey);
     },
     async tacharYLoCompre(clave) { await tocar(q('#comprasList [data-shop-key="' + clave + '"]')); await tocar($("comprasBought")) },
-    async loComi(comida) { await irA("hoy"); await tocar(q('#todayRows [data-today-slot="' + comida + '"] button')) },
+    async loComi(comida) { await irA("hoy"); await tocar(q('#todayRows [data-today-slot="' + comida + '"] [data-today-eaten]')) },
     // Desde la v19.5 (R5-H-01) Hoy no ofrece Deshacer: el Lo comí se quita desde Registro (Más → Registro → Quitar).
     async deshacerLoComi() { await irA("mas"); await tocar(q("#sectionSettings [data-open-registro]")); await tocar(q("#registroLista [data-registro-quitar]")) },
     async respaldar() {

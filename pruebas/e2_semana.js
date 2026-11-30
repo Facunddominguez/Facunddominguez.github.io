@@ -74,7 +74,7 @@
   ok("C2-3 armar desde un hueco vuelve a la Semana con la comida asignada en ese hueco", g3.length === 1 && plan().viernes && plan().viernes.cena === g3[0].id && pantalla() === "plan" && !!chip3 && chip3.dataset.planDia === "viernes" && ev("state.type") === "" && ev("armadoDestino") === null, pantalla());
   await armar("sabado", "cena");
   ok("C2-3b si la comida ya estaba guardada, asigna la existente sin duplicarla", guardados().length === 1 && plan().sabado.cena === g3[0].id && plan().viernes.cena === g3[0].id);
-  await irA("hoy"); await tocar(q('#home [data-start="plato"]'));
+  await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
   ok("C2-3c un armado que no empieza en un hueco no asigna nada", ev("armadoDestino") === null);
 
   // C2-4 Semana nueva: aviso, copia fechada antes de vaciar, variación si la copia ya existe, nada se pierde
@@ -234,7 +234,7 @@
   ok("C2-8c desayuno y merienda muestran las ideas de desayuno (Etapa 29); una receta propia se asigna con su copia", sinIdeas && !!rid && !!asignada && asignada.recipeSourceId === rid && asignada.type === "desayuno");
 
   // C2-9 Listas largas del armado: grilla de chips con buscador; lo elegido no se pierde al filtrar
-  cargar({}); await abrir(); await irA("hoy"); await tocar(q('#home [data-start="plato"]'));
+  cargar({}); await abrir(); await irA("hoy"); await tocar(q("#hoyOtraIdea")); await tocar(q('.hoja [data-start="plato"]'));
   if (pantalla() === "day") await tocar(q('#day [data-day="Día libre"]'));
   if (pantalla() === "plate_static") await tocar(q('#plate_static [data-go="lunch_veg"]'));
   await tocar(q('#boxv [data-name="Tomate"]'));

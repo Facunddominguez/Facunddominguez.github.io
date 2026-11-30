@@ -17,7 +17,7 @@ window.R6H = (ancho0 = 390) => {
   const fijarFecha = (iso, hora = "12:00:00") => H.w().eval(`(()=>{const Real=window.__DateReal||Date,t=new Real(${JSON.stringify(iso + "T" + hora)}).getTime();window.__DateReal=Real;class F extends Real{constructor(...a){if(a.length)super(...a);else super(t)}static now(){return t}}window.Date=F})()`);
   const liberarFecha = () => H.w().eval("if(window.__DateReal){window.Date=window.__DateReal}");
   // Abre la app con esos datos y con el día fijo ya puesto antes de que la app pinte nada que dependa de él.
-  const abrirEn = async (iso, datos, opciones) => { const w = await H.abrir(datos, opciones); fijarFecha(iso); return w };
+  const abrirEn = async (iso, datos, opciones) => { const w = await H.abrir(datos, { ...opciones, fecha: [iso, "12:00:00"] }); fijarFecha(iso); return w };
   const DIAS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"], SLOTS = ["desayuno", "merienda", "almuerzo", "cena"];
   // Un plan (texto JSON) con solo esos huecos llenos: planDe([["lunes", "almuerzo", "rp_x"], ...]).
   const planDe = slots => { const p = {}; for (const d of DIAS) p[d] = { desayuno: null, merienda: null, almuerzo: null, cena: null }; for (const [d, c, id] of slots) p[d][c] = id; return p };
