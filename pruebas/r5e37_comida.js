@@ -73,13 +73,17 @@
   await H.abrir({ ...H.MARCA }); await H.armar();
   const comidas = JSON.parse(ev(`JSON.stringify(MisPlatos.loadSaved().filter(x => x.type === "plato").map(x => ({ id: x.id, tiene: comidaTieneReceta(x) })))`));
   const conReceta = comidas.find(c => c.tiene), sinReceta = ev(`(() => { const it = { id: "plato_sin_receta", savedAt: new Date().toISOString(), type: "plato", title: "Almuerzo / Cena · Día libre", lines: ["Verduras: Tomate", "Almidones: Arroz", "Proteínas: Huevo"], sig: "r5-sin-receta", text: "r5-sin-receta", cooked: 0, state: null }; MisPlatos.persistSaved([it, ...MisPlatos.loadSaved()]); return it.id })()`);
-  const textoBoton = async id => { ev(`Comidas.mostrarDetallePlato(${JSON.stringify(id)})`); await espera(250); return H.botones(/^(Editar|Añadir) receta$/, doc().getElementById("comida")).map(b => b.textContent.trim()) };
+  // Ronda 7 (R-02): "Editar receta" y "Añadir receta" están en el menú ⋯ de la ficha.
+  const hojaAbierta = () => doc().querySelector(".hoja-fondo:not([hidden])");
+  const abrirMenu = async () => { await tocar(doc().querySelector("#comida [data-comida-menu]"), 300); return hojaAbierta() };
+  const textoBoton = async id => { ev(`Comidas.mostrarDetallePlato(${JSON.stringify(id)})`); await espera(250); const t = H.botones(/^(Editar|Añadir) receta$/, await abrirMenu()).map(b => b.textContent.trim()); ev("hoja.cerrar()"); await espera(150); return t };
   const a = await textoBoton(conReceta.id), b = await textoBoton(sinReceta);
   // Editar receta abre el editor con los pasos y las cantidades; Añadir receta, con los ingredientes y sin pasos.
-  await tocar(H.boton(/^Añadir receta$/, doc().getElementById("comida")), 300);
+  ev(`Comidas.mostrarDetallePlato(${JSON.stringify(sinReceta)})`); await espera(250);
+  await tocar(H.boton(/^Añadir receta$/, await abrirMenu()), 300);
   const editorB = { pantalla: pantalla(), titulo: doc().getElementById("recipeDetailsTitle").value, filas: doc().querySelectorAll("#recipeIngredientRows .amount-row").length, pasos: doc().getElementById("recipeDetailsSteps").value };
   ev(`Comidas.mostrarDetallePlato(${JSON.stringify(conReceta.id)})`); await espera(250);
-  await tocar(H.boton(/^Editar receta$/, doc().getElementById("comida")), 300);
+  await tocar(H.boton(/^Editar receta$/, await abrirMenu()), 300);
   const editorA = { pantalla: pantalla(), filas: doc().querySelectorAll("#recipeIngredientRows .amount-row").length, pasos: doc().getElementById("recipeDetailsSteps").value.split("\n").length };
   ok("R5-C-03 al ver una comida con receta hay un botón 'Editar receta' (abre el editor con sus pasos y cantidades) y, si no tiene, 'Añadir receta' (abre el editor con sus ingredientes)",
     JSON.stringify(a) === '["Editar receta"]' && JSON.stringify(b) === '["Añadir receta"]' && editorB.pantalla === "recetaEditar" && editorB.filas >= 3 && editorB.pasos === "" && editorA.pantalla === "recetaEditar" && editorA.filas >= 2 && editorA.pasos >= 2, JSON.stringify({ a, b, editorA, editorB }));

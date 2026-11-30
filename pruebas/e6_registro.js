@@ -128,12 +128,12 @@
   await abrir(); await irA("miscomidas");
   await tocar(q('#savedList .comida-card[data-comida-id="t1"]'));
   const antes4 = tres();
-  await tocar(q('#comidaPlatoAcciones [data-cook-saved="t1"]'));
+  await tocar(q('#comidaBarra [data-cook-saved="t1"]'));
   const h4 = JSON.parse(localStorage.getItem(HIST) || "[]"), c4 = JSON.parse(localStorage.getItem(SAVED))[0].cooked;
   const anota = c4 === 1 && h4.length === 1 && h4[0].sourceId === "t1" && h4[0].date === hoyF() && w.validCookingHistoryRecord(h4[0]) && /Comiste/.test($("comidaEstado").textContent);
   const d4 = await deshacer("#comidaEstado");
   const deshecho4 = d4 && tres() === antes4 && localStorage.getItem(HIST) === null;
-  await tocar(q('#comidaPlatoAcciones [data-cook-saved="t1"]'));
+  await tocar(q('#comidaBarra [data-cook-saved="t1"]'));
   const conHist = localStorage.getItem(HIST), snap4 = w.completeBackupSnapshot(w.localStorage);
   let err4 = null; try { w.Respaldo.validateCompleteBackup(snap4) } catch (e) { err4 = e.message }
   cargar({}); w.Respaldo.restoreCompleteBackup(JSON.parse(JSON.stringify(snap4)), w.localStorage);
@@ -192,12 +192,12 @@
   await tocar(fila("h_c").quitar);
   const crudo = JSON.parse(localStorage.getItem(HIST));
   const raroQueda = JSON.stringify(crudo[0]) === JSON.stringify(raro) && crudo.length === 3;
-  await irA("miscomidas"); await tocar(q('#savedList .comida-card[data-comida-id="t1"]')); await tocar(q('#comidaPlatoAcciones [data-cook-saved="t1"]'));
+  await irA("miscomidas"); await tocar(q('#savedList .comida-card[data-comida-id="t1"]')); await tocar(q('#comidaBarra [data-cook-saved="t1"]'));
   const raroSigue = JSON.stringify(JSON.parse(localStorage.getItem(HIST))[0]) === JSON.stringify(raro) && JSON.parse(localStorage.getItem(HIST)).length === 4;
   // Historial que no es un arreglo: Lo cociné de un plato no escribe nada y avisa.
   localStorage.setItem(HIST, '{"no":"es un arreglo"}');
   const antesNoArr = tres();
-  await irA("miscomidas"); await tocar(q('#savedList .comida-card[data-comida-id="t1"]')); await tocar(q('#comidaPlatoAcciones [data-cook-saved="t1"]'));
+  await irA("miscomidas"); await tocar(q('#savedList .comida-card[data-comida-id="t1"]')); await tocar(q('#comidaBarra [data-cook-saved="t1"]'));
   const noEscribe = tres() === antesNoArr && /No se pudo leer/.test($("comidaEstado").textContent);
   // Lo comí guardado inválido: el Registro no lo muestra, Quitar no escribe y anotar no lo pisa.
   const consMalo = JSON.stringify([{ id: "x", date: "2026-13-40", meal: "cena", title: "x", groups: [], sourceId: null, planned: false }]);
@@ -234,7 +234,7 @@
   // Desde la v19.5 (R5-H-01) Hoy no tiene Deshacer: solo queda el del detalle de la comida.
   const sinChipHoy = !doc().querySelector("#todayStatus [data-today-undo]");
   await irA("miscomidas"); await tocar(q('#savedList .comida-card[data-comida-id="t1"]'));
-  await tocar(q('#comidaPlatoAcciones [data-cook-saved="t1"]'));
+  await tocar(q('#comidaBarra [data-cook-saved="t1"]'));
   const chipViejo = q("#comidaEstado [data-registro-deshacer]");
   await irA("mas"); await tocar(q("#sectionSettings [data-open-registro]"));
   await tocar(filas().find(f => f.tipo === "comi").quitar);

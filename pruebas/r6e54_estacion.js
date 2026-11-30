@@ -36,7 +36,7 @@
   ok("R6-E-02 en la lista: 'Fruta de estación (durazno, damasco o frutilla)' en noviembre", !!frutaNov && /^Fruta de estación \(durazno, damasco o frutilla\)/.test(norm(frutaNov.innerText)), frutaNov ? norm(frutaNov.innerText) : qa("#comprasList .shop-item").map(f => norm(f.innerText)).join(" | "));
   const precioNov = frutaNov && (frutaNov.querySelector(".shop-item__precio") || {}).textContent;
   ev('Comidas.abrirComida("receta", "recipe_estac6b")'); await espera(400);
-  const chips = qa("#recipeReadIngredients .comida-ingrediente").map(b => norm(b.innerText));
+  const chips = qa("#recipeReadIngredients .comida-ingrediente").map(b => norm(b.textContent));
   ok("R6-E-02 en la ficha de la receta: 'Fruta de estación (durazno, damasco o frutilla): 2 unidad'", chips.some(t => /^Fruta de estación \(durazno, damasco o frutilla\):/.test(t)), JSON.stringify(chips));
   ev('openTab("hoy")'); await espera(400);
   const comprar = norm(($("hoyAvisos") || { innerText: "" }).innerText);
@@ -82,8 +82,9 @@
   // ---- v20.11: la ficha de una receta no repite botones ----
   await H.abrirEn("2026-11-26", base());
   ev('openTab("miscomidas"); Comidas.abrirComida("receta", "recipe_estac6a")'); await espera(400);
-  const visibles = qa("#recipeReadAcciones button").filter(visible).map(b => norm(b.innerText));
-  ok("V2011-ficha desde Comidas no se repiten 'Volver a Comidas' (ya está '← Comidas' arriba), Duplicar ni Agregar faltantes (están en ⋯)", !visibles.some(t => /Volver a Comidas|Duplicar|Agregar faltantes/.test(t)) && visibles.some(t => /Editar receta/.test(t)) && visibles.some(t => /Lo comí/.test(t)), JSON.stringify(visibles));
+  // Ronda 7 (R-02): Editar receta pasó a ⋯ y Lo comí, a la barra fija; abajo de la receta no queda ningún botón suelto.
+  const visibles = qa("#recipeReadAcciones button").filter(visible).map(b => norm(b.innerText)), enBarra = qa("#comidaBarra button").filter(visible).map(b => norm(b.innerText));
+  ok("V2011-ficha desde Comidas no se repiten 'Volver a Comidas' (ya está '← Comidas' arriba), Duplicar ni Agregar faltantes (están en ⋯), y Lo comí está en la barra fija", visibles.length === 0 && enBarra.some(t => /Lo comí/.test(t)), JSON.stringify([visibles, enBarra]));
   const antes = JSON.parse(ev('JSON.stringify(Object.keys(loadRecipeDetails()).length)'));
   await tocar(doc().querySelector("[data-comida-menu]"), 250);
   await tocar(qa(".hoja-fondo:not([hidden]) .menu-semana button").find(b => /Duplicar receta/.test(b.innerText)), 400);

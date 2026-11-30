@@ -586,6 +586,32 @@ let recipeReadId=null;
 let recipeReadReturnFocus=null;
 // "misplatos" cuando la receta se abrió desde Mis comidas: Volver regresa ahí.
 let recipeReadReturnTo=null;
+// Los ingredientes de la receta que se lee, con las cantidades para las porciones de la ficha (Ronda 7, R-02: "− 3 porciones +").
+// Sin tocar el contador, las cantidades son las registradas; con él, se escalan por porciones / lo que rinde. No se guarda nada.
+function pintarIngredientesReceta(r){
+  const ingredients=document.getElementById("recipeReadIngredients");
+  ingredients.replaceChildren();
+  const recipes=loadRecipeAmounts(),amount=r.amountsTitle&&Object.prototype.hasOwnProperty.call(recipes,r.amountsTitle)?recipes[r.amountsTitle]:null;
+  if(amount){
+    const base=Number(amount.yield)>0?Number(amount.yield):null,porciones=Comidas.porcionesVista!==null&&base?Comidas.porcionesVista:base,factor=base&&porciones?porciones/base:1;
+    Comidas.pintarContador(base?porciones:null);
+    ingredients.append(ce("p","screen__hint","Rinde "+amount.yield+" porciones. Cantidades registradas por vos."+(factor!==1?" Se ven para "+String(porciones).replace(".",",")+" porciones; la receta no cambia.":"")));
+    const ul=ce("ul","comida-componentes");
+    for(const row of amount.rows){
+      // Cada ingrediente se toca para ver sus nutrientes (v15.3); el texto de la fila no cambia.
+      const li=ce("li"),nombre=typeof Estacion!=="undefined"?Estacion.conEjemplos(row.name):row.name,cant=row.quantity===null?"cantidad desconocida":Number((row.quantity*factor).toFixed(2))+" "+row.unit;
+      li.append(Comidas.filaIngrediente(nombre,cant,": ",row.name));
+      ul.append(li)
+    }
+    ingredients.append(ul);
+    const costLine=recipeCostText(recipeFullCost(r));
+    if(costLine)ingredients.append(ce("p","screen__hint",costLine));
+    ingredients.append(recipeNutritionBox(amount))
+  }else{
+    Comidas.pintarContador(null);
+    ingredients.append(ce("p","screen__hint",r.amountsTitle?"Las cantidades vinculadas ya no están disponibles.":"No hay ingredientes registrados para esta receta. Tocá Editar receta para cargarlos."))
+  }
+}
 function showRecipeRead(id){
   const all=loadRecipeDetails(),r=all[id];
   if(!r)throw Error("La receta ya no está disponible.");
@@ -608,25 +634,7 @@ function showRecipeRead(id){
   document.getElementById("recipeReadTitle").textContent=r.title;
   document.getElementById("recipeReadOrigin").textContent=r.sourceTitle?"Idea de origen: "+r.sourceTitle:"Receta propia";
   renderRecipeReadExtras(r,all);
-  const ingredients=document.getElementById("recipeReadIngredients");
-  ingredients.replaceChildren();
-  const recipes=loadRecipeAmounts(),amount=r.amountsTitle&&Object.prototype.hasOwnProperty.call(recipes,r.amountsTitle)?recipes[r.amountsTitle]:null;
-  if(amount){
-    ingredients.append(ce("p","screen__hint","Rinde "+amount.yield+" porciones. Cantidades registradas por vos."));
-    const ul=ce("ul","comida-componentes");
-    for(const row of amount.rows){
-      // Cada ingrediente se toca para ver sus nutrientes (v15.3); el texto de la fila no cambia.
-      const li=ce("li"),b=ce("button","comida-ingrediente",(typeof Estacion!=="undefined"?Estacion.conEjemplos(row.name):row.name)+": "+(row.quantity===null?"cantidad desconocida":row.quantity+" "+row.unit));
-      b.type="button";
-      b.dataset.nutrienteIngrediente=row.name;
-      li.append(b);
-      ul.append(li)
-    }
-    ingredients.append(ul);
-    const costLine=recipeCostText(recipeFullCost(r));
-    if(costLine)ingredients.append(ce("p","screen__hint",costLine));
-    ingredients.append(recipeNutritionBox(amount))
-  }else ingredients.append(ce("p","screen__hint",r.amountsTitle?"Las cantidades vinculadas ya no están disponibles.":"No hay ingredientes registrados para esta receta. Tocá Editar receta para cargarlos."));
+  pintarIngredientesReceta(r);
   const steps=document.getElementById("recipeReadSteps");
   steps.replaceChildren();
   if(r.steps.length){
@@ -638,9 +646,9 @@ function showRecipeRead(id){
   panel.scrollIntoView({
     block:"start",behavior:"smooth"
   });
-  const foco=document.getElementById("recipeReadBack");
-  if(foco.hidden)document.getElementById("recipeReadTitle").tabIndex=-1;
-  (foco.hidden?document.getElementById("recipeReadTitle"):foco).focus({
+  const foco=document.getElementById("recipeReadBack"),titulo=document.getElementById("comidaTitulo");
+  if(foco.hidden)titulo.tabIndex=-1;
+  (foco.hidden?titulo:foco).focus({
     preventScroll:true
   })
 }

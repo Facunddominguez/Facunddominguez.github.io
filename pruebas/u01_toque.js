@@ -38,8 +38,9 @@
   setAmounts({ [IDEA1]: { yield: 1, rows: [{ name: "Romero", quantity: null, unit: "g" }] } });
   const stockBefore = localStorage.getItem("miPlatoFacil_pantryQuantities_v1");
   go("ingredientes"); showRecipeView("browse"); showRecipeRead("recipe_test0001"); await wait(30);
-  const visible = $("recipeReadCookNow").getClientRects().length > 0 && $("recipeReadCooked").getClientRects().length === 0;
-  $("recipeReadCookNow").click(); await wait(30);
+  // Ronda 7 (R-02): Lo comí de la receta está en la barra fija de la ficha.
+  const visible = $("comidaLoComi").getClientRects().length > 0 && $("recipeReadCooked").getClientRects().length === 0;
+  $("comidaLoComi").click(); await wait(30);
   T.ok("U4 'Lo cociné' en la receta se ve en modo simple y, sin cantidades, solo anota", visible && loadCookingHistory().length === 1 && localStorage.getItem("miPlatoFacil_pantryQuantities_v1") === stockBefore && /no tiene cantidades/.test($("recipeReadStatus").textContent), $("recipeReadStatus").textContent);
   closeRecipeRead(false);
   // U5 "Lo compré" sin nada tachado avisa y no cambia nada

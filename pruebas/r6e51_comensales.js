@@ -138,9 +138,10 @@
   ev('IdeasHoja.agregarIdeaALaSemana(data.menuCatalog.find(x => x.corto === "Pollo al horno con papas y batatas"), "lunes", "almuerzo"); IdeasHoja.agregarIdeaALaSemana(data.menuCatalog.find(x => x.corto === "Pollo al horno con papas y batatas"), "martes", "almuerzo")');
   const idP = ev('(loadPlan().lunes || {}).almuerzo');
   ev(`openTab("miscomidas"); Comidas.abrirComida("plato", ${JSON.stringify(idP)}, { dia: "martes", slot: "almuerzo" })`); await espera(400);
-  const t1 = norm(doc().querySelector("#comidaPlato h4").textContent);
+  const t1 = norm($("comidaPorciones").textContent);
   ev(`Comidas.abrirComida("plato", ${JSON.stringify(idP)}, { dia: "lunes", slot: "almuerzo" })`); await espera(400);
-  ok("R6-Q-03 la ficha dice 'Qué lleva · para 2,5 porciones' (con coma) y, abierta desde un hueco sin comensales, 'Qué lleva · nadie come en casa'", t1 === "Qué lleva · para 2,5 porciones" && norm(doc().querySelector("#comidaPlato h4").textContent) === "Qué lleva · nadie come en casa", t1);
+  // Ronda 7 (R-02): "Qué lleva · para N porciones" pasó al contador "− N porciones +" de la ficha.
+  ok("R6-Q-03 la ficha dice '2,5 porciones' (con coma) y, abierta desde un hueco sin comensales, 'Nadie come en casa'", t1 === "2,5 porciones" && norm($("comidaPorciones").textContent) === "Nadie come en casa", t1);
 
   // ---- Respaldo ----
   await abrir({});
