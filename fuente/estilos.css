@@ -4009,7 +4009,7 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .semana-presupuesto.is-pasa{background:var(--peligro-suave);border:1px solid var(--peligro-borde);color:var(--peligro)}
 #plan .semana-objetivos{margin:0 0 10px;font-size:13px;line-height:1.5}
 .semana-objetivos[hidden]{display:none}
-.semana-objetivos__enlace{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;padding:0 2px;font-size:13px}
+.semana-objetivos__enlace{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 2px;font-size:13px;vertical-align:middle}
 .semana-filas{display:block;margin:0}
 .semana-filas[hidden],.semana-pie[hidden],.semana-vacia[hidden]{display:none}
 #plan .semana-fila{display:grid;justify-items:stretch;overflow:visible;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;margin:0;padding:8px 0;border:0;border-bottom:1px solid var(--linea);border-radius:0;background:none;color:var(--tinta);text-align:left;box-shadow:none}

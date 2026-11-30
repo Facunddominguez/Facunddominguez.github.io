@@ -37,11 +37,12 @@ export const ESCENAS = [
   { id: 'hoy-sin-plan', items: ['H-07'], oscuro: true, estado: 'vacio', ir: 'openTab("hoy"); ' + esperar },
   { id: 'hoy-hoja-comida', items: ['H-03'], ir: 'openTab("hoy"); ' + esperar + '{ const r = document.querySelector("#todayRows [data-hueco], #todayRows button, .hoy-resto button"); if (r) r.click(); } ' + esperar, medir: '.hoja' },
   // Etapa 59 · Semana
+  // Va primero: el plan de ejemplo es de la semana anterior y las escenas que arman la semana lo cambiarían.
+  { id: 'semana-pendiente', items: ['S-06'], oscuro: true, ir: 'openTab("semana"); ' + esperar },
   { id: 'semana-rango', items: ['S-01', 'S-02', 'S-03', 'S-04'], oscuro: true, ir: HOY('2026-10-26') + armarSemana },
   { id: 'semana-afuera-sobra', items: ['S-03'], oscuro: true, ir: HOY('2026-11-24') + armarSemana + 'Semana.clearSlot("viernes", "cena"); if (typeof SemanaAjustes !== "undefined") { SemanaAjustes.cambiar(a => { a.afuera["viernes|cena"] = { gasto: 12500 } }, Semana.semanaActual()); SemanaAjustes.queSobre("miercoles", "cena", true) } openTab("semana"); renderPlan(); ' + esperar },
   { id: 'semana-dia', items: ['S-03'], oscuro: true, ir: HOY('2026-10-26') + armarSemana + '{ const d = document.querySelector("#planDias [data-plan-dia]"); if (d) d.click(); } ' + esperar, medir: '.hoja' },
   { id: 'semana-menu', items: ['S-05'], oscuro: true, ir: HOY('2026-10-26') + armarSemana + '{ const b = document.querySelector("#plan [data-plan-menu]"); if (b) b.click(); } ' + esperar, medir: '.hoja' },
-  { id: 'semana-pendiente', items: ['S-06'], oscuro: true, ir: 'openTab("semana"); ' + esperar },
   { id: 'semana-vacia', items: ['S-06', 'O-02'], oscuro: true, estado: 'vacio', ir: 'openTab("semana"); ' + esperar },
   // Etapa 60 · Lista (jueves 26/11, con esta semana y la que viene armadas)
   { id: 'lista-encabezado', items: ['L-01', 'L-03', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
