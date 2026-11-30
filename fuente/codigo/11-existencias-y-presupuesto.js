@@ -114,7 +114,9 @@ function renderPresupuestoCompras(){
   const on=preciosActivos();
   bar.hidden=!on;
   if(pref)pref.hidden=!on;
-  const budget=shoppingBudgetRead(),fmt=n=>(budget&&budget.currency==="USD"?"US$":"$")+Math.round(n).toLocaleString("es-AR");
+  const budget=shoppingBudgetRead();
+  bar.classList.toggle("es-invitacion",!budget);
+  const fmt=n=>(budget&&budget.currency==="USD"?"US$":"$")+Math.round(n).toLocaleString("es-AR");
   // Fila de Preferencias: el presupuesto guardado, sin cálculos (abre el mismo panel).
   if(pref)pref.textContent=budget?"Presupuesto: "+fmt(budget.limit)+" por "+(budget.period==="mes"?"mes":"semana")+" · Cambiar":"Poner un presupuesto";
   if(!on)return;

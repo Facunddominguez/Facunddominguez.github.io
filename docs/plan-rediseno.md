@@ -3672,3 +3672,17 @@ Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pr
 - Decisión: "Mis comidas" queda como etiqueta de arriba y como solapa del segmento; el título de la pestaña es "Recetas".
 - ✅ R-01 · ✅ R-02 · ✅ R-03 (pruebas `R7-R-01` a `R7-R-03` en `pruebas/r7e61_recetas.js`; capturas `recetas-tarjetas`, `receta-ficha`, `receta-ficha-menu`, `cocina-ingredientes`, `cocina-paso`).
 - Pruebas adaptadas por mirar la interfaz vieja (R-01 y R-02): l01 L1 (título "Recetas"), r4e28 R4-28-detalle ("Cómo se hace" y "40 min en total" aparte), r6e51 R6-Q-03 (el contador dice "2,5 porciones" y "Nadie come en casa"), r6e54 R6-E-02 (lee el textContent), e4 y e6 y r6e47 y r6e49 (Lo comí está en la barra fija), r6e47 R6-C-01/02/03 (⋯ arriba y con las acciones, "En la semana" como dato, Cocinar paso a paso, Lo comí principal sin pasos) y r5e37 R5-C-03 (Editar y Añadir receta, dentro de ⋯). Ninguna prueba de datos ni de lógica se tocó.
+
+### Etapa 62 · Bienvenida y pantallas vacías (v21.6.0, rama `rediseno-7-etapa-62-vacios`)
+
+**Plan corto.** Archivos: `fuente/estilos.css` (la bienvenida: tarjetas de papel con radio 22 y sin borde, títulos en Fraunces, ilustraciones con los colores de los grupos y sin botón lleno de mentira; los vacíos), `fuente/codigo/09-mis-platos.js` y `12-lista-de-compras.js` (marcan la pantalla vacía con la clase `is-vacia`). Riesgos para los datos: ninguno (solo cambia lo que se muestra). Pruebas que cambian: ver abajo.
+
+**Decisiones**
+- Decisión: la Semana ya tenía una frase y una sola acción llena desde la Etapa 59; no cambia.
+- Decisión: la Lista vacía muestra la frase, "Armar mi semana" (única acción llena) y, abajo, "Otros productos" (se pueden agregar a mano aunque no haya semana, con el botón de borde). El período, el presupuesto y el interruptor de descontar se ocultan mientras no hay lista (`#compras.is-vacia`) y vuelven con la primera comida.
+- Decisión: Recetas vacías: la frase "Todavía no guardaste comidas", "Tocá + Nueva para armar un plato o escribir una receta" y el botón de siempre "+ Nueva" (única acción llena). Se sacó el segundo botón "Armar mi primer plato" (repetía la acción de + Nueva, que además ofrece escribir una receta o pegarla con IA) y se ocultan el buscador, los filtros y el orden hasta que haya una comida (`#misplatos.is-vacia`).
+- Decisión: en la bienvenida, el botón que dibuja la ilustración de la primera tarjeta ("Armame la semana") ya no es tomate lleno sino un contorno de tinta, para que no parezca un segundo botón de la pantalla; el pastel del plato del paso 1 se deja (sus etiquetas están adentro).
+- ✅ O-01 · ✅ O-02 (pruebas `R7-O-01` y `R7-O-02` en `pruebas/r7e62_vacios.js`, claro y oscuro; capturas `bienvenida-tarjetas`, `bienvenida-pasos`, `semana-vacia`, `lista-vacia`, `recetas-vacias`).
+- Decisión: si hay un presupuesto guardado, la banda del presupuesto se sigue viendo aunque la lista esté vacía; solo se oculta la invitación "Poner un presupuesto".
+- Pruebas adaptadas por mirar la interfaz vieja (O-01 y O-02): r5e43 R5-O-01 (el botón de la maqueta se ve por su borde claro en oscuro, ya no por el relleno) y r6e53 R6-O-04 (sin datos, Recetas cuenta 3 botones y Compras 6: se ocultan 10 y 2, que vuelven con datos y se cuentan en "normal"). Ninguna prueba de datos ni de lógica se tocó.
+- Revisión de usuario (Etapa 62): NO BLOQUEANTE. Sugerencias para la Etapa 64: unificar "Armame la semana" y "Armar mi semana", y una frase más corta en el paso 1 de la bienvenida.

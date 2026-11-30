@@ -395,10 +395,12 @@ function renderSaved(){
     else if(q)hint.textContent="Encontré "+plural((savedKind==="recetas"?0:platesF.length)+(savedKind==="platos"?0:recipesF.length+orphansF.length),"comida","comidas")+".";
     else hint.textContent="Tenés "+plural(nP+nR,"comida guardada","comidas guardadas")+"."
   }
-  if(!nP&&!nR&&!copies.length&&!storeError){
-    list.replaceChildren(Interfaz.emptyState("recetas","Todavía no guardaste comidas","Tocá + Nueva para armar una comida o escribir una receta.",{
-      label:"Armar mi primer plato",key:"start",value:"plato"
-    }));
+  // Ronda 7 (O-02): sin comidas, una frase y una sola acción principal ("+ Nueva"); el buscador y los filtros no tienen nada que buscar.
+  const vacia=!nP&&!nR&&!copies.length&&!storeError;
+  const pantalla=document.getElementById("misplatos");
+  if(pantalla)pantalla.classList.toggle("is-vacia",vacia);
+  if(vacia){
+    list.replaceChildren(Interfaz.emptyState("recetas","Todavía no guardaste comidas","Tocá + Nueva para armar un plato o escribir una receta."));
     return
   }
   // v15.3: una sola lista con la misma tarjeta para platos y recetas (39-comidas.js). Los datos siguen separados:

@@ -4152,3 +4152,28 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .cocina__barra{border-top:1px solid var(--linea);background:var(--superficie)}
 .cocina__barra .button{border-radius:14px}
 .cocina__tiempo-caja{border:0;border-radius:22px;background:var(--superficie)}
+
+/* Ronda 7 · Etapa 62: bienvenida con la estética nueva y las pantallas vacías con una frase y una sola acción principal. */
+.bienvenida__tarjeta{padding:18px 16px;border:0;border-radius:22px;background:var(--papel)}
+.bienvenida__tarjeta h3{margin:14px 0 6px;font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.15}
+.bienvenida__tarjeta p{color:var(--tinta);font-size:16px}
+.ilu__fondo{fill:var(--superficie);stroke:var(--linea)}
+.ilu__dias rect{fill:var(--g-verdura);opacity:.22}
+.ilu__comidas circle{fill:var(--g-proteina)}
+.ilu__boton{fill:var(--superficie);stroke:var(--tinta);stroke-width:2}
+.ilu__texto{fill:var(--tinta)}
+.ilu__casilla{stroke:var(--tinta)}
+.ilu__precios rect{fill:var(--g-almidon);opacity:.3}
+.ilu__pasos circle{fill:var(--tinta)}
+.ilu__num{fill:var(--papel)}
+.ilu__check{fill:var(--g-verdura)}
+.ilu__tilde{stroke:var(--superficie)}
+.bienvenida__puntos span.is-activo{background:var(--accion)}
+#bienvenidaTarjetaPos{color:var(--secundario);font-size:13px;font-weight:600;letter-spacing:.4px}
+#bienvenida .screen__title{margin:2px 0 8px;font-size:34px;line-height:1.05}
+.bienvenida__borde{fill:var(--superficie);stroke:var(--linea)}
+#misplatos.is-vacia .menu-search,#misplatos.is-vacia #savedKindRow,#misplatos.is-vacia #sortRow{display:none}
+#misplatos.is-vacia #savedList .empty-state{padding:36px 8px 24px}
+#compras.is-vacia #comprasPildora,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
+.empty-state__title{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.2}
+.empty-state__text{margin-bottom:0;color:var(--secundario);font-size:15px}
