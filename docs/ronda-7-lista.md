@@ -49,7 +49,9 @@ Recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro,
 
 ## Resumen (Etapa 64)
 
-✅ 0 · ⚠️ 0 · ⬜ 37
+36 ítems en ✅ y 1 en ⚠️ (L-03), 0 pendientes.
+
+✅ 36 · ⚠️ 1 · ⬜ 0
 
 ## Ítems en ⚠️ (no hechos)
 
