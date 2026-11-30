@@ -8,7 +8,7 @@
     "navegador": "Chrome/156.0.8078.73"
   },
   "pruebas": {
-    "total": 1266,
+    "total": 1267,
     "suites": {
       "d01_diseno.js": 13,
       "m01_modo.js": 13,
@@ -102,7 +102,7 @@
       "r7e60_lista.js": 31,
       "r7e61_recetas.js": 26,
       "r7e62_vacios.js": 17,
-      "r7e63_oscuro.js": 8
+      "r7e63_oscuro.js": 9
     }
   },
   "claves": [
