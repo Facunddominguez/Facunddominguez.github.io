@@ -3687,9 +3687,9 @@ Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pr
 - Pruebas adaptadas por mirar la interfaz vieja (O-01 y O-02): r5e43 R5-O-01 (el botón de la maqueta se ve por su borde claro en oscuro, ya no por el relleno) y r6e53 R6-O-04 (sin datos, Recetas cuenta 3 botones y Compras 6: se ocultan 10 y 2, que vuelven con datos y se cuentan en "normal"). Ninguna prueba de datos ni de lógica se tocó.
 - Revisión de usuario (Etapa 62): NO BLOQUEANTE. Sugerencias para la Etapa 64: unificar "Armame la semana" y "Armar mi semana", y una frase más corta en el paso 1 de la bienvenida.
 
-### Etapa 63 · Oscuro y accesibilidad (v21.6.0, rama `rediseno-7-etapa-63-oscuro`)
+### Etapa 63 · Oscuro y accesibilidad (v21.7.0, rama `rediseno-7-etapa-63-oscuro`)
 
-**Plan corto.** Archivos: `fuente/estilos.css` (cinco reglas de tamaño de letra) y `pruebas/r7e63_oscuro.js` (nueva). Sin cambios de datos. La versión sigue en 21.6.0 hasta el cierre (no hay funciones nuevas: solo medidas).
+**Plan corto.** Archivos: `fuente/estilos.css` (cinco reglas de tamaño de letra) y `pruebas/r7e63_oscuro.js` (nueva). Sin cambios de datos. La versión sube a 21.7.0 (regla 4: cambió la letra de la app).
 
 **Decisiones**
 - Decisión: D-01 y D-02 se miden en las 18 escenas (pantallas, hojas y modo cocina, con el respaldo de ejemplo) más una por cada una de las ~30 pantallas de la app: contraste (4,5:1; 3:1 en texto grande) en oscuro y en claro, tamaño de cada texto, `aria-label` de cada botón que es solo un ícono y orden de tabulación (el del documento, sin `tabindex` positivo y de arriba hacia abajo; lo fijo, como las barras de abajo, va al final y no cuenta). El contraste, las etiquetas y el orden ya cumplían: lo único que había que cambiar era la letra.
