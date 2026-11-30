@@ -3997,6 +3997,50 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .hoy-otra{display:flex;justify-content:center;margin:10px 0 28px}
 #home[data-home-tab="mas"] .today__costo,#home[data-home-tab="mas"] .hoy-otra,#home[data-home-tab="mas"] .hoy-cabeza .today__entreno{display:none!important}
 .home-button{min-height:44px;padding:7px 14px;font-size:14px}
+
+/* Ronda 7 · Etapa 59: Semana. Etiqueta del rango, "Tu semana", barra de presupuesto, objetivos en una línea, 7 filas y los dos botones de abajo. */
+.semana-cabeza{display:block;margin:0}
+.semana-cabeza__fila{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.semana-cabeza__fila .screen__kicker{margin:0}
+.semana-cabeza__botones{display:flex;flex:none;gap:8px}
+.semana-nav__boton,.semana-menu.redondo{font-size:22px;font-weight:600;line-height:1}
+.semana-nav__boton:disabled{opacity:.4;cursor:default}
+.semana-presupuesto{margin:6px 0;padding:12px 14px;border-radius:14px;background:var(--nota);color:var(--on-nota);font-size:15px;font-weight:700}
+.semana-presupuesto[hidden]{display:none}
+.semana-presupuesto.is-pasa{background:var(--peligro-suave);border:1px solid var(--peligro-borde);color:var(--peligro)}
+#plan .semana-objetivos{margin:0 0 10px;font-size:13px;line-height:1.5}
+.semana-objetivos[hidden]{display:none}
+.semana-objetivos__enlace{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;padding:0 2px;font-size:13px}
+.semana-filas{display:block;margin:0}
+.semana-filas[hidden],.semana-pie[hidden],.semana-vacia[hidden]{display:none}
+#plan .semana-fila{display:grid;justify-items:stretch;overflow:visible;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:60px;margin:0;padding:8px 0;border:0;border-bottom:1px solid var(--linea);border-radius:0;background:none;color:var(--tinta);text-align:left;box-shadow:none}
+#plan .semana-fila[aria-pressed="true"]{background:none;color:var(--tinta);border-color:var(--linea);box-shadow:none;border-bottom:1px solid var(--linea)}
+.semana-fila__dia{display:grid;place-items:center;align-content:center;width:44px;height:44px;border:1.5px solid var(--linea);border-radius:50%;line-height:1}
+.semana-fila__dia .semana-dia-chip__letra{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--secundario)}
+.semana-fila__dia .semana-dia-chip__num{font-size:16px;font-weight:700;color:var(--tinta)}
+#plan .semana-fila.es-hoy .semana-fila__dia{border-color:var(--accion);background:var(--accion)}
+#plan .semana-fila.es-hoy .semana-dia-chip__letra,#plan .semana-fila.es-hoy .semana-dia-chip__num{color:var(--on-accion)}
+.semana-fila__comidas{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:15px;line-height:1.3}
+.semana-fila__almuerzo{font-weight:700;overflow-wrap:anywhere}
+.semana-fila__cena{color:var(--tinta);overflow-wrap:anywhere}
+.semana-fila__comidas .is-vacio{font-weight:400;color:var(--secundario)}
+.semana-fila__comidas .is-afuera{font-style:italic;font-weight:400;color:var(--tinta)}
+.semana-fila__sobra{font-size:13px;color:var(--secundario)}
+.semana-fila__puntos{display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:flex-end;width:26px}
+.semana-fila__puntos .punto-g{margin:0}
+.semana-pie{display:grid;gap:10px;margin:18px 0 6px}
+.semana-pie .button{margin:0;width:100%}
+.semana-vacia{margin:12px 0;padding:18px;border-radius:22px;background:var(--superficie);text-align:center}
+.semana-vacia__frase{margin:0 0 14px;font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.2}
+.semana-vacia .button{width:100%;margin:0}
+.semana-nueva{margin:12px 0;padding:16px;border-radius:22px;background:var(--nota);color:var(--on-nota)}
+.semana-nueva__acciones{display:grid;gap:8px;margin-top:10px}
+.semana-nueva__acciones .button{margin:0}
+.semana-nueva__acciones .button--secondary{color:var(--on-nota);border-color:var(--on-nota)}
+#currentPlanPanel{display:none}
+.semana-huecos--hoja{display:grid;gap:8px}
+#plan .semana-cabeza h2.screen__title{margin:2px 0 10px;font-size:34px;line-height:1.05}
+@media(max-width:340px){#plan .semana-cabeza h2.screen__title{font-size:30px}}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/></symbol><symbol id="i-semana" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6.2l1.4 1.4L7 5.2M3.5 12.2l1.4 1.4L7 11.2M3.5 18.2l1.4 1.4L7 17.2"/></symbol><symbol id="i-recetas" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.500.5 8 2 1.500-1.500 4-2 8-2v-13c-4 0-6.500.5-8 2z"/><path d="M12 6.500v13"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-compartir" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.200 10.800l7.600-3.600M8.200 13.200l7.600 3.600"/></symbol><symbol id="i-puntos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="19" cy="12" r="1.300"/></symbol><symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-olla" viewBox="0 0 24 24"><path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2.500 11h19M9 7.500c0-1 1-1.500 1-2.500M14 7.500c0-1 1-1.500 1-2.500"/></symbol><symbol id="i-dado" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"/></symbol><symbol id="i-heladera" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M6 10h12M9 6.500v1.500M9 13v3"/></symbol><symbol id="i-registro" viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-plata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.500 9.200c-.5-.8-1.400-1.200-2.500-1.200-1.400 0-2.500.7-2.500 1.800 0 2.700 5 1.400 5 4.200 0 1.100-1.100 1.900-2.500 1.900-1.200 0-2.100-.5-2.600-1.400M12 6.500v11"/></symbol><symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.200v.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.01"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol><symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></symbol><symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6.500 8v8M17.500 8v8M3.500 10v4M20.500 10v4M6.500 12h11"/></symbol><symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-datos" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol><symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></symbol><symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 3l1.800 5.200L18 10l-5.200 1.800L11 17l-1.800-5.200L4 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/></symbol><symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.200"/></symbol><symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17v.01"/></symbol><symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2.500l2 11h10l2-8H7"/><circle cx="9.500" cy="19" r="1.300"/><circle cx="17" cy="19" r="1.300"/></symbol><symbol id="i-caja" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v10l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v10"/></symbol><symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-basura" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13"/></symbol><symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.500 19c.5-3.500 3-5.500 5.500-5.500s5 2 5.500 5.500"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 13.600c2.300 0 3.700 1.800 4 4.400"/></symbol><symbol id="i-objetivo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-descanso" viewBox="0 0 24 24"><path d="M5 18c8 1 14-5 14-13C11 5 5 10 5 18z"/><path d="M5 18l8-8"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol><symbol id="i-prohibido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 3.500h10l4 4v13H5z"/><path d="M9 12h6M9 16h6"/></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-4"/></symbol></svg><div class="app-shell"><header class="app-header"><div class="app-header__row"><div class="brand"><div><h1 class="brand__title" aria-label="Mi Plato Fácil"><span class="wordmark-mi">mi</span> plato <span class="wordmark-facil">fácil</span></h1></div></div><button class="home-button" id="homeTop" type="button">Inicio</button><button type="button" class="redondo" id="masBoton" data-section-tab="mas" aria-label="Más" title="Más"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button></div></header><main id="appMain">
 <section class="screen card is-active" id="home"><div class="hoy-cabeza"><p class="screen__kicker">Hoy</p><div class="today__entreno" id="todayEntreno"></div></div><h2 class="screen__title">Hoy</h2><p class="today__costo" id="todayCosto" hidden></p><p class="screen__hint"></p><div class="today" id="todayPanel"><p class="today__primera" id="todayPrimera" hidden></p><div class="today__rows" id="todayRows"></div><div class="hoy-avisos" id="hoyAvisos" hidden></div><p class="screen__hint today__status" id="todayStatus" aria-live="polite"></p><p class="respaldo-aviso" id="todayRespaldo" hidden></p></div><div class="hoy-otra"><button class="button button--text" type="button" id="hoyOtraIdea">¿Otra idea para hoy?</button></div>
@@ -4004,7 +4048,16 @@ body,[data-theme="dark"] body{background:var(--papel)}
 <section class="screen card" id="trainingCalendar"><p class="screen__kicker">Entrenamiento</p><h2 class="screen__title">Tus días de entrenamiento</h2><p class="screen__hint">Tu rutina y los cambios puntuales, en un solo lugar.</p><div class="train-panel"><h3>Tu semana habitual</h3><p class="screen__hint">Marcá los días que entrenás. Los demás serán de descanso. Se aplica al Plato del día; no modifica planes ni elecciones manuales.</p><div id="trainingDays" class="train-week"></div><div class="summary-actions"><button class="button button--primary" type="button" data-training-save>Guardar mi semana</button><button class="button button--soft" type="button" data-training-disable>Desactivar rutina semanal</button></div><p id="trainingStatus" class="screen__hint" aria-live="polite"></p></div><div class="train-panel"><h3>Cambiar un día puntual</h3><p class="screen__hint">Elegí la fecha y el tipo de día. Esta excepción tiene prioridad sobre tu semana habitual.</p><div class="filter-row"><button class="filter-chip" type="button" data-train-quick="0">Hoy</button><button class="filter-chip" type="button" data-train-quick="1">Mañana</button></div><div class="train-month-head"><button class="filter-chip" type="button" data-train-month="-1" aria-label="Mes anterior">‹</button><strong id="trainMonthTitle" aria-live="polite"></strong><button class="filter-chip" type="button" data-train-month="1" aria-label="Mes siguiente">›</button></div><div id="trainMonthGrid" class="train-month-grid" role="group" aria-label="Elegir fecha"></div><p class="train-legend">● Entrenamiento · ○ Descanso · Borde: hoy</p><p id="trainSelectedLabel" class="screen__hint" aria-live="polite"></p><div class="train-direct"><h3 class="plan-day__title">Ir a una fecha</h3><div class="portion-field"><label for="trainingExceptionDateText">Fecha exacta</label><input id="trainingExceptionDate" type="date" class="is-hidden" aria-hidden="true" tabindex="-1"><input id="trainingExceptionDateText" type="text" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" autocomplete="off" aria-label="Fecha en formato día mes año"><small id="trainingExceptionDateError" class="screen__hint" role="status"></small></div></div><div class="train-type" role="group" aria-label="Tipo de día"><button class="filter-chip" type="button" data-train-type="train">Entrenamiento</button><button class="filter-chip" type="button" data-train-type="rest">Descanso</button></div><select id="trainingExceptionValue" class="is-hidden" aria-hidden="true" tabindex="-1"><option value="train">Entrenamiento</option><option value="rest">Descanso</option></select><div class="summary-actions"><button class="button button--secondary" type="button" data-training-exception-save>Guardar cambio para esta fecha</button></div><p id="trainingExceptionStatus" class="screen__hint" aria-live="polite"></p><div class="divider"></div><h3>Tus cambios guardados</h3><div id="trainingExceptionsList"></div></div></section>
 <section class="screen card" id="azar"><p class="screen__kicker">Al azar</p><h2 class="screen__title">¿Qué querés que arme?</h2><p class="screen__hint">Una idea completa que después podés cambiar o guardar.</p><div class="grid"><button class="button button--secondary home-main" data-random-type="desayuno">Desayuno / Merienda</button><button class="button button--secondary home-main" data-random-type="plato">Almuerzo / Cena</button></div><p class="screen__hint" id="azarStatus" aria-live="polite"></p></section>
 <section class="screen card" id="ingredientes"><p class="screen__kicker">Compras</p><h2 class="screen__title">Mi despensa</h2><div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="false">Lista</button><button type="button" class="segmento__boton" data-compras-vista="despensa" aria-pressed="true">Despensa</button></div><p class="screen__hint" id="pantryHint">Marcá lo que tenés en casa y te muestro qué podés cocinar.</p><p class="home-section-label">Lo básico</p><div class="filter-row" id="pantryChips"></div><div class="summary-actions"><button class="button button--soft" type="button" data-pantry-clear>Limpiar selección</button></div><p class="home-section-label">Básicos de alacena</p><p class="screen__hint" id="basicosHint">Aceite, sal y especias no van a la lista ni al costo. Si se te terminó alguno, marcalo y aparece.</p><div class="filter-row" id="basicosChips" role="group" aria-label="Básicos de alacena que faltan"></div><div class="home-group" id="pantryItemsPanel"><h3 class="plan-day__title">Otros ingredientes y cantidades</h3><p class="screen__hint">La cantidad es opcional: con ella, Compras sabe cuánto falta.</p><form id="pantryItemForm" autocomplete="off"><div class="portion-field"><label for="pantryItemName">Ingrediente</label><input id="pantryItemName" type="text" maxlength="100" list="pantryItemNames" required placeholder="Ej.: arroz yamaní"></div><div class="pantry-item-qty"><div class="portion-field"><label for="pantryItemQty">Cantidad (opcional)</label><input id="pantryItemQty" type="text" inputmode="decimal" maxlength="12" placeholder="Ej.: 500"></div><div class="portion-field"><label for="pantryItemUnit">Unidad</label><select id="pantryItemUnit"></select></div></div><div class="summary-actions"><button class="button button--soft" type="submit" id="pantryItemSubmit">Agregar a la despensa</button><button class="button button--soft is-hidden" type="button" id="pantryItemCancel">Cancelar edición</button></div></form><datalist id="pantryItemNames"></datalist><p id="pantryItemStatus" class="screen__hint" aria-live="polite"></p><div id="pantryItemList"></div></div><div class="summary-actions despensa-ideas"><button class="button button--soft" type="button" id="pantryIdeasLink" data-con-lo-que-tengo>Ver ideas con lo que tenés</button></div><div class="divider"></div><div class="summary-actions despensa-revisar"><button class="button button--soft" type="button" id="pantryReviewAbrir" data-abre-panel="pantryReviewPanel" aria-expanded="false" aria-controls="pantryReviewPanel">Revisar qué tengo y qué falta</button></div><div class="home-group" id="pantryReviewPanel" hidden><p class="screen__hint">Elegí una idea y confirmá sus componentes. Se revisa solo lo nombrado en el título, no una receta completa. Variedades, preparaciones, cantidades y otros ingredientes requieren revisión. Las marcas de esta revisión son temporales: no cambian tu despensa ni Compras.</p><div class="portion-field"><label for="pantryReviewRecipe">Idea del menú</label><select id="pantryReviewRecipe"></select></div><button class="button button--soft" type="button" id="pantryReviewReset">Reiniciar revisión desde mi selección</button><div id="pantryReviewItems"></div><p id="pantryReviewStatus" class="screen__hint" aria-live="polite"></p></div></section>
-<section class="screen card" id="plan"><div class="semana-cabeza"><h2 class="screen__title" id="planSemanaTitulo">Esta semana</h2><button class="filter-chip semana-menu" type="button" data-plan-menu aria-label="Más opciones de la semana" aria-haspopup="dialog">⋯</button></div><div class="armame-fila"><button class="button button--primary armame-boton" type="button" data-armame>Armame la semana</button><button class="button button--soft armame-planes" type="button" data-planes-guardados hidden aria-label="Usar un plan guardado">Mis planes</button></div><p class="screen__hint semana-aviso" id="planAviso" aria-live="polite"></p><p class="screen__hint" id="planStatus" aria-live="polite"></p><p class="screen__hint" id="planHint"></p><p class="screen__hint" id="planObjetivos" hidden></p><div class="semana-nueva" id="planSemanaNueva" hidden><p><strong>¿Repetís el plan o empezás de cero?</strong> <span id="planSemanaNuevaTexto"></span></p><div class="semana-nueva__acciones"><button class="button button--primary" type="button" data-plan-repetir>Repetir el plan</button><button class="button button--soft" type="button" data-plan-de-cero>Empezar de cero</button></div></div><div class="semana-dias" id="planDias" role="group" aria-label="Días de la semana"></div><div class="semana-dia" id="currentPlanPanel"><h3 class="semana-dia__titulo" id="planDiaTitulo"></h3><p class="screen__hint" id="planDiaCosto" hidden></p><p class="screen__hint" id="planPreciosEstado" hidden></p><div class="semana-huecos" id="planList"></div></div></section>
+<section class="screen card" id="plan"><div class="semana-cabeza"><div class="semana-cabeza__fila"><p class="screen__kicker" id="planSemanaRango"></p><div class="semana-cabeza__botones" id="planSemanaBotones"><button class="redondo semana-menu" type="button" data-plan-menu aria-label="Más opciones de la semana" aria-haspopup="dialog">⋯</button></div></div><h2 class="screen__title" id="planSemanaTitulo">Tu semana</h2></div>
+<p class="semana-presupuesto" id="planPresupuesto" hidden></p>
+<p class="screen__hint semana-objetivos" id="planObjetivos" hidden></p>
+<p class="screen__hint semana-aviso" id="planAviso" aria-live="polite"></p>
+<p class="screen__hint" id="planStatus" aria-live="polite"></p>
+<div class="semana-nueva" id="planSemanaNueva" hidden><p><strong>¿Repetís el plan o empezás de cero?</strong> <span id="planSemanaNuevaTexto"></span></p><div class="semana-nueva__acciones"><button class="button button--primary" type="button" data-plan-repetir>Repetir el plan</button><button class="button button--secondary" type="button" data-plan-de-cero>Empezar de cero</button></div></div>
+<div class="semana-vacia" id="planVacia" hidden><p class="semana-vacia__frase" id="planHint"></p><button class="button button--primary" type="button" data-armame>Armame la semana</button></div>
+<div class="semana-filas" id="planDias" role="group" aria-label="Días de la semana"></div>
+<div class="semana-pie" id="planPie"><button class="button button--secondary armame-boton" type="button" data-armame>Armame la semana</button><button class="button button--primary" type="button" data-semana-ver-lista>Ver la lista</button></div>
+<div class="semana-dia" id="currentPlanPanel"><button class="button button--soft armame-planes" type="button" data-planes-guardados hidden aria-label="Usar un plan guardado">Mis planes</button><h3 class="semana-dia__titulo" id="planDiaTitulo"></h3><p class="screen__hint" id="planDiaCosto" hidden></p><p class="screen__hint" id="planPreciosEstado" hidden></p><p class="screen__hint" id="planObjetivosLegacy" hidden></p><div class="semana-huecos" id="planList"></div></div></section>
 <section class="screen card" id="compras"><div class="semana-cabeza"><h2 class="screen__title">Compras</h2><button class="filter-chip semana-menu" type="button" data-compras-menu aria-label="Más opciones de compras" aria-haspopup="dialog">⋯</button></div><div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="true">Lista</button><button type="button" class="segmento__boton" id="comprasDespensa" data-open-pantry aria-pressed="false">Despensa</button></div><div class="compras-periodo" id="comprasPeriodoGrupo" role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La semana que viene</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span>Descontar lo que tengo</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><div class="bought-box" id="comprasBoughtBox"><button class="button button--primary" type="button" id="comprasBought">Terminé de comprar</button><button class="button button--soft" type="button" data-compras-compartir>Compartir lista</button><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p></div><div id="comprasList"></div><div class="compras-seccion" id="comprasExtras"><h3 class="compras-seccion__titulo">Otros productos</h3><div id="manualShopList"></div></div><div class="home-group compras-agregar" id="manualShoppingPanel"><h3 class="plan-day__title">Agregar producto</h3><form id="manualShoppingForm"><div class="portion-field"><label for="manualShopName">Producto</label><input id="manualShopName" type="text" maxlength="100" required placeholder="Ej.: detergente"></div><div class="portion-field"><label for="manualShopAmount">Cantidad</label><input id="manualShopAmount" type="text" maxlength="80" placeholder="Ej.: 1 botella"></div><div class="summary-actions"><button class="button button--soft" type="submit" id="manualShopSubmit">Agregar</button><button class="button button--soft is-hidden" type="button" data-manual-cancel>Cancelar edición</button></div></form></div><p id="manualShopStatus" class="screen__hint" aria-live="polite"></p><p class="screen__hint" id="comprasStatus" aria-live="polite"></p></section>
 <section class="screen card" id="bf_fruit"><p class="screen__kicker">Paso 1 de 4</p><h2 class="screen__title">Frutas</h2><h3 class="home-section-label" id="fruitAskWhich">¿Qué fruta?</h3><p class="screen__hint" id="fruitCount">Elegí hasta 3.</p><div class="grid grid--one" id="fruit"></div><h3 class="home-section-label" id="fruitAskHow">¿Cómo?</h3><div class="filter-row" id="fruitForms" role="group" aria-labelledby="fruitAskHow"></div><div class="filter-row" id="fruitPreps" role="group" aria-label="Qué preparación" hidden></div></section>
 <section class="screen card" id="bf_prot"><p class="screen__kicker">Paso 2 de 4</p><h2 class="screen__title">Proteína</h2><p class="screen__hint">Elegí una opción.</p><div class="grid grid--one" id="bfprot"></div></section>
@@ -6606,19 +6659,38 @@ verSemana(n){
   renderPlan()
 },
 pintarNavSemana(prox){
-  const cab=document.querySelector("#plan .semana-cabeza"),menu=cab&&cab.querySelector("[data-plan-menu]");
-  if(!cab||!menu)return;
-  let b=document.getElementById("planSemanaNav");
-  if(!b){
-    b=ce("button","filter-chip semana-menu semana-nav__boton");
-    b.id="planSemanaNav";
-    b.type="button";
-    menu.before(b)
+  const cont=document.getElementById("planSemanaBotones"),menu=cont&&cont.querySelector("[data-plan-menu]");
+  if(!cont||!menu)return;
+  let ant=cont.querySelector(".semana-nav__ant"),sig=cont.querySelector(".semana-nav__sig");
+  if(!ant){
+    ant=ce("button","redondo semana-nav__boton semana-nav__ant");
+    ant.type="button";
+    sig=ce("button","redondo semana-nav__boton semana-nav__sig");
+    sig.type="button";
+    menu.before(ant,sig)
   }
-  b.textContent=prox?"‹":"›";
-  b.dataset.semanaVista=prox?"0":"1";
-  b.setAttribute("aria-label",prox?"Volver a esta semana":"Ver y armar la semana que viene");
-  b.title=prox?"Esta semana":"Semana que viene"
+  for(const b of [ant,sig]){b.removeAttribute("id");b.removeAttribute("data-semana-vista");b.removeAttribute("data-plan-herr");b.removeAttribute("aria-disabled");b.disabled=false}
+  ant.textContent="‹";
+  sig.textContent="›";
+  if(prox){
+    ant.id="planSemanaNav";
+    ant.dataset.semanaVista="0";
+    ant.setAttribute("aria-label","Volver a esta semana");
+    ant.title="Esta semana";
+    sig.id="planSemanaSig";
+    sig.disabled=true;
+    sig.setAttribute("aria-label","No hay una semana más adelante");
+    sig.title="Semana que viene"
+  }else{
+    ant.id="planSemanaAnt";
+    ant.dataset.planHerr="semanas";
+    ant.setAttribute("aria-label","Semana anterior: Semanas anteriores y mes");
+    ant.title="Semanas anteriores";
+    sig.id="planSemanaNav";
+    sig.dataset.semanaVista="1";
+    sig.setAttribute("aria-label","Ver y armar la semana que viene");
+    sig.title="Semana que viene"
+  }
 },
 adoptarProxima(){
   const p=Semana.loadProxima(),actual=Semana.semanaActual();
@@ -7218,6 +7290,13 @@ function crearHueco(dia,slot,it,porciones){
     b.append(texto,ce("span","hueco__accion",it||b.classList.contains("hueco--afuera")?"›":"Elegir"));
     return b
 }
+function abrirDiaSemana(dia){
+  const prox=Semana.viendoProxima(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),porciones=Semana.loadPlanPortions(),lunes=prox?Semana.lunesSiguiente():Semana.semanaActual(),i=DAYS.findIndex(d=>d[0]===dia),f=new Date(lunes+"T12:00:00");
+  f.setDate(f.getDate()+i);
+  const caja=ce("div","semana-huecos semana-huecos--hoja");
+  caja.append(...["desayuno","almuerzo","merienda","cena"].map(slot=>{const id=plan[dia]&&plan[dia][slot];return crearHueco(dia,slot,id?byId.get(id):null,porciones)}));
+  hoja.abrir({titulo:Semana.planDayName(dia)+" "+f.getDate()+(!prox&&dia===todayPlanDay()?" · hoy":""),contenido:[caja],botones:[],foco:false})
+}
 function renderPlan(){
   const cont=document.getElementById("planList");
   if(!cont)return;
@@ -7227,19 +7306,49 @@ function renderPlan(){
     return
   }
   const prox=Semana.viendoProxima(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),dia=Semana.diaPlanElegido(),lunes=prox?Semana.lunesSiguiente():Semana.semanaActual(),hoy=prox?null:todayPlanDay(),porciones=Semana.loadPlanPortions();
-  document.getElementById("planSemanaTitulo").textContent=(prox?"Semana que viene · ":"Esta semana · ")+Semana.rangoDeSemana(lunes);
+  document.getElementById("planSemanaRango").textContent=(prox?"Semana que viene · ":"")+Semana.rangoDeSemana(lunes);
+  document.getElementById("planSemanaTitulo").textContent="Tu semana";
   Semana.pintarNavSemana(prox);
   let total=0;
   const chips=DAYS.map(([key,label],i)=>{
-    const n=SLOTS.filter(([s])=>plan[key]&&plan[key][s]&&byId.has(plan[key][s])).length,f=new Date(lunes+"T12:00:00"),b=ce("button","semana-dia-chip"+(key===hoy?" es-hoy":""));
+    const n=SLOTS.filter(([s])=>plan[key]&&plan[key][s]&&byId.has(plan[key][s])).length,f=new Date(lunes+"T12:00:00"),b=ce("button","semana-dia-chip semana-fila"+(key===hoy?" es-hoy":""));
     total+=n;
     f.setDate(f.getDate()+i);
     b.type="button";
     b.dataset.planDia=key;
     b.setAttribute("aria-pressed",String(key===dia));
-    b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+": "+n+" de 4 comidas");
     b.dataset.comidas=String(n);
-    b.append(ce("span","semana-dia-chip__letra",label.charAt(0)),ce("span","semana-dia-chip__num",String(f.getDate())));
+    const circulo=ce("span","semana-fila__dia");
+    circulo.append(ce("span","semana-dia-chip__letra",label.charAt(0)),ce("span","semana-dia-chip__num",String(f.getDate())));
+    const textos=ce("span","semana-fila__comidas"),grupos=new Set(),resumen=[];
+    for(const slot of ["almuerzo","cena"]){
+      const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
+      let txt="",clase="semana-fila__"+slot;
+      if(it)txt=nombreCortoDeComida(it);
+      else{
+        let afuera="";
+        try{afuera=SemanaAjustes.textoAfuera(key,slot)}catch(e){}
+        if(afuera){txt=afuera;clase+=" is-afuera"}
+        else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":"Sin elegir";clase+=" is-vacio"}
+      }
+      const l=ce("span",clase,txt);
+      textos.append(l);
+      if(it){
+        let sobra="";
+        try{sobra=SemanaAjustes.textoSobra(key,slot,plan)}catch(e){}
+        if(sobra)textos.append(ce("span","semana-fila__sobra",sobra))
+      }
+      resumen.push(Semana.planSlotName(slot)+": "+txt)
+    }
+    for(const slot of SLOTS.map(x=>x[0])){
+      const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
+      if(it)try{const w=Platito.pesos(it);for(const [g] of Platito.GRUPOS)if(w[g]>0)grupos.add(g)}catch(e){}
+    }
+    const puntos=ce("span","semana-fila__puntos");
+    puntos.setAttribute("aria-hidden","true");
+    for(const [g] of Platito.GRUPOS)if(grupos.has(g))puntos.append(ce("span","punto-g punto-g--"+g));
+    b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+": "+n+" de 4 comidas. "+resumen.join(". ")+". Ver el día");
+    b.append(circulo,textos,puntos);
     let afuera=0;
     try{afuera=SLOTS.filter(([sl])=>!(plan[key]&&plan[key][sl])&&SemanaAjustes.afuera(key,sl)).length}catch(e){}
     total+=afuera;
@@ -7256,16 +7365,14 @@ function renderPlan(){
     return crearHueco(dia,slot,id?byId.get(id):null,porciones)
   }));
   const hint=document.getElementById("planHint");
-  if(hint){hint.textContent=total?total+" de 28 comidas en la semana.":prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.";hint.hidden=total>=28}
+  const pendiente=!prox&&Semana.semanaNuevaPendiente(plan),vacia=!pendiente&&total===0;
+  if(hint)hint.textContent=prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.";
   const planes=document.querySelector("#plan [data-planes-guardados]");
   if(planes)planes.hidden=!Object.keys(Semana.loadVars()).length;
-  const armame=document.querySelector("#plan [data-armame]");
-  if(armame){
-    const llena=total>=28;
-    armame.textContent=llena?"Rehacer semana":"Armame la semana";
-    armame.classList.toggle("button--primary",!llena);
-    armame.classList.toggle("button--soft",llena)
-  }
+  const hay=id=>{const e=document.getElementById(id);return e};
+  if(hay("planVacia"))hay("planVacia").hidden=!vacia;
+  if(hay("planDias"))hay("planDias").hidden=vacia||pendiente;
+  if(hay("planPie"))hay("planPie").hidden=vacia||pendiente;
   const obj=document.getElementById("planObjetivos");
   if(obj){
     let t="";
@@ -7274,16 +7381,20 @@ function renderPlan(){
     }catch(e){
     }
     obj.textContent=t;
-    obj.hidden=!t
+    const q=document.getElementById("planPreciosEstado"),enlaces=q?[...q.querySelectorAll("button")]:[];
+    enlaces.forEach((c,k)=>{
+      const b=c.cloneNode(true);
+      b.className="button button--text semana-objetivos__enlace";
+      if(t||k)obj.append(document.createTextNode(" · "));
+      obj.append(b)
+    });
+    obj.hidden=(!t&&!enlaces.length)||vacia||pendiente
   }
+  const barra=document.getElementById("planPresupuesto");
+  if(barra&&(vacia||pendiente))barra.hidden=true;
   const nueva=document.getElementById("planSemanaNueva");
   if(nueva){
-    const pendiente=!prox&&Semana.semanaNuevaPendiente(plan);
     nueva.hidden=!pendiente;
-    if(pendiente&&armame){
-      armame.classList.remove("button--primary");
-      armame.classList.add("button--soft")
-    }
     if(pendiente)document.getElementById("planSemanaNuevaTexto").textContent="Tu plan es de la semana del "+typedAppDateLabel(Semana.semanaDelPlan()).slice(0,5)+"."
   }
   const aviso=document.getElementById("planAviso");
@@ -13644,7 +13755,11 @@ verSugerencia(){
 },
 abrirMenuSemana(){
   const lista=ce("div","menu-semana");
-  lista.append(botonHoja(Semana.viendoProxima()?"Repetir esta semana":"Repetir semana anterior","button--soft",{
+  lista.append(botonHoja("Rehacer semana","button--soft",{
+    armame:""
+  }),botonHoja("Mis planes","button--soft",{
+    planesGuardados:""
+  }),botonHoja(Semana.viendoProxima()?"Repetir esta semana":"Repetir semana anterior","button--soft",{
     planRepetirAnterior:""
   }),botonHoja("Copiar un día","button--soft",{
     planCopiarDia:""
@@ -14047,7 +14162,16 @@ document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("button");
   if(!b)return;
   const d=b.dataset;
-  if(d.planDia)return Semana.elegirDiaPlan(d.planDia);
+  if(d.planDia){
+    Semana.elegirDiaPlan(d.planDia);
+    if(b.classList.contains("semana-fila"))abrirDiaSemana(d.planDia);
+    return
+  }
+  if(d.semanaVerLista!==undefined){
+    try{Compras.elegirPeriodo(Semana.viendoProxima()?"proxima":"esta")}catch(err){}
+    openTab("compras");
+    return
+  }
   if(d.hueco){
     const [dia,slot]=d.hueco.split("|");return abrirHueco(dia,slot)
   }
@@ -15871,6 +15995,23 @@ function pintarCostoDia(){
   }catch(e){
     t="";
     u=null
+  }
+  const barra=document.getElementById("planPresupuesto");
+  if(barra){
+    let txt="",pasa=false;
+    if(u){
+      let lim=null;
+      try{lim=typeof ArmameSemana!=="undefined"?ArmameSemana.presupuestoSemanal():null}catch(e){}
+      const pe=n=>formatoPesos(n).replace(/^≈\s*/,"");
+      txt="≈ "+(u.sinEstimar?"al menos ":"")+pe(u.semana);
+      if(lim>0){
+        pasa=u.semana>lim;
+        txt+=" de "+pe(lim)+" · "+(pasa?"Te pasás "+pe(u.semana-lim):"Entra")
+      }else txt+=Semana.viendoProxima()?" la semana que viene":" esta semana"
+    }
+    barra.textContent=txt;
+    barra.classList.toggle("is-pasa",pasa);
+    barra.hidden=!txt
   }
   p.textContent=t;
   p.hidden=!t;

@@ -37,11 +37,11 @@ export const ESCENAS = [
   { id: 'hoy-sin-plan', items: ['H-07'], oscuro: true, estado: 'vacio', ir: 'openTab("hoy"); ' + esperar },
   { id: 'hoy-hoja-comida', items: ['H-03'], ir: 'openTab("hoy"); ' + esperar + '{ const r = document.querySelector("#todayRows [data-hueco], #todayRows button, .hoy-resto button"); if (r) r.click(); } ' + esperar, medir: '.hoja' },
   // Etapa 59 · Semana
-  { id: 'semana-rango', items: ['S-01', 'S-02', 'S-03', 'S-04'], oscuro: true, ir: 'openTab("semana"); ' + esperar },
-  { id: 'semana-presupuesto', items: ['S-02'], oscuro: true, ir: 'localStorage.setItem("miPlatoFacil_shoppingBudget_v1", JSON.stringify({ currency: "ARS", limit: 60000, period: "semana" })); openTab("semana"); renderPlan(); ' + esperar },
+  { id: 'semana-rango', items: ['S-01', 'S-02', 'S-03', 'S-04'], oscuro: true, ir: HOY('2026-10-26') + armarSemana },
   { id: 'semana-afuera-sobra', items: ['S-03'], oscuro: true, ir: HOY('2026-11-24') + armarSemana + 'Semana.clearSlot("viernes", "cena"); if (typeof SemanaAjustes !== "undefined") { SemanaAjustes.cambiar(a => { a.afuera["viernes|cena"] = { gasto: 12500 } }, Semana.semanaActual()); SemanaAjustes.queSobre("miercoles", "cena", true) } openTab("semana"); renderPlan(); ' + esperar },
-  { id: 'semana-dia', items: ['S-03'], ir: 'openTab("semana"); { const d = document.querySelector("[data-plan-dia], [data-dia]"); if (d) d.click(); } ' + esperar },
-  { id: 'semana-menu', items: ['S-05'], oscuro: true, ir: 'openTab("semana"); ' + esperar + '{ const b = [...document.querySelectorAll("#plan button")].find(x => /^⋯|^···|Más opciones|Menú/.test(x.textContent.trim()) || /Más opciones|Menú/.test(x.getAttribute("aria-label") || "")); if (b) b.click(); } ' + esperar, medir: '.hoja' },
+  { id: 'semana-dia', items: ['S-03'], oscuro: true, ir: HOY('2026-10-26') + armarSemana + '{ const d = document.querySelector("#planDias [data-plan-dia]"); if (d) d.click(); } ' + esperar, medir: '.hoja' },
+  { id: 'semana-menu', items: ['S-05'], oscuro: true, ir: HOY('2026-10-26') + armarSemana + '{ const b = document.querySelector("#plan [data-plan-menu]"); if (b) b.click(); } ' + esperar, medir: '.hoja' },
+  { id: 'semana-pendiente', items: ['S-06'], oscuro: true, ir: 'openTab("semana"); ' + esperar },
   { id: 'semana-vacia', items: ['S-06', 'O-02'], oscuro: true, estado: 'vacio', ir: 'openTab("semana"); ' + esperar },
   // Etapa 60 · Lista (jueves 26/11, con esta semana y la que viene armadas)
   { id: 'lista-encabezado', items: ['L-01', 'L-03', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
@@ -65,4 +65,7 @@ export const ESCENAS = [
   { id: 'oscuro-registro', items: ['D-01'], oscuro: true, ir: 'openTab("mas"); abrirRegistro(); ' + esperar },
   { id: 'oscuro-despensa', items: ['D-01'], oscuro: true, ir: 'openTab("compras"); go("ingredientes"); ' + esperar },
   { id: 'oscuro-respaldo', items: ['D-01', 'D-02'], oscuro: true, ir: 'openTab("mas"); go("backupScreen"); ' + esperar },
+  // Estas dos guardan un presupuesto en el almacenamiento y van al final: las escenas siguientes del mismo estado lo verían.
+  { id: 'semana-presupuesto', items: ['S-02'], oscuro: true, ir: HOY('2026-10-26') + 'localStorage.setItem("miPlatoFacil_shoppingBudget_v1", JSON.stringify({ currency: "ARS", limit: 60000, period: "semana" })); ' + armarSemana },
+  { id: 'semana-pasa', items: ['S-02'], oscuro: true, ir: HOY('2026-10-26') + 'localStorage.setItem("miPlatoFacil_shoppingBudget_v1", JSON.stringify({ currency: "ARS", limit: 30000, period: "semana" })); ' + armarSemana },
 ];
