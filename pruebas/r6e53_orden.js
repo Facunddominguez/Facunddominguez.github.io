@@ -67,8 +67,9 @@
   // ---- O-03 y O-04: una sola acción principal por pestaña y cuántos botones hay ----
   const medir = tab => JSON.parse(H.w().eval(`(() => { const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest("[hidden]") }; const sc = document.querySelector("section.screen.is-active"); const bs = [...sc.querySelectorAll("button, [role=button]")].filter(vis); const pr = bs.filter(b => b.classList.contains("button--primary") || b.classList.contains("tool-button--primary")); return JSON.stringify({ botones: bs.length, principales: pr.map(b => (b.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 40)), alto: pr.map(b => Math.round(b.getBoundingClientRect().height)) }) })()`));
   const TABS = [["hoy", "hoy"], ["semana", "semana"], ["comidas", "miscomidas"], ["compras", "compras"], ["mas", "mas"]];
+  // Ronda 7 (S-03, S-04 y S-05): Semana muestra las 7 filas y 2 botones abajo (más ‹ › ⋯ y los enlaces); Rehacer semana, Mis planes, Repetir, Copiar un día, Compartir y Empezar de nuevo están en ⋯ (los comprueba R7-S-05), así que cuenta 5 botones con datos y 4 sin datos.
   // Ronda 7 (H-06 y H-02): Hoy muestra una sola tarjeta "Ahora" con sus botones y los 6 atajos pasaron a la hoja de "¿Otra idea para hoy?" (los comprueba R7-H-06): Hoy cuenta 10 botones con el respaldo de ejemplo y 8 sin datos.
-  const ANTES = { normal: { hoy: 10, semana: 19, comidas: 26, compras: 54, mas: 8 }, vacio: { hoy: 8, semana: 14, comidas: 13, compras: 11, mas: 8 } };
+  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 26, compras: 54, mas: 8 }, vacio: { hoy: 8, semana: 4, comidas: 13, compras: 11, mas: 8 } };
   const PRINCIPAL = { normal: { hoy: /^(Cocinar|Lo comí)$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé de comprar$/, mas: /Registro/ }, vacio: { hoy: /^Armame la semana$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
   for (const [estado, datos] of [["normal", normal()], ["vacio", {}]]) {
     await H.abrirEn("2026-11-24", datos);

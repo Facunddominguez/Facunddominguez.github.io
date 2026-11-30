@@ -32,7 +32,7 @@
   const fueASemana = ev("stack.at(-1)") === "plan";
   ev('openTab("semana")'); await espera(100);
   // Etapa 24: la Semana vacía ya no ofrece "Elegir el almuerzo de hoy"; su próximo paso es "Armame la semana" (botón principal).
-  const elegir = doc().getElementById("planVacioElegir"), armame = doc().querySelector("#plan [data-armame]");
+  const elegir = doc().getElementById("planVacioElegir"), armame = [...doc().querySelectorAll("#plan [data-armame]")].find(b => b.getClientRects().length > 0) || doc().querySelector("#plan [data-armame]"); // Ronda 7 (S-06): con la semana vacía el botón visible es el del estado vacío
   const visibleElegir = !elegir && !doc().body.textContent.includes("Elegir el almuerzo de hoy") && visible(armame) && armame.classList.contains("button--primary");
   if (armame) { armame.click(); await espera(150) }
   const abrioSelector = hojaAbierta() || Object.values(ev("loadPlan()")).reduce((n, d) => n + Object.values(d || {}).filter(Boolean).length, 0) === 28; // v17.6: con la semana vacía arma directo
