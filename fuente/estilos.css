@@ -3997,6 +3997,32 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #home[data-home-tab="mas"] .today__costo,#home[data-home-tab="mas"] .hoy-otra,#home[data-home-tab="mas"] .hoy-cabeza .today__entreno{display:none!important}
 .home-button{min-height:44px;padding:7px 14px;font-size:14px}
 
+/* Ronda 7 · Etapa 60: Lista. Etiqueta del día, "La lista", compartir redondo, píldora del período, filas de 56 px, "En el carrito" y la barra fija con el total. */
+#compras{padding-bottom:76px}
+.lista-cabeza .screen__title{margin:2px 0 12px}
+.pildora{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 8px;padding:0 16px;border:0;border-radius:999px;background:var(--tinta);color:var(--papel);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pildora .ico{stroke:currentColor}
+#compras .compras-controles{margin:0 0 6px}
+#compras .interruptor span{font-size:14px;color:var(--secundario)}
+#compras .compras-presupuesto{margin:6px 0;border:0;border-radius:14px;background:var(--nota);color:var(--on-nota)}
+#comprasSummary{display:none}
+#comprasList .compras-seccion__titulo{margin:18px 0 2px;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--secundario)}
+#comprasList .shop-item{min-height:56px;gap:12px;padding:6px 0 6px 2px;border-bottom:1px solid var(--linea);font-size:16px}
+#comprasList .shop-item input{flex:0 0 26px;width:26px;height:26px}
+#comprasList .shop-item>label{display:grid;flex:1 1 auto;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;min-width:0;line-height:1.25}
+.shop-item__titulo{grid-column:1;font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.shop-item__cantidad{grid-column:1;color:var(--secundario);font-size:14px;overflow-wrap:anywhere}
+#comprasList .shop-item>label .shop-item__precio{grid-column:2;grid-row:1 / span 2;align-self:center;font-weight:600;font-size:15px;white-space:nowrap}
+#comprasList .shop-item>label[data-de-estacion] .shop-item__cantidad::after{content:" · de estación";color:var(--gt-verdura);font-weight:600}
+#comprasList .shop-item>label[data-de-estacion]:not(:has(.shop-item__cantidad))::after{grid-column:1;content:"de estación";display:block;padding:0;border:0;background:none;color:var(--gt-verdura);font-size:13px;font-weight:600}
+#comprasList .is-done .shop-item__titulo{text-decoration:line-through;color:var(--secundario)}
+.compras-seccion--carrito .compras-seccion__titulo{color:var(--gt-verdura)}
+.compras-barra{position:fixed;left:0;right:0;bottom:var(--section-nav-h);z-index:44;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(14px,calc((100vw - 560px)/2 + 14px));background:var(--tinta);color:var(--papel)}
+.compras-barra__texto{display:flex;flex-direction:column;min-width:0}
+.compras-barra__total{font-family:var(--serif);font-size:22px;line-height:1.1}
+.compras-barra__estado{font-size:13px;line-height:1.3;opacity:1}
+.compras-barra .button{flex:none;width:auto;min-width:110px;margin:0}
+[data-theme="dark"] .compras-barra .button--primary{border-color:var(--accion)}
 /* Ronda 7 · Etapa 59: Semana. Etiqueta del rango, "Tu semana", barra de presupuesto, objetivos en una línea, 7 filas y los dos botones de abajo. */
 .semana-cabeza{display:block;margin:0}
 .semana-cabeza__fila{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
@@ -4040,3 +4066,26 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .semana-huecos--hoja{display:grid;gap:8px}
 #plan .semana-cabeza h2.screen__title{margin:2px 0 10px;font-size:34px;line-height:1.05}
 @media(max-width:340px){#plan .semana-cabeza h2.screen__title{font-size:30px}}
+#compras .lista-cabeza h2.screen__title{margin:2px 0 10px;font-size:34px;line-height:1.05}
+.compras-barra[hidden],.pildora[hidden]{display:none}
+#comprasList .shop-item>label[data-de-estacion]:has(.shop-item__cantidad)::after{display:none}
+/* v21.4 (R4-26-alto sigue en 3.300 px): filas compactas de 48 px con el nombre y la cantidad en dos líneas. */
+#comprasList .shop-item{min-height:48px;padding:2px 0 2px 2px}
+#comprasList .shop-item>label{line-height:1.15}
+.shop-item__titulo{font-size:16px}
+.shop-item__cantidad{font-size:13.5px}
+#comprasList .compras-seccion__titulo{margin:12px 0 0}
+#compras.card{padding:12px 14px}
+#compras .segmento{margin:4px 0 6px}
+#compras .pildora{margin:2px 0 4px}
+#compras .compras-presupuesto{margin:4px 0}
+#compras .compras-controles{margin:0 0 2px}
+#comprasList .compras-seccion{margin:0}
+#comprasList .compras-seccion__titulo{margin:10px 0 0}
+#compras .compras-seccion#comprasExtras{margin:0}
+#manualShoppingPanel{margin-top:6px;padding:8px 10px}
+#comprasList .compras-seccion__titulo{margin:6px 0 0}
+#compras .lista-cabeza h2.screen__title{margin:0 0 4px}
+#manualShoppingPanel h3{margin:0 0 8px}
+#manualShoppingPanel .portion-field{margin:0 0 4px}
+#comprasExtras .compras-seccion__titulo{margin:6px 0 0}

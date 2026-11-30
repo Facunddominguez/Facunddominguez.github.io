@@ -232,9 +232,11 @@ eliminarRecetaDesdeDetalle(id){
     openTab("miscomidas")
   }
 },
-abrirNutrientesDeIngrediente(nombre,precioPrimero){
+abrirNutrientesDeIngrediente(nombre,precioPrimero,exacto){
   const limpio=String(nombre||"").split(":")[0].trim();
   const contenido=[nutrientesDeIngrediente(limpio)];
+  // Ronda 7 (L-02): la lista dice lo que se compra en unidades enteras; la cantidad exacta del plan queda acá.
+  if(exacto)contenido.unshift(ce("p","screen__hint ficha-exacto","Cantidad exacta del plan: "+String(exacto).replace(/^[^:]*:\s*/,"")+". La lista la redondea hacia arriba a unidades enteras."));
   try{
     // Desde "Completar precios" el precio va primero; en los demás casos, después de los nutrientes.
     if(preciosActivos()&&preciosDataset()){

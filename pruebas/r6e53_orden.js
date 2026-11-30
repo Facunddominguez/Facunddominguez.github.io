@@ -69,8 +69,8 @@
   const TABS = [["hoy", "hoy"], ["semana", "semana"], ["comidas", "miscomidas"], ["compras", "compras"], ["mas", "mas"]];
   // Ronda 7 (S-03, S-04 y S-05): Semana muestra las 7 filas y 2 botones abajo (más ‹ › ⋯ y los enlaces); Rehacer semana, Mis planes, Repetir, Copiar un día, Compartir y Empezar de nuevo están en ⋯ (los comprueba R7-S-05), así que cuenta 5 botones con datos y 4 sin datos.
   // Ronda 7 (H-06 y H-02): Hoy muestra una sola tarjeta "Ahora" con sus botones y los 6 atajos pasaron a la hoja de "¿Otra idea para hoy?" (los comprueba R7-H-06): Hoy cuenta 10 botones con el respaldo de ejemplo y 8 sin datos.
-  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 26, compras: 54, mas: 8 }, vacio: { hoy: 8, semana: 4, comidas: 13, compras: 11, mas: 8 } };
-  const PRINCIPAL = { normal: { hoy: /^(Cocinar|Lo comí)$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé de comprar$/, mas: /Registro/ }, vacio: { hoy: /^Armame la semana$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
+  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 26, compras: 52, mas: 8 }, vacio: { hoy: 8, semana: 4, comidas: 13, compras: 8, mas: 8 } };
+  const PRINCIPAL = { normal: { hoy: /^(Cocinar|Lo comí)$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé$/, mas: /Registro/ }, vacio: { hoy: /^Armame la semana$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
   for (const [estado, datos] of [["normal", normal()], ["vacio", {}]]) {
     await H.abrirEn("2026-11-24", datos);
     const r = {};
@@ -82,8 +82,9 @@
   // Compras: el botón principal va arriba de la lista (a la vista al abrir, sin bajar 3.000 px)
   await H.abrirEn("2026-11-24", normal());
   ev('openTab("compras")'); await espera(500);
-  const lista = $("comprasList").getBoundingClientRect(), r = $("comprasBought").getBoundingClientRect(), fijo = r.bottom <= lista.top + 1 ? "arriba de la lista" : "debajo";
-  ok("R6-O-03 en Compras 'Terminé de comprar' queda arriba de la lista: a la vista al abrir aunque la lista sea larga (antes estaba al final, a más de 3.000 px)", fijo === "arriba de la lista" && r.height >= 43.5 && r.bottom <= H.w().innerHeight && r.top >= 0, JSON.stringify([fijo, Math.round(r.top), Math.round(r.bottom), H.w().innerHeight]));
+  // Ronda 7 (L-05): Terminé va en la barra fija sobre las pestañas, a la vista al abrir.
+  const lista = $("comprasList").getBoundingClientRect(), r = $("comprasBought").getBoundingClientRect(), fijo = H.w().getComputedStyle($("comprasBarra")).position === "fixed" && r.bottom <= $("sectionNav").getBoundingClientRect().top + 1 ? "arriba de la lista" : "debajo";
+  ok("R6-O-03 en Compras 'Terminé' queda en la barra fija sobre las pestañas: a la vista al abrir aunque la lista sea larga", fijo === "arriba de la lista" && r.height >= 43.5 && r.bottom <= H.w().innerHeight && r.top >= 0, JSON.stringify([fijo, Math.round(r.top), Math.round(r.bottom), H.w().innerHeight]));
   // Semana con la pregunta de la semana nueva: solo "Repetir el plan" es principal
   await H.abrirEn("2026-11-30", normal());
   ev('openTab("semana")'); await espera(500);

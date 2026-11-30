@@ -58,7 +58,10 @@ elegirPeriodo(periodo){
 // "26/11 al 29/11": de hoy al domingo (esta semana), de lunes a domingo (la que viene) o de hoy al domingo de la que viene (las dos).
 pintarPeriodo(){
   const periodo=Compras.periodoActual();
-  for(const b of document.querySelectorAll("[data-compras-periodo]"))b.setAttribute("aria-pressed",String(b.dataset.comprasPeriodo===periodo))
+  for(const b of document.querySelectorAll("[data-compras-periodo]"))b.setAttribute("aria-pressed",String(b.dataset.comprasPeriodo===periodo));
+  // Ronda 7 (L-01): el período va en una píldora que abre las 3 opciones de siempre.
+  const t=document.getElementById("comprasPildoraTexto");
+  if(t)t.textContent=periodo==="proxima"?"Semana que viene":periodo==="dos"?"Las dos semanas":"Esta semana"
 },
 rangoDelPeriodo(periodo){
   const f=d=>d.getDate()+"/"+(d.getMonth()+1),hoy=new Date(Rutina.localTrainingDate(new Date())+"T12:00:00"),dom=new Date(Semana.semanaActual()+"T12:00:00"),sig=new Date(Semana.lunesSiguiente()+"T12:00:00");
@@ -305,7 +308,15 @@ shoppingRow(x,i,checked,detail){
   // La ficha (nutrientes, fuente, mes y rango del precio) se abre con el botón "ⓘ" de la derecha, que no tacha.
   // El importe ("≈ $135") va en un bloque que no se parte; el resto del texto puede bajar de línea (a 320 px, "sin precio · estimado" es largo).
   const imp=x.precioTxt?/^(.*?)(≈ \$[\d.]+)$/.exec(x.precioTxt):null;
-  lab.append(document.createTextNode((typeof Estacion!=="undefined"?Estacion.conEjemplos(Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)):Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text))+(x.precioTxt?" · "+(imp?imp[1]:x.precioTxt):"")));
+  // Ronda 7 (L-03): el nombre en semibold, lo que se compra debajo en gris y el precio a la derecha.
+  const base=typeof Estacion!=="undefined"?Estacion.conEjemplos(Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)):Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text),k=base.indexOf(": ");
+  const extra=x.precioTxt?(imp?imp[1]:x.precioTxt):"",cant=[k>0?base.slice(k+2):"",extra.replace(/[\s·]+$/,"")].filter(Boolean).join(" · ");
+  // Los separadores (": " y " · ") van en spans ocultos para la vista pero presentes en el texto: lo que se copia, se lee con un lector de pantalla
+  // y miran las pruebas sigue siendo "Papa: 1,2 kg · ≈ $1.555".
+  lab.append(ce("span","shop-item__titulo",k>0?base.slice(0,k):base));
+  if(k>0)lab.append(ce("span","sr-only",": "));
+  if(cant)lab.append(ce("span","shop-item__cantidad",cant));
+  if(x.precioTxt&&k>0)lab.append(ce("span","sr-only",extra.replace(/[\s·]+$/,"")?" ":" · "));
   if(imp)lab.append(ce("span","shop-item__precio",imp[2]));
   // v20.11 (R6-E-03): lo de estación lleva la marca "de estación". Va como ::after del texto (CSS), así el texto de la fila
   // (el que se copia, se comparte y miran las pruebas) no cambia.
@@ -321,7 +332,7 @@ shoppingRow(x,i,checked,detail){
   info.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
   info.addEventListener("click",ev=>{
     ev.preventDefault();ev.stopPropagation();
-    Comidas.abrirNutrientesDeIngrediente(x.name)
+    Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
   });
   // El texto ya tacha por su label; el espacio libre de la fila (márgenes y huecos) lo hace este toque.
   row.addEventListener("click",ev=>{
@@ -511,8 +522,8 @@ var PALABRAS_SUPER=null;
 function shoppingDisplayItems(periodo){
   const stock=loadStockQuantities(),marked=MarcasDespensa.pantryMarkedMatcher(),items=Compras.shoppingPlanItems(periodo),bought=Compras.shoppingBoughtSet(items),vueltas=Compras.vueltasDeLaSemana(periodo),descontar=comprasDescontar();
   return items.map(e=>{
-    const label=Compras.shoppingItemLabel(e),suggestion=Compras.shoppingSuggestion(e,stock,marked),partial=!!suggestion&&suggestion.kind==="partial",revisar=!!suggestion&&suggestion.kind==="info"&&/la unidad no coincide/.test(suggestion.text),group=bought.has(e.key)?"comprado":descontar&&suggestion&&!partial&&!revisar&&!vueltas.has(e.key)?"tenes":"pendiente";const faltaEnvase=descontar&&partial&&suggestion.missing?envasar(e.name,suggestion.missing):null,compra=faltaEnvase||envasar(e.name,e.units),visible=compra&&!faltaEnvase?e.name+": "+compra.texto:label;return {
-      key:e.key,name:e.name,units:e.units,unknown:e.unknown,label,suggestion,group,seccion:Compras.seccionDelSuper(e.name),compraUnits:compra?compra.units:null,text:descontar&&group==="pendiente"&&partial?(faltaEnvase?e.name+": "+faltaEnvase.texto:label+" · faltan "+suggestion.buy):descontar&&group==="pendiente"&&revisar?visible+" · revisá":visible
+    const label=Compras.shoppingItemLabel(e),suggestion=Compras.shoppingSuggestion(e,stock,marked),partial=!!suggestion&&suggestion.kind==="partial",revisar=!!suggestion&&suggestion.kind==="info"&&/la unidad no coincide/.test(suggestion.text),group=bought.has(e.key)?"comprado":descontar&&suggestion&&!partial&&!revisar&&!vueltas.has(e.key)?"tenes":"pendiente";const faltaEnvase=descontar&&partial&&suggestion.missing?envasar(e.name,suggestion.missing):null,compra=faltaEnvase||envasar(e.name,e.units),ent=!compra?compraEnteros(e.name,e.units):null,faltaEnt=!faltaEnvase&&descontar&&partial&&suggestion.missing?compraEnteros(e.name,suggestion.missing):null,labelV=ent?e.name+": "+ent.texto:label,visible=compra&&!faltaEnvase?e.name+": "+compra.texto:labelV;return {
+      key:e.key,name:e.name,units:e.units,unknown:e.unknown,label,suggestion,group,seccion:Compras.seccionDelSuper(e.name),compraUnits:compra?compra.units:null,exacto:ent?label:"",text:descontar&&group==="pendiente"&&partial?(faltaEnvase?e.name+": "+faltaEnvase.texto:labelV+" · faltan "+(faltaEnt?faltaEnt.texto:suggestion.buy)):descontar&&group==="pendiente"&&revisar?visible+" · revisá":visible
     }
   }).sort((a,b)=>a.label.localeCompare(b.label,"es"))
 }
@@ -526,6 +537,12 @@ function renderCompras(){
   Compras.pintarPeriodo();
   const sw=document.getElementById("comprasDescontar");
   if(sw)sw.checked=comprasDescontar();
+  // Ronda 7 (L-01): la etiqueta del día, "Ya descontado lo que tenés" (el interruptor de Descontar) y la píldora del período.
+  {
+    const et=document.getElementById("comprasEtiqueta"),tx=document.getElementById("comprasDescontarTexto");
+    if(et)try{et.textContent=Hoy.fechaCorta()}catch(e){}
+    if(tx)tx.textContent=comprasDescontar()?"Ya descontado lo que tenés":"Descontar lo que tengo"
+  }
   try{
     renderPresupuestoCompras()
   }catch(e){
@@ -551,18 +568,18 @@ function renderCompras(){
   const nodes=[],equiv=Compras.equivalenciaSugerida(items);
   if(equiv)nodes.push(equiv);
   let i=0;
+  if(precios)pend.forEach(x=>{
+    x.precioTxt=precios.porClave.get(x.key)||"";
+    x.precioDetalle=precios.porDetalle.get(x.key)||""
+  });
   for(const sec of SECCIONES_SUPER){
-    const lista=pend.filter(x=>x.seccion===sec);
+    // Ronda 7 (L-04): lo tachado baja a "En el carrito (N)", al final de la lista.
+    const lista=pend.filter(x=>x.seccion===sec&&!comprasDone[x.key]);
     if(!lista.length)continue;
     const box=ce("div","compras-seccion");
     box.dataset.seccion=sec;
     box.append(ce("h3","compras-seccion__titulo",sec));
-    // Lo tachado queda a la vista, al final de su sección.
-    if(precios)lista.forEach(x=>{
-      x.precioTxt=precios.porClave.get(x.key)||"";
-      x.precioDetalle=precios.porDetalle.get(x.key)||""
-    });
-    for(const x of [...lista.filter(x=>!comprasDone[x.key]),...lista.filter(x=>comprasDone[x.key])])box.append(Compras.shoppingRow(x,i++,!!comprasDone[x.key],x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
+    for(const x of lista)box.append(Compras.shoppingRow(x,i++,false,x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
     nodes.push(box)
   }
   if(!pending.length){
@@ -596,7 +613,28 @@ function renderCompras(){
     for(const x of comprados)g.append(Compras.shoppingRow(x,i++,true));
     nodes.push(g)
   }
-  cont.replaceChildren(...nodes)
+  const carrito=pend.filter(x=>comprasDone[x.key]);
+  if(carrito.length){
+    const box=ce("div","compras-seccion compras-seccion--carrito");
+    box.dataset.seccion="carrito";
+    box.append(ce("h3","compras-seccion__titulo","En el carrito ("+carrito.length+")"));
+    for(const x of carrito)box.append(Compras.shoppingRow(x,i++,true,""));
+    nodes.push(box)
+  }
+  cont.replaceChildren(...nodes);
+  {const barra=document.getElementById("comprasBarra");if(barra)barra.hidden=!items.length}
+  // Ronda 7 (L-05): la barra fija con el total, "N en el carrito · M por buscar · precios del dd/mm" y Terminé.
+  {
+    const bt=document.getElementById("comprasBarraTotal"),be=document.getElementById("comprasBarraEstado");
+    if(bt&&be){
+      let total="",f="";
+      try{if(precios&&precios.porClave.size)total=(precios.sinEstimar!==undefined?precios.sinEstimar>0:precios.faltan*2>precios.pendientes)?"al menos "+formatoPesos(precios.total):formatoPesos(precios.total)}catch(e){}
+      try{const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(fechaDeLosPrecios()||"");if(m&&precios&&precios.conPrecio>0)f=" · precios del "+m[2]+"/"+m[1]}catch(e){}
+      bt.textContent=total;
+      bt.hidden=!total;
+      be.textContent=carrito.length+" en el carrito · "+pending.length+" por buscar"+f
+    }
+  }
 }
 // Tachar o destachar. Destachar algo de "Ya en tu despensa" lo devuelve a Pendientes sin tocar la despensa
 // (para revertir la despensa está el Deshacer de "Lo compré").

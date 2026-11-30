@@ -61,7 +61,7 @@
   // V188-leche
   ev('openTab("compras")'); await espera(300);
   const lista = doc().getElementById("comprasList").innerText;
-  const lineaLeche = lista.split("\n").find(l => /^Leche/.test(l)) || "";
+  const lineaLeche = [...doc().querySelectorAll("#comprasList .shop-item")].map(r => r.textContent.trim()).find(t => /^Leche/.test(t)) || "";
   ok("V188-leche la leche se compra en sachets, no en gramos", !lineaLeche || (/sachet/.test(lineaLeche) && !/:\s*[\d.]+\s*g\b/.test(lineaLeche)), lineaLeche);
 
   // V188-receta y V188-precio: desde la hoja de un hueco con idea, "Ver receta" abre los pasos.

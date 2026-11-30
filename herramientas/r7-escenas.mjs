@@ -47,9 +47,9 @@ export const ESCENAS = [
   // Etapa 60 · Lista (jueves 26/11, con esta semana y la que viene armadas)
   { id: 'lista-encabezado', items: ['L-01', 'L-03', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
   { id: 'lista-cantidades', items: ['L-02'], ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
-  { id: 'lista-carrito', items: ['L-04', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + 'for (const c of [...document.querySelectorAll("#compras [data-compra-fila], #compras .compra-fila, #compras .lista-fila")].slice(0, 3)) c.click(); ' + esperar },
-  { id: 'lista-periodo', items: ['L-01'], ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + '{ const b = document.querySelector("[data-compras-periodo-abrir], .lista-periodo"); if (b) b.click(); } ' + esperar },
-  { id: 'lista-menu', items: ['L-06'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
+  { id: 'lista-carrito', items: ['L-04', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + 'for (let k = 0; k < 3; k++) { const c = document.querySelector("#comprasList .compras-seccion:not(.compras-seccion--carrito) .shop-item input, #comprasList .shop-item input"); if (c) c.click(); await new Promise(r => setTimeout(r, 300)) } ' + esperar },
+  { id: 'lista-periodo', items: ['L-01'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + '{ const b = document.querySelector("#comprasPildora"); if (b) b.click(); } ' + esperar, medir: '.hoja' },
+  { id: 'lista-menu', items: ['L-06'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + '{ const b = document.querySelector("#compras [data-compras-menu]"); if (b) b.click(); } ' + esperar, medir: '.hoja' },
   { id: 'lista-vacia', items: ['L-04', 'O-02'], oscuro: true, estado: 'vacio', ir: 'openTab("compras"); ' + esperar },
   // Etapa 61 · Recetas y ficha
   { id: 'recetas-tarjetas', items: ['R-01'], oscuro: true, ir: 'openTab("miscomidas"); ' + esperar },
@@ -67,6 +67,7 @@ export const ESCENAS = [
   { id: 'oscuro-despensa', items: ['D-01'], oscuro: true, ir: 'openTab("compras"); go("ingredientes"); ' + esperar },
   { id: 'oscuro-respaldo', items: ['D-01', 'D-02'], oscuro: true, ir: 'openTab("mas"); go("backupScreen"); ' + esperar },
   // Estas dos guardan un presupuesto en el almacenamiento y van al final: las escenas siguientes del mismo estado lo verían.
+  { id: 'lista-presupuesto', items: ['L-06'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'localStorage.setItem("miPlatoFacil_shoppingBudget_v1", JSON.stringify({ currency: "ARS", limit: 60000, period: "semana" })); openTab("compras"); ' + esperar },
   { id: 'semana-presupuesto', items: ['S-02'], oscuro: true, ir: HOY('2026-10-26') + 'localStorage.setItem("miPlatoFacil_shoppingBudget_v1", JSON.stringify({ currency: "ARS", limit: 60000, period: "semana" })); ' + armarSemana },
   { id: 'semana-pasa', items: ['S-02'], oscuro: true, ir: HOY('2026-10-26') + 'localStorage.setItem("miPlatoFacil_shoppingBudget_v1", JSON.stringify({ currency: "ARS", limit: 30000, period: "semana" })); ' + armarSemana },
 ];
