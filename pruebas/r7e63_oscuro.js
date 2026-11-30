@@ -37,7 +37,7 @@
     const nombre = e => (e.id ? "#" + e.id : e.tagName.toLowerCase() + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : "")) + " «" + (e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 22) + "»";
     const fondo = e => { const cadena = []; for (let p = e; p; p = p.parentElement) cadena.unshift(p); let b = rgba(gcs(d.body).backgroundColor); if (!b || b.a < 1) b = { r: 255, g: 255, b: 255, a: 1 }; let res = [b]; for (const p of cadena) { const cs = gcs(p), c = rgba(cs.backgroundColor); if (c && c.a > 0) res = res.map(x => mezcla(c, x)); if (cs.backgroundImage !== "none") { const g = [...cs.backgroundImage.matchAll(/rgba?\([^)]+\)/g)].map(x => rgba(x[0])); if (!/gradient/.test(cs.backgroundImage) || !g.length) return null; res = g.flatMap(c => res.map(x => mezcla(c, x))) } } return res };
     const raices = [...d.querySelectorAll("section.screen.is-active, .hoja-fondo:not([hidden]), .cocina, #sectionNav, #bottom.is-visible")];
-    const contraste = [], chicos = [], sinEtiqueta = [], orden = [];
+    const contraste = [], chicos = [], sinEtiqueta = [], orden = [], desbordan = [];
     for (const raiz of raices) {
       for (const e of [raiz, ...raiz.querySelectorAll("*")]) {
         if (!visible(e)) continue;
@@ -56,6 +56,7 @@
             }
           }
         }
+        if (/^(BUTTON|A)$/.test(e.tagName) && tiene && e.scrollWidth > e.clientWidth + 1 && gcs(e).display !== "inline") desbordan.push(nombre(e) + " " + e.clientWidth + "/" + e.scrollWidth);
         if (/^(BUTTON|A)$/.test(e.tagName) || e.getAttribute("role") === "button") {
           const letras = /[\p{L}\p{N}]/u.test((e.textContent || "").replace(/\s+/g, ""));
           if (!letras && !(e.getAttribute("aria-label") || "").trim() && !e.getAttribute("aria-labelledby") && !(e.getAttribute("title") || "").trim()) sinEtiqueta.push(nombre(e))
@@ -73,7 +74,7 @@
         ant = { e, top }
       }
     }
-    return { contraste, chicos, sinEtiqueta, orden };
+    return { contraste, chicos, sinEtiqueta, orden, desbordan };
   };
   const recorrer = async (tema) => {
     await H.abrirTema(tema, normal(), { fecha: ["2026-11-26", "12:00:00"] }); H.sinAnimar();
@@ -106,6 +107,11 @@
 
     // ---- D-02 ----
     ok("R7-D-02 ningún texto mide menos de 13 px (salvo las etiquetas en mayúsculas de 12 px) en todas las pantallas y hojas", juntar(claro, "chicos").length === 0, unicos(juntar(claro, "chicos")).slice(0, 40).join(" | "));
+    // El Registro con filas anotadas (lunes 26/10, la semana con comidas del respaldo de ejemplo) tiene botones 'Quitar' en filas apretadas.
+    await H.abrirTema("claro", normal(), { fecha: ["2026-10-26", "12:00:00"] }); H.sinAnimar();
+    ev('openTab("mas"); abrirRegistro()'); await espera(600);
+    const reg = medir(H.w()), quitar = [...doc().querySelectorAll("#registro button")].filter(b => /^Quitar$/.test(norm(b.textContent)) && H.visible(b));
+    ok("R7-D-02 el texto de ningún botón se sale de su borde (por ejemplo el 'Quitar' de las filas del Registro, que se ve entero y de 70 px o más)", quitar.length >= 2 && quitar.every(b => b.getBoundingClientRect().width >= 70) && reg.desbordan.length === 0 && juntar(claro, "desbordan").length === 0, quitar.length + " botones Quitar · " + reg.desbordan.concat(unicos(juntar(claro, "desbordan"))).slice(0, 6).join(" | "));
     ok("R7-D-02 todos los botones que son solo un ícono (⋯, −, +, redondos) tienen aria-label", juntar(claro, "sinEtiqueta").length === 0, juntar(claro, "sinEtiqueta").slice(0, 8).join(" | "));
     ok("R7-D-02 el orden de tabulación va de arriba hacia abajo en todas las pantallas y no hay tabindex positivo", juntar(claro, "orden").length === 0, juntar(claro, "orden").slice(0, 6).join(" | "));
   } catch (e) { H.T.push("FALLA excepción en la batería: " + String(e.stack).split("\n").slice(0, 4).join(" | ")) }

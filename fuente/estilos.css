@@ -4183,3 +4183,4 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .filter-chip,.filter-chip[aria-pressed]{font-size:13px}
 #home .tool-button .tool-button__desc,#home .tool-button__desc{font-size:13px}
 .ideas-filtro .filter-chip,.ideas-filtro .filter-row .filter-chip{font-size:13px}
+.shop-item>.filter-chip--danger{flex:0 0 auto;min-width:76px;padding:6px 14px;white-space:nowrap}
