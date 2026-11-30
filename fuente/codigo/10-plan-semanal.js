@@ -185,20 +185,40 @@ verSemana(n){
   renderPlan()
 },
 pintarNavSemana(prox){
-  // En la misma línea del título, como en un calendario: "›" lleva a la semana que viene y "‹" vuelve a esta.
-  const cab=document.querySelector("#plan .semana-cabeza"),menu=cab&&cab.querySelector("[data-plan-menu]");
-  if(!cab||!menu)return;
-  let b=document.getElementById("planSemanaNav");
-  if(!b){
-    b=ce("button","filter-chip semana-menu semana-nav__boton");
-    b.id="planSemanaNav";
-    b.type="button";
-    menu.before(b)
+  // Ronda 7 (S-01): dos botones redondos, ‹ y ›. En esta semana, ‹ abre las semanas anteriores y › lleva a la que viene;
+  // en la que viene, ‹ vuelve a esta semana y › no tiene a dónde ir. El que cambia de semana lleva el id planSemanaNav (data-semana-vista).
+  const cont=document.getElementById("planSemanaBotones"),menu=cont&&cont.querySelector("[data-plan-menu]");
+  if(!cont||!menu)return;
+  let ant=cont.querySelector(".semana-nav__ant"),sig=cont.querySelector(".semana-nav__sig");
+  if(!ant){
+    ant=ce("button","redondo semana-nav__boton semana-nav__ant");
+    ant.type="button";
+    sig=ce("button","redondo semana-nav__boton semana-nav__sig");
+    sig.type="button";
+    menu.before(ant,sig)
   }
-  b.textContent=prox?"‹":"›";
-  b.dataset.semanaVista=prox?"0":"1";
-  b.setAttribute("aria-label",prox?"Volver a esta semana":"Ver y armar la semana que viene");
-  b.title=prox?"Esta semana":"Semana que viene"
+  for(const b of [ant,sig]){b.removeAttribute("id");b.removeAttribute("data-semana-vista");b.removeAttribute("data-plan-herr");b.removeAttribute("aria-disabled");b.disabled=false}
+  ant.textContent="‹";
+  sig.textContent="›";
+  if(prox){
+    ant.id="planSemanaNav";
+    ant.dataset.semanaVista="0";
+    ant.setAttribute("aria-label","Volver a esta semana");
+    ant.title="Esta semana";
+    sig.id="planSemanaSig";
+    sig.disabled=true;
+    sig.setAttribute("aria-label","No hay una semana más adelante");
+    sig.title="Semana que viene"
+  }else{
+    ant.id="planSemanaAnt";
+    ant.dataset.planHerr="semanas";
+    ant.setAttribute("aria-label","Semana anterior: Semanas anteriores y mes");
+    ant.title="Semanas anteriores";
+    sig.id="planSemanaNav";
+    sig.dataset.semanaVista="1";
+    sig.setAttribute("aria-label","Ver y armar la semana que viene");
+    sig.title="Semana que viene"
+  }
 },
 adoptarProxima(){
   const p=Semana.loadProxima(),actual=Semana.semanaActual();
@@ -830,6 +850,14 @@ function crearHueco(dia,slot,it,porciones){
     b.append(texto,ce("span","hueco__accion",it||b.classList.contains("hueco--afuera")?"›":"Elegir"));
     return b
 }
+// Ronda 7 (S-03): el detalle de un día (las 4 comidas, cada una con su hoja de siempre) se abre al tocar su fila.
+function abrirDiaSemana(dia){
+  const prox=Semana.viendoProxima(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),porciones=Semana.loadPlanPortions(),lunes=prox?Semana.lunesSiguiente():Semana.semanaActual(),i=DAYS.findIndex(d=>d[0]===dia),f=new Date(lunes+"T12:00:00");
+  f.setDate(f.getDate()+i);
+  const caja=ce("div","semana-huecos semana-huecos--hoja");
+  caja.append(...["desayuno","almuerzo","merienda","cena"].map(slot=>{const id=plan[dia]&&plan[dia][slot];return crearHueco(dia,slot,id?byId.get(id):null,porciones)}));
+  hoja.abrir({titulo:Semana.planDayName(dia)+" "+f.getDate()+(!prox&&dia===todayPlanDay()?" · hoy":""),contenido:[caja],botones:[],foco:false})
+}
 // La semana del plan es la de su último cambio (el historial guarda la hora en UTC; se pasa a la fecha local).
 function renderPlan(){
   const cont=document.getElementById("planList");
@@ -841,21 +869,52 @@ function renderPlan(){
     return
   }
   const prox=Semana.viendoProxima(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),dia=Semana.diaPlanElegido(),lunes=prox?Semana.lunesSiguiente():Semana.semanaActual(),hoy=prox?null:todayPlanDay(),porciones=Semana.loadPlanPortions();
-  document.getElementById("planSemanaTitulo").textContent=(prox?"Semana que viene · ":"Esta semana · ")+Semana.rangoDeSemana(lunes);
+  // Ronda 7 (S-01): la etiqueta del rango, el título "Tu semana" y los botones redondos ‹ ›.
+  document.getElementById("planSemanaRango").textContent=(prox?"Semana que viene · ":"")+Semana.rangoDeSemana(lunes);
+  document.getElementById("planSemanaTitulo").textContent="Tu semana";
   Semana.pintarNavSemana(prox);
   let total=0;
+  // Ronda 7 (S-03): los 7 días a la vista en filas (el día en círculo, almuerzo en negrita, cena debajo y los puntos de los grupos).
   const chips=DAYS.map(([key,label],i)=>{
-    const n=SLOTS.filter(([s])=>plan[key]&&plan[key][s]&&byId.has(plan[key][s])).length,f=new Date(lunes+"T12:00:00"),b=ce("button","semana-dia-chip"+(key===hoy?" es-hoy":""));
+    const n=SLOTS.filter(([s])=>plan[key]&&plan[key][s]&&byId.has(plan[key][s])).length,f=new Date(lunes+"T12:00:00"),b=ce("button","semana-dia-chip semana-fila"+(key===hoy?" es-hoy":""));
     total+=n;
     f.setDate(f.getDate()+i);
     b.type="button";
     b.dataset.planDia=key;
     b.setAttribute("aria-pressed",String(key===dia));
-    b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+": "+n+" de 4 comidas");
-    // v19.1: la letra y el número del día, sin la barra ni el "4/4" (la cuenta queda en el aria-label); un punto marca el día completo.
     b.dataset.comidas=String(n);
-    b.append(ce("span","semana-dia-chip__letra",label.charAt(0)),ce("span","semana-dia-chip__num",String(f.getDate())));
-    // Un hueco marcado "Afuera" también cuenta como resuelto para el punto del día completo (la cuenta "N de 4" sigue siendo de comidas).
+    const circulo=ce("span","semana-fila__dia");
+    circulo.append(ce("span","semana-dia-chip__letra",label.charAt(0)),ce("span","semana-dia-chip__num",String(f.getDate())));
+    const textos=ce("span","semana-fila__comidas"),grupos=new Set(),resumen=[];
+    for(const slot of ["almuerzo","cena"]){
+      const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
+      let txt="",clase="semana-fila__"+slot;
+      if(it)txt=nombreCortoDeComida(it);
+      else{
+        let afuera="";
+        try{afuera=SemanaAjustes.textoAfuera(key,slot)}catch(e){}
+        if(afuera){txt=afuera;clase+=" is-afuera"}
+        else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":"Sin elegir";clase+=" is-vacio"}
+      }
+      const l=ce("span",clase,txt);
+      textos.append(l);
+      if(it){
+        let sobra="";
+        try{sobra=SemanaAjustes.textoSobra(key,slot,plan)}catch(e){}
+        if(sobra)textos.append(ce("span","semana-fila__sobra",sobra))
+      }
+      resumen.push(Semana.planSlotName(slot)+": "+txt)
+    }
+    for(const slot of SLOTS.map(x=>x[0])){
+      const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
+      if(it)try{const w=Platito.pesos(it);for(const [g] of Platito.GRUPOS)if(w[g]>0)grupos.add(g)}catch(e){}
+    }
+    const puntos=ce("span","semana-fila__puntos");
+    puntos.setAttribute("aria-hidden","true");
+    for(const [g] of Platito.GRUPOS)if(grupos.has(g))puntos.append(ce("span","punto-g punto-g--"+g));
+    b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+". "+resumen.join(". ")+". Tocá para ver el día: "+n+" de 4 comidas");
+    b.append(circulo,textos,puntos);
+    // Un hueco marcado "Afuera" también cuenta como resuelto para el día completo (la cuenta "N de 4" sigue siendo de comidas).
     // (El módulo SemanaAjustes se carga después de este archivo: si todavía no está, no hay marcas.)
     let afuera=0;
     try{afuera=SLOTS.filter(([sl])=>!(plan[key]&&plan[key][sl])&&SemanaAjustes.afuera(key,sl)).length}catch(e){}
@@ -873,17 +932,19 @@ function renderPlan(){
     return crearHueco(dia,slot,id?byId.get(id):null,porciones)
   }));
   const hint=document.getElementById("planHint");
-  if(hint){hint.textContent=total?total+" de 28 comidas en la semana.":prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.";hint.hidden=total>=28}
-  // Etapa 24: "Armame la semana" es la única acción principal; con la semana completa pasa a ser secundaria ("Rehacer semana").
+  const pendiente=!prox&&Semana.semanaNuevaPendiente(plan),vacia=!pendiente&&total===0;
+  // planHint (oculto) sigue diciendo "N de 28 comidas en la semana." (lo leen las pruebas y los lectores de pantalla); la frase visible es la del estado vacío.
+  if(hint){hint.textContent=total?total+" de 28 comidas en la semana.":(prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.");hint.hidden=true}
+  const frase=document.getElementById("planVaciaFrase");
+  if(frase)frase.textContent=prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.";
   const planes=document.querySelector("#plan [data-planes-guardados]");
   if(planes)planes.hidden=!Object.keys(Semana.loadVars()).length;
-  const armame=document.querySelector("#plan [data-armame]");
-  if(armame){
-    const llena=total>=28;
-    armame.textContent=llena?"Rehacer semana":"Armame la semana";
-    armame.classList.toggle("button--primary",!llena);
-    armame.classList.toggle("button--soft",llena)
-  }
+  // Ronda 7 (S-06 y O-02): con la semana vacía, una frase y una sola acción principal; con la semana nueva sin armar, "¿Repetís el plan o empezás de cero?".
+  // En los demás casos, las 7 filas, los objetivos y abajo "Armame la semana" (secundario) y "Ver la lista" (principal).
+  const hay=id=>{const e=document.getElementById(id);return e};
+  if(hay("planVacia"))hay("planVacia").hidden=!vacia;
+  if(hay("planDias"))hay("planDias").hidden=vacia||pendiente;
+  if(hay("planPie"))hay("planPie").hidden=vacia||pendiente;
   const obj=document.getElementById("planObjetivos");
   if(obj){
     let t="";
@@ -893,17 +954,21 @@ function renderPlan(){
       // init() puede pintar antes de que 24 defina sus constantes: se repinta al terminar la carga.
     }
     obj.textContent=t;
-    obj.hidden=!t
+    // Ronda 7 (S-02): "Completar N precios" (y los otros enlaces de la línea de precios) quedan en la línea de los objetivos, como enlaces.
+    const q=document.getElementById("planPreciosEstado"),enlaces=q?[...q.querySelectorAll("button")]:[];
+    enlaces.forEach((c,k)=>{
+      const b=c.cloneNode(true);
+      b.className="button button--text semana-objetivos__enlace";
+      if(t||k)obj.append(document.createTextNode(" · "));
+      obj.append(b)
+    });
+    obj.hidden=(!t&&!enlaces.length)||vacia||pendiente
   }
+  const barra=document.getElementById("planPresupuesto");
+  if(barra&&(vacia||pendiente))barra.hidden=true;
   const nueva=document.getElementById("planSemanaNueva");
   if(nueva){
-    const pendiente=!prox&&Semana.semanaNuevaPendiente(plan);
     nueva.hidden=!pendiente;
-    // Etapa 53 (R6-O-03): una sola acción principal a la vista: con la pregunta de la semana nueva, "Armame la semana" pasa a secundaria.
-    if(pendiente&&armame){
-      armame.classList.remove("button--primary");
-      armame.classList.add("button--soft")
-    }
     if(pendiente)document.getElementById("planSemanaNuevaTexto").textContent="Tu plan es de la semana del "+typedAppDateLabel(Semana.semanaDelPlan()).slice(0,5)+"."
   }
   const aviso=document.getElementById("planAviso");

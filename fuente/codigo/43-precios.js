@@ -601,6 +601,24 @@ function pintarCostoDia(){
     t="";
     u=null
   }
+  // Ronda 7 (S-02): la barra de presupuesto de Semana: "≈ $58.400 de $60.000 · Entra" o "… · Te pasás $X" (en rojo oscuro). Sin presupuesto, "≈ $58.400 esta semana".
+  const barra=document.getElementById("planPresupuesto");
+  if(barra){
+    let txt="",pasa=false;
+    if(u){
+      let lim=null;
+      try{lim=typeof ArmameSemana!=="undefined"?ArmameSemana.presupuestoSemanal():null}catch(e){}
+      const pe=n=>formatoPesos(n).replace(/^≈\s*/,"");
+      txt="≈ "+(u.sinEstimar?"al menos ":"")+pe(u.semana);
+      if(lim>0){
+        pasa=u.semana>lim;
+        txt+=" de "+pe(lim)+" · "+(pasa?"Te pasás "+pe(u.semana-lim):"Entra")
+      }else txt+=Semana.viendoProxima()?" la semana que viene":" esta semana"
+    }
+    barra.textContent=txt;
+    barra.classList.toggle("is-pasa",pasa);
+    barra.hidden=!txt
+  }
   p.textContent=t;
   p.hidden=!t;
   if(q){

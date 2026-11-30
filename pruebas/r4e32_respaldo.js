@@ -87,7 +87,7 @@
 
   // R4-32-enlace
   await abrir({ ...PRES(90000) }, "ir=semana-proxima"); await espera(300);
-  const conEnlace = { titulo: (doc().getElementById("planSemanaTitulo") || {}).textContent, prox: ev("Semana.viendoProxima()"), pantalla: (doc().querySelector(".screen.is-active") || {}).id };
+  const conEnlace = { titulo: (doc().getElementById("planSemanaRango") || {}).textContent, prox: ev("Semana.viendoProxima()"), pantalla: (doc().querySelector(".screen.is-active") || {}).id };
   await abrir({ ...PRES(90000) });
   const sinEnlace = { prox: ev("Semana.viendoProxima()"), pantalla: (doc().querySelector(".screen.is-active") || {}).id };
   ok("R4-32-enlace abrir index.html?ir=semana-proxima muestra 'Semana que viene'; sin el parámetro, la app abre como siempre",

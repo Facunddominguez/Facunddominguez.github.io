@@ -20,7 +20,7 @@
   const PRES = l => ({ miPlatoFacil_shoppingBudget_v1: JSON.stringify({ currency: "ARS", limit: l, period: "semana" }) });
   const tocar = async el => { el.click(); await espera(200) };
   const pesos = t => { const m = /\$([\d.]+)/.exec(t || ""); return m ? Number(m[1].replace(/\./g, "")) : null };
-  const armame = () => doc().querySelector("#plan [data-armame]");
+  const armame = () => doc().querySelector("#plan [data-armame]"), armameVisible = () => [...doc().querySelectorAll("#plan [data-armame]")].find(b => b.getClientRects().length); // Ronda 7: con la semana vacía el botón visible es el del estado vacío
   const set = (id, v) => { const e = doc().getElementById(id); e.value = v; e.dispatchEvent(new w.Event("input", { bubbles: true })) };
 
   // Semana vacía: "Armame la semana" es la única acción principal y no hay "Elegir el almuerzo de hoy".
@@ -29,8 +29,8 @@
   // de siempre —hay productos sin precio para completar— con un snapshot donde esos ítems (los 16 de antes y, desde la Etapa 29, también Banana y Naranja, que llevan casi todos los desayunos) pasan a 'categorias' (con su categoría, sin precio), como figuraban antes en los datos.
   ev(`(() => { const sin = new Set(["Frutilla","Kiwi","Arándanos","Mandarina","Pera","Durazno","Uva","Ananá","Ciruela","Melón","Sandía","Mango","Pomelo","Granola","Champiñones","Semillas de chía","Banana","Naranja"]); const q = PRECIOS_SNAPSHOT.items.filter(i => sin.has(i.n)); preciosDataset.data = { ...PRECIOS_SNAPSHOT, items: PRECIOS_SNAPSHOT.items.filter(i => !sin.has(i.n)), categorias: { ...PRECIOS_SNAPSHOT.categorias, ...Object.fromEntries(q.map(i => [i.n, [i.k, i.b]])) } }; preciosDataset.cache = null; refrescarPrecios() })()`);
   ev('openTab("semana")'); await espera(250);
-  const vacioOk = !doc().getElementById("planVacioElegir") && ![...doc().querySelectorAll("#plan button")].some(b => /Elegir el almuerzo de hoy/.test(b.textContent)) && armame().classList.contains("button--primary") && armame().textContent === "Armame la semana";
-  const principales = [...doc().querySelectorAll("#plan > button.button--primary, #plan > .semana-cabeza ~ button.button--primary, #plan .armame-fila > button.button--primary")].filter(b => b.getClientRects().length);
+  const vacioOk = !doc().getElementById("planVacioElegir") && ![...doc().querySelectorAll("#plan button")].some(b => /Elegir el almuerzo de hoy/.test(b.textContent)) && armameVisible().classList.contains("button--primary") && armameVisible().textContent === "Armame la semana";
+  const principales = [...doc().querySelectorAll("#plan button.button--primary")].filter(b => b.getClientRects().length);
   ok("E24-sin-elegir no hay botón 'Elegir el almuerzo de hoy' y Armame la semana es la única acción principal de arriba", vacioOk && principales.length === 1, JSON.stringify({ vacioOk, principales: principales.map(b => b.textContent) }));
 
   // Armar con el botón: el aviso queda con Deshacer y el mismo total que Semana y Compras, pasados más de 10 segundos.
@@ -48,16 +48,18 @@
     JSON.stringify({ avisoDespues: avisoDespues.slice(0, 90), hayDeshacer, totalAviso, totalSemana, totalCompras }));
 
   // Con la semana completa, Armame pasa a ser secundaria (Rehacer semana).
-  ok("E24-boton con la semana completa (28 de 28) el botón pasa a ser secundario y dice 'Rehacer semana'",
-    armame().textContent === "Rehacer semana" && armame().classList.contains("button--soft") && !armame().classList.contains("button--primary"),
+  // Ronda 7 (S-04 y S-05): abajo siempre dice "Armame la semana" (secundario) y "Rehacer semana" está en el menú ⋯.
+  ok("E24-boton con la semana completa (28 de 28) 'Armame la semana' es secundario (y 'Rehacer semana' está en ⋯)",
+    armame().textContent === "Armame la semana" && armame().classList.contains("button--secondary") && !armame().classList.contains("button--primary"),
     armame().textContent + " " + armame().className);
 
   // Separación de al menos 16 px entre la cabecera, los chips de los días y el contenido.
   const rect = s => { const e = doc().querySelector(s); return e && !e.hidden && e.getClientRects().length ? e.getBoundingClientRect() : null };
-  const cab = rect(".semana-cabeza"), arm = rect("#plan [data-armame]"), dias = rect("#planDias"), panel = rect("#currentPlanPanel");
-  const antesDias = [rect("#planObjetivos"), rect("#planSemanaNueva"), rect("#planHint"), arm].filter(Boolean).sort((a, b) => b.bottom - a.bottom)[0];
-  const gaps = { cabArm: arm.top - cab.bottom, antesDias: dias.top - antesDias.bottom, diasPanel: panel.top - dias.bottom };
-  ok("E24-separacion entre la cabecera, los chips de los días y el contenido hay al menos 16 px", Object.values(gaps).every(g => g >= 16 - 0.5), JSON.stringify(gaps));
+  // Ronda 7: cabecera, barra de presupuesto y objetivos, las 7 filas y los dos botones de abajo.
+  const cab = rect(".semana-cabeza"), pie = rect("#planPie"), dias = rect("#planDias");
+  const antesDias = [cab, rect("#planPresupuesto"), rect("#planObjetivos"), rect("#planSemanaNueva")].filter(Boolean).sort((a, b) => b.bottom - a.bottom)[0];
+  const gaps = { antesDias: dias.top - antesDias.bottom, diasPie: pie.top - dias.bottom };
+  ok("E24-separacion entre la cabecera con los objetivos, las filas de los días y los botones de abajo hay aire (6 px arriba y 16 px abajo)", gaps.antesDias >= 6 - 0.5 && gaps.diasPie >= 16 - 0.5, JSON.stringify(gaps));
 
   // Recorrido final: completar 2 precios desde la ficha, cambiar una comida por una más barata y compartir la lista.
   const conPrecio = () => { const m = /Con precio: (\d+) de (\d+)/.exec(texto("planPreciosEstado")); return m ? Number(m[1]) : null };

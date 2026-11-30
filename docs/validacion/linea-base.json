@@ -8,7 +8,7 @@
     "navegador": "Chrome/156.0.8078.73"
   },
   "pruebas": {
-    "total": 1152,
+    "total": 1184,
     "suites": {
       "d01_diseno.js": 13,
       "m01_modo.js": 13,
@@ -97,7 +97,8 @@
       "r6e54_estacion.js": 19,
       "r7e56_sistema.js": 35,
       "r7e57_navegacion.js": 15,
-      "r7e58_hoy.js": 29
+      "r7e58_hoy.js": 29,
+      "r7e59_semana.js": 32
     }
   },
   "claves": [
@@ -1122,8 +1123,8 @@
     }
   },
   "actualizada": {
-    "etapa": 58,
-    "version": "21.2.0",
+    "etapa": 59,
+    "version": "21.3.0",
     "fecha": "2026-11-30"
   }
 }
