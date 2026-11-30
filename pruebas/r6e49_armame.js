@@ -50,7 +50,7 @@
   // Ficha de una comida, ficha de una receta, Registro y modo cocina
   await abrir("2026-11-24", {});
   ev('Comidas.abrirComida("plato", ' + JSON.stringify(A) + ')'); await espera(300);
-  await tocar(doc().querySelector("#comidaPlatoAcciones [data-cook-saved]"), 400);
+  await tocar(doc().querySelector("#comidaBarra [data-cook-saved]"), 400);
   const enFicha = !!$("gustoPregunta");
   ev('Gustos.cerrarPregunta(); Comidas.abrirComida("receta", "recipe_armame6a")'); await espera(300);
   await tocar($("recipeReadCookNow"), 400);

@@ -93,7 +93,7 @@
   ok("C4-4 Agregar a la semana asigna el plato al hueco elegido y Deshacer deja el plan como estaba", detallePlato && asignado4 && !!deshacer4 && localStorage.getItem("miPlatoFacil_plan") === planAntes);
   ev("hoja.cerrar()");
   const cocinadoAntes = guardados().find(x => x.id === idPlato).cooked || 0;
-  await tocar(q('#comidaPlatoAcciones [data-cook-saved="' + idPlato + '"]'));
+  await tocar(q('#comidaBarra [data-cook-saved="' + idPlato + '"]'));
   const prepHoy = JSON.parse(localStorage.getItem("miPlatoFacil_cookingHistory_v1") || "[]").filter(x => x.sourceId === idPlato && x.date === w.Rutina.localTrainingDate(new w.Date())).length === 1;
   const cocinado = (guardados().find(x => x.id === idPlato).cooked || 0) === cocinadoAntes + 1 && /Comiste/.test($("comidaEstado").textContent) && prepHoy;
   const antesCompartir = todo(); let compartido = "";

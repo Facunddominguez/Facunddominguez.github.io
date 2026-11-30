@@ -308,15 +308,9 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"&&ModoCocina.abierto())ModoCocina.pedirPantalla()
 });
-// Las acciones de una receta (Editar, Duplicar, Lo comí…) se ven solo cuando se ve la receta.
+// Las acciones de una receta (Editar, Duplicar, Descontar…) están en ⋯ de la ficha desde la Ronda 7 (R-02) y Lo comí en su barra fija:
+// los botones de siempre quedan en la página, ocultos, porque ⋯ los toca con su misma lógica.
 (()=>{
-  const vista=document.getElementById("recipeReadView"),acciones=document.getElementById("recipeReadAcciones");
-  if(!vista||!acciones)return;
-  const sincronizar=()=>{
-    acciones.hidden=vista.hidden
-  };
-  new MutationObserver(sincronizar).observe(vista,{
-    attributes:true,attributeFilter:["hidden"]
-  });
-  sincronizar()
+  const acciones=document.getElementById("recipeReadAcciones");
+  if(acciones)acciones.hidden=true
 })();

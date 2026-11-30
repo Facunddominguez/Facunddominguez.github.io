@@ -14,7 +14,7 @@ import { HOY } from './r6-escenas.mjs';
 export { HOY };
 const esperar = 'await new Promise(r => setTimeout(r, 250)); ';
 const armarSemana = 'openTab("semana"); await ArmameSemana.correr("todo"); ' + esperar;
-const fichaConPasos = 'openTab("miscomidas"); { const es = Semana.planEntriesFlat().filter(x => x.item); let g = es.length ? es[0].item : (MisPlatos.loadSaved()[0] || IdeasHoja.guardarIdea(data.menuCatalog[0]).item); Comidas.abrirComida("plato", g.id); } ' + esperar;
+const fichaConPasos = 'openTab("miscomidas"); { const idea = data.menuCatalog.find(x => x.pasos && x.pasos.length && x.cantidades && x.cantidades.length); const g = IdeasHoja.guardarIdea(idea).item; Comidas.abrirComida("plato", g.id); } ' + esperar;
 const abrirCocina = 'if (typeof ModoCocina !== "undefined") { const c = document.querySelector("[data-comida-cocinar]"); if (c && !c.hidden) c.click(); } ' + esperar;
 const vaciarHoy = 'for (const s of ["desayuno", "almuerzo", "merienda", "cena"]) Semana.clearSlot("lunes", s); ';
 export const ESCENAS = [

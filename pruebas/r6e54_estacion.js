@@ -36,7 +36,7 @@
   ok("R6-E-02 en la lista: 'Fruta de estación (durazno, damasco o frutilla)' en noviembre", !!frutaNov && /^Fruta de estación \(durazno, damasco o frutilla\)/.test(norm(frutaNov.innerText)), frutaNov ? norm(frutaNov.innerText) : qa("#comprasList .shop-item").map(f => norm(f.innerText)).join(" | "));
   const precioNov = frutaNov && (frutaNov.querySelector(".shop-item__precio") || {}).textContent;
   ev('Comidas.abrirComida("receta", "recipe_estac6b")'); await espera(400);
-  const chips = qa("#recipeReadIngredients .comida-ingrediente").map(b => norm(b.innerText));
+  const chips = qa("#recipeReadIngredients .comida-ingrediente").map(b => norm(b.textContent));
   ok("R6-E-02 en la ficha de la receta: 'Fruta de estación (durazno, damasco o frutilla): 2 unidad'", chips.some(t => /^Fruta de estación \(durazno, damasco o frutilla\):/.test(t)), JSON.stringify(chips));
   ev('openTab("hoy")'); await espera(400);
   const comprar = norm(($("hoyAvisos") || { innerText: "" }).innerText);

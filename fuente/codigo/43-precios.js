@@ -547,7 +547,11 @@ function pintarCostoComida(){
   const p=document.getElementById("comidaCosto");
   if(!p)return;
   const t=comidaActual?textoCostoComida(costoPorPorcion(comidaActual.origen,comidaActual.id)):"";
-  p.textContent=t?t+" · "+fuenteSimplePrecios():"";
+  // Ronda 7 (R-02): el costo va como dato; la fuente de los precios, chica a continuación (el texto completo no cambia).
+  if(t){
+    const f=ce("span","ficha-dato__fuente"," · "+fuenteSimplePrecios());
+    p.replaceChildren(ce("span","ficha-dato__costo",t),f)
+  }else p.textContent="";
   p.hidden=!t
 }
 // v18.8: la fuente en palabras simples para el detalle de una comida ("precios de verdulería y súper · GBA · 4 nov. 2026").
