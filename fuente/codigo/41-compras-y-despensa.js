@@ -83,6 +83,7 @@ document.addEventListener("click",e=>{
   if(d.comprasPeriodoAbrir!==undefined){
     // Ronda 7 (L-01): las 3 opciones de siempre, en una hoja.
     const caja=ce("div","hueco-hoja__acciones"),actual=Compras.periodoActual();
+    caja.append(ce("p","screen__hint","Ahora: del "+Compras.rangoDelPeriodo(actual).replace(" al "," al ")+"."));
     for(const [v,t] of [["esta","Esta semana"],["proxima","La semana que viene"],["dos","Las dos"]]){
       const b=ce("button","button "+(v===actual?"button--primary":"button--secondary"),t);
       b.type="button";

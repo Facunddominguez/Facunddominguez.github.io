@@ -291,13 +291,14 @@ function compraEnteros(nombre,units){
     else if(i.dim==="masa")g+=q*i.factor;
     else return null
   }
-  const e=(datosEnvases().unidadesDeCompra||[]).find(x=>nombreEmpiezaCon(nombre,x.n))||null;
+  // "Cebolla de verdeo" se vende por atado, no por unidad: no entra en el redondeo de la cebolla.
+  const e=/verdeo/i.test(nombre)?null:(((datosEnvases().unidadesDeCompra||[]).find(x=>nombreEmpiezaCon(nombre,x.n)))||null);
   // Una cantidad en gramos de algo que se cuenta por unidad ("Brócoli: 200 g") también se dice entera ("1 cabeza").
   if(!(u>0)&&!(e&&g>0))return null;
   // El peso de una unidad: el de la tabla curada, el de la porción por unidad (un huevo, 55 g) o el de la unidad de compra.
   let pu=pesoUnidadCurado(nombre);
   if(!pu){for(const [n,o] of Object.entries(datosEnvases().pesoPorcion||{}))if(o&&o.unidad&&nombreEmpiezaCon(nombre,n)){pu=o.unidad;break}}
-  if(!pu&&e)pu=e.g;
+  if(!pu&&e)pu=e.pu||e.g;
   let n;
   if(g>0&&!pu)n=Math.ceil(u-1e-9)+1;
   else if(e)n=Math.max(1,Math.ceil((u*(pu||e.g)+g)/e.g-1e-9));
