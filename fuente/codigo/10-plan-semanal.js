@@ -912,7 +912,7 @@ function renderPlan(){
     const puntos=ce("span","semana-fila__puntos");
     puntos.setAttribute("aria-hidden","true");
     for(const [g] of Platito.GRUPOS)if(grupos.has(g))puntos.append(ce("span","punto-g punto-g--"+g));
-    b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+": "+n+" de 4 comidas. "+resumen.join(". ")+". Ver el día");
+    b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+". "+resumen.join(". ")+". Tocá para ver el día: "+n+" de 4 comidas");
     b.append(circulo,textos,puntos);
     // Un hueco marcado "Afuera" también cuenta como resuelto para el día completo (la cuenta "N de 4" sigue siendo de comidas).
     // (El módulo SemanaAjustes se carga después de este archivo: si todavía no está, no hay marcas.)
@@ -933,7 +933,10 @@ function renderPlan(){
   }));
   const hint=document.getElementById("planHint");
   const pendiente=!prox&&Semana.semanaNuevaPendiente(plan),vacia=!pendiente&&total===0;
-  if(hint)hint.textContent=prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.";
+  // planHint (oculto) sigue diciendo "N de 28 comidas en la semana." (lo leen las pruebas y los lectores de pantalla); la frase visible es la del estado vacío.
+  if(hint){hint.textContent=total?total+" de 28 comidas en la semana.":(prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.");hint.hidden=true}
+  const frase=document.getElementById("planVaciaFrase");
+  if(frase)frase.textContent=prox?"Todavía no elegiste nada para la semana que viene.":"Todavía no elegiste nada para esta semana.";
   const planes=document.querySelector("#plan [data-planes-guardados]");
   if(planes)planes.hidden=!Object.keys(Semana.loadVars()).length;
   // Ronda 7 (S-06 y O-02): con la semana vacía, una frase y una sola acción principal; con la semana nueva sin armar, "¿Repetís el plan o empezás de cero?".

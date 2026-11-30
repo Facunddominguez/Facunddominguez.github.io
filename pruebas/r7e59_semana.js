@@ -95,7 +95,7 @@
     await armada();
     ok("R7-S-06 con la semana armada la pregunta no aparece", !visible($("planSemanaNueva")) && !/Repetís el plan/.test(norm($("plan").innerText)), "");
     await abrir({});
-    ok("R7-S-06 con la semana vacía y sin plan anterior hay una frase corta y una sola acción: Armame la semana", visible($("planVacia")) && /^Todavía no elegiste nada para esta semana\.$/.test(norm($("planHint").textContent)) && qa("#plan button").filter(b => visible(b) && H.css(b, "background-color") === H.rgb("#C8442B")).map(b => norm(b.textContent)).join("|") === "Armame la semana", "");
+    ok("R7-S-06 con la semana vacía y sin plan anterior hay una frase corta y una sola acción: Armame la semana", visible($("planVacia")) && /^Todavía no elegiste nada para esta semana\.$/.test(norm($("planVaciaFrase").textContent)) && qa("#plan button").filter(b => visible(b) && H.css(b, "background-color") === H.rgb("#C8442B")).map(b => norm(b.textContent)).join("|") === "Armame la semana", "");
   } catch (e) { H.T.push("FALLA excepción en la batería: " + String(e.stack).split("\n").slice(0, 4).join(" | ")) }
   return H.terminar();
 })()

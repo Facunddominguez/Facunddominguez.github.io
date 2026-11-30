@@ -31,16 +31,16 @@
   const estaAntes = localStorage.getItem("miPlatoFacil_plan"), llenosEsta = llenos();
   const ir = doc().querySelector('#plan [data-semana-vista="1"]');
   if (ir) await tocar(ir);
-  const titulo = doc().getElementById("planSemanaTitulo").textContent, vaciaProx = llenos() === 0;
+  const titulo = doc().getElementById("planSemanaRango").textContent, vaciaProx = llenos() === 0;
   if (armame()) await tocar(armame()); await espera(300);
   const llenosProx = llenos(), estaDespues = localStorage.getItem("miPlatoFacil_plan");
   const prox = JSON.parse(localStorage.getItem("miPlatoFacil_planProxima_v1") || "null");
   const volver = doc().querySelector('#plan [data-semana-vista="0"]');
   if (volver) await tocar(volver);
-  const tituloVuelta = doc().getElementById("planSemanaTitulo").textContent, llenosVuelta = llenos();
+  const tituloVuelta = doc().getElementById("planSemanaRango").textContent, llenosVuelta = llenos();
   const respaldo = JSON.parse(JSON.stringify(ev("completeBackupSnapshot(localStorage)")));
   ok("E25-semana-que-viene se arma la semana que viene sin tocar esta semana, se vuelve y entra al respaldo",
-    llenosEsta === 28 && !!ir && /^Semana que viene/.test(titulo) && vaciaProx && llenosProx === 28 && estaDespues === estaAntes && !!prox && /^\d{4}-\d{2}-\d{2}$/.test(prox.lunes) && !!volver && /^Esta semana/.test(tituloVuelta) && llenosVuelta === 28 && !!respaldo.data.miPlatoFacil_planProxima_v1,
+    llenosEsta === 28 && !!ir && /^Semana que viene/.test(titulo) && vaciaProx && llenosProx === 28 && estaDespues === estaAntes && !!prox && /^\d{4}-\d{2}-\d{2}$/.test(prox.lunes) && !!volver && !/^Semana que viene/.test(tituloVuelta) && llenosVuelta === 28 && !!respaldo.data.miPlatoFacil_planProxima_v1,
     JSON.stringify({ llenosEsta, titulo, vaciaProx, llenosProx, mismoPlan: estaDespues === estaAntes, prox: prox && prox.lunes, tituloVuelta, llenosVuelta }));
 
   // E25-proxima-aislada: mirando la semana que viene, nada de esta semana cambia (plan, porciones, historial, copias fechadas).
@@ -55,7 +55,7 @@
   ev('openTab("semana")'); await espera(200); // volver a esta semana tocando la pestaña: no queda un Deshacer de la otra semana
   const avisoVuelta = doc().getElementById("planAviso").textContent;
   ok("E25-proxima-aislada mirando la semana que viene no cambia nada de esta semana, y al volver no queda un Deshacer de la otra",
-    foto() === antesFoto && !/Deshacer/.test(avisoVuelta) && /^Esta semana/.test(doc().getElementById("planSemanaTitulo").textContent), avisoVuelta);
+    foto() === antesFoto && !/Deshacer/.test(avisoVuelta) && !/^Semana que viene/.test(doc().getElementById("planSemanaRango").textContent), avisoVuelta);
 
   // E25-adopcion: cuando llega su lunes, lo armado pasa a ser el plan y la semana que termina queda en Semanas anteriores.
   const actual = ev("Semana.semanaActual()"), anterior = ev("Semana.lunesAnterior()");

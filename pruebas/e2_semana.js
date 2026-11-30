@@ -248,7 +248,7 @@
   const lunesHoy = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d })(), dom = new Date(lunesHoy); dom.setDate(dom.getDate() + 6);
   const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"], corto = d => d.getDate() + " " + MES[d.getMonth()];
   const chips = [...doc().querySelectorAll("#planDias [data-plan-dia]")];
-  ok("C2-10 \"Esta semana · 26 oct – 1 nov\" y chips de lunes a domingo, todos con las 4 comidas", $("planSemanaTitulo").textContent === "Esta semana · " + corto(lunesHoy) + " – " + corto(dom) && chips.map(c => c.dataset.planDia).join() === DIAS.join() && chips.every(c => /: 4 de 4 comidas$/.test(c.getAttribute("aria-label")) && c.classList.contains("es-completo")) && chips.filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.dataset.planDia).join() === hoy(), $("planSemanaTitulo").textContent);
+  ok("C2-10 (Ronda 7, S-01) \"26 oct – 1 nov\" como etiqueta, \"Tu semana\" y filas de lunes a domingo, todos con las 4 comidas", $("planSemanaRango").textContent === corto(lunesHoy) + " – " + corto(dom) && $("planSemanaTitulo").textContent === "Tu semana" && chips.map(c => c.dataset.planDia).join() === DIAS.join() && chips.every(c => /: 4 de 4 comidas$/.test(c.getAttribute("aria-label")) && c.classList.contains("es-completo")) && chips.filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.dataset.planDia).join() === hoy(), $("planSemanaRango").textContent);
 
   document.getElementById("marcoPrueba").remove();
   localStorage.clear();
