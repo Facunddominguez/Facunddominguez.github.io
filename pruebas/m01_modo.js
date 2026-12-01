@@ -44,10 +44,15 @@
   T.ok("M2 las herramientas avanzadas no se ven en modo simple", readOpen && visibleAdvanced.length === 0, visibleAdvanced.join(", "));
   // M3 Lo esencial sigue a la vista
   const essentials = [];
+  // v21.7.1: el plan de esta prueba es del lunes y "Esta semana" cuenta de hoy al domingo (R6-L-02): de martes a domingo la lista
+  // quedaba vacía y sin Descontar ni Terminé. Se mira en el lunes de la semana, como en M9, y
+  // enseguida se vuelve al día real (el registro de "Lo que comí" de más abajo usa el día de hoy).
+  R6_LUNES(window);
   go("compras"); await wait(20);
   // v15.4: la lista, agregar producto, el interruptor y Terminé de comprar en la vista; Compartir, Copiar y las
   // herramientas de compras en el menú ⋯ (en los dos modos), cada una visible y con sus controles.
   for (const sel of ["#comprasList", "#manualShoppingPanel", "#comprasDescontar", "#comprasBought"]) if (!shown(document.querySelector(sel))) essentials.push(sel);
+  R6_REAL(window);
   const herramientasCompras = async () => {
     let ok = true;
     for (const [herr, sels] of [["realizadas", ["#purchasesPanel", "#purchaseSave", "#purchaseFromList"]], ["presupuesto", ["#shoppingBudgetPanel", "#shoppingBudgetSave"]], ["precios", ["#pricePanel", "#priceForm"]], ["costoReceta", ["#recipeCostPanel", "#recipeCostPrepare"]]]) {
@@ -121,6 +126,8 @@
   const label2 = card.querySelector(".tool-button__label").textContent;
   T.ok("M5 la tarjeta de Configuración activa el modo completo y lo recuerda", inSettings && label1 === "Mostrar herramientas avanzadas: desactivado" && label2 === "Mostrar herramientas avanzadas: activado" && Interfaz.getUiMode() === "completo" && localStorage.getItem(UI_MODE_KEY) === "completo" && document.documentElement.dataset.modo === "completo", label1 + " → " + label2);
   // M6 En modo completo se ve todo otra vez
+  // v21.7.1: la barra de presupuesto solo se ve con la lista llena; el plan es del lunes (R6-L-02), así que desde acá se mira en el lunes.
+  R6_LUNES(window);
   go("compras"); await wait(20);
   // Desde la v15.7 la barra de presupuesto sigue a "Mostrar precios y presupuesto", no al modo: activar las herramientas
   // avanzadas no la enciende; se prende el interruptor de los precios y entonces se ve.

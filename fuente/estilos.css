@@ -4184,3 +4184,8 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #home .tool-button .tool-button__desc,#home .tool-button__desc{font-size:13px}
 .ideas-filtro .filter-chip,.ideas-filtro .filter-row .filter-chip{font-size:13px}
 .shop-item>.filter-chip--danger{flex:0 0 auto;min-width:76px;padding:6px 14px;white-space:nowrap}
+/* v21.7.1: "← Atrás" de la bienvenida, a la izquierda de "Paso N de 4". */
+.bienvenida__arriba{display:flex;align-items:center;gap:12px;min-height:44px}
+.bienvenida__arriba .screen__kicker{margin:0}
+.bienvenida__atras{padding:0 4px;margin-left:-4px;text-decoration:none}
+.bienvenida__atras[hidden]{display:none}

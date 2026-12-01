@@ -72,6 +72,8 @@ pintarBienvenida(){
     p.hidden=bienvenidaIntro?Number(p.dataset.bienvenidaPaso)!==0:Number(p.dataset.bienvenidaPaso)!==bienvenidaPaso
   });
   document.getElementById("bienvenidaPaso").textContent=bienvenidaIntro?"Bienvenida":"Paso "+bienvenidaPaso+" de 4";
+  // v21.7.1: "← Atrás" en toda la bienvenida salvo en la primera tarjeta. Lo elegido se conserva al volver.
+  document.getElementById("bienvenidaAtras").hidden=bienvenidaIntro&&bienvenidaTarjeta===0;
   document.querySelectorAll("#bienvenida [data-bienvenida-tarjeta]").forEach(t=>{
     t.hidden=Number(t.dataset.bienvenidaTarjeta)!==bienvenidaTarjeta+1
   });
@@ -212,7 +214,15 @@ document.getElementById("bienvenida").addEventListener("click",e=>{
   if(!b)return;
   const d=b.dataset;
   try{
-    if(d.bienvenidaTarjetaSig!==undefined){
+    if(d.bienvenidaAtras!==undefined){
+      // Tarjetas: la anterior. Pasos: el anterior; del paso 1 vuelve a la última tarjeta.
+      if(bienvenidaIntro){if(bienvenidaTarjeta>0)bienvenidaTarjeta--}
+      else if(bienvenidaPaso>1)bienvenidaPaso--;
+      else{bienvenidaIntro=true;bienvenidaTarjeta=2}
+      Bienvenida.pintarBienvenida();
+      const foco=document.getElementById("bienvenidaAtras");
+      (foco.hidden?document.getElementById("bienvenidaTarjetaSig"):foco).focus({preventScroll:true})
+    }else if(d.bienvenidaTarjetaSig!==undefined){
       if(bienvenidaTarjeta<2)bienvenidaTarjeta++;else{bienvenidaIntro=false;bienvenidaPaso=1}
       Bienvenida.pintarBienvenida()
     }else if(d.bienvenidaIntroSaltar!==undefined){
