@@ -4,12 +4,11 @@ name: Actualizar precios (SEPA e INDEC)
 # INDEC. Si hay cambios, actualiza datos/precios.json, reconstruye la app y la vuelve a publicar. Si una fuente falla se
 # conserva lo último bueno de esa fuente; si fallan las dos, no toca nada. No usa secretos: solo el token del propio flujo.
 # También se puede correr a mano desde la pestaña "Actions" de GitHub.
-# Desde el 17/11/2026 SEPA y Precios Claros rechazan a los servidores de GitHub (403). Si la variable del repositorio
-# PRECIOS_RUNNER vale "self-hosted", la tarea corre en tu compu (ver docs/precios-desde-tu-compu.md); sin la variable,
-# sigue en los servidores de GitHub como siempre. PRECIOS_FUENTE elige la fuente de SEPA: auto (por omisión), zip o preciosclaros.
+# Desde el 17/11/2026 SEPA y Precios Claros rechazan a los servidores de GitHub (403): mientras siga así, esta tarea termina en
+# falla y deja los precios como estaban (R6-P-03). Para actualizarlos: docs/actualizar-precios-a-mano.md.
 on:
   schedule:
-    - cron: "23 23 * * 2" # martes 20:23 en Argentina: más chances de que tu compu esté prendida
+    - cron: "23 6 * * 2"
   workflow_dispatch:
 
 permissions:
@@ -21,19 +20,14 @@ concurrency:
 
 jobs:
   actualizar:
-    runs-on: ${{ vars.PRECIOS_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
-    env:
-      PRECIOS_FUENTE: ${{ vars.PRECIOS_FUENTE || 'auto' }}
     outputs:
       cambios: ${{ steps.guardar.outputs.cambios }}
     steps:
       - uses: actions/checkout@v5
       - name: Descargar SEPA e INDEC y regenerar los precios
-        run: node herramientas/actualizar-precios.mjs --fuente "$PRECIOS_FUENTE"
+        run: node herramientas/actualizar-precios.mjs
       - name: Comprobar los precios generados (sin red)
         run: node herramientas/actualizar-precios.mjs --verificar
       - name: Reconstruir la app con los datos nuevos
