@@ -14,6 +14,8 @@ export { HOY };
 export const SALIDAS = {};
 export const ANCHOS = {};
 const esperar = 'await new Promise(r => setTimeout(r, 250)); ';
+const armarSemana = 'openTab("semana"); await ArmameSemana.correr("todo"); ' + esperar;
+const ponerPerfil = o => 'localStorage.setItem("miPlatoFacil_perfil_v1", JSON.stringify(' + JSON.stringify({ v: 1, ...o }) + ')); ';
 const esperarMas = 'await new Promise(r => setTimeout(r, 700)); ';
 // Toca "Siguiente" (el botón principal del armado) hasta llegar a la pantalla `id`. Con el código de antes no hace nada.
 const armadoHasta = id => 'if (typeof ArmadoInicial !== "undefined") { for (let n = 0; n < 40 && document.getElementById("bienvenida").dataset.armadoPantalla !== ' + JSON.stringify(id) + '; n++) { if (document.getElementById("bienvenida").dataset.armadoPantalla === "armando") { await new Promise(r => setTimeout(r, 120)); continue } const b = document.getElementById("armadoSiguiente"); if (!b || b.disabled) break; b.click(); await new Promise(r => setTimeout(r, 140)) } } ' + esperarMas;
@@ -30,4 +32,11 @@ export const ESCENAS = [
   { id: 'armado-donde', items: ['D-01'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('donde') },
   { id: 'armado-super', items: ['D-02'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('super') + 'if (typeof ArmadoInicial !== "undefined") { const b = document.querySelector("[data-opcion=\\"cadena:coto\\"]"); if (b) b.click() } ' + esperar },
   { id: 'armado-quienes', items: ['D-03'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('quienes') + 'if (typeof ArmadoInicial !== "undefined") { const b = document.querySelector("[data-opcion=\\"mas:chicos\\"]"); if (b) b.click() } ' + esperar },
+  // Etapa 67 · Qué comidas y qué días
+  { id: 'armado-comidas', items: ['C-01'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('comidas') + 'if (typeof ArmadoInicial !== "undefined") { const b = document.querySelector("[data-opcion=\\"comida:merienda\\"]"); if (b) b.click() } ' + esperar },
+  { id: 'armado-dias', items: ['C-03', 'C-04'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('dias') + 'if (typeof ArmadoInicial !== "undefined") { for (const d of ["dia:sabado", "dia:domingo", "dobles"]) { const b = document.querySelector("[data-opcion=\\"" + d + "\\"]"); if (b) b.click() } } ' + esperar },
+  { id: 'armado-entreno', items: ['C-05'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(2) + armadoHasta('entreno') + 'if (typeof ArmadoInicial !== "undefined") { for (const d of ["entreno:1", "entreno:4"]) { const b = document.querySelector("[data-opcion=\\"" + d + "\\"]"); if (b) b.click() } } ' + esperar },
+  { id: 'semana-sin-planificar', items: ['C-02'], oscuro: true, ir: HOY('2026-10-26') + ponerPerfil({ comidas: ['almuerzo', 'cena'] }) + armarSemana },
+  { id: 'semana-dia-sin-planificar', items: ['C-02', 'C-03'], oscuro: true, ir: HOY('2026-10-26') + ponerPerfil({ comidas: ['almuerzo', 'cena'], dias: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'] }) + armarSemana + '{ const d = document.querySelector("#planDias [data-plan-dia=\\"sabado\\"]"); if (d) d.click() } ' + esperar, medir: '.hoja' },
+  { id: 'semana-dobles', items: ['C-04'], oscuro: true, ir: HOY('2026-10-26') + ponerPerfil({ dobles: true }) + armarSemana },
 ];

@@ -245,6 +245,8 @@ var ArmameSemana=(function(){
       if(!id&&typeof SemanaAjustes!=="undefined"&&SemanaAjustes.afuera(dia,slot))continue;
       // Etapa 51: donde nadie come en casa no hace falta una comida.
       if(!id&&Comensales.nadieEn(dia,slot))continue;
+      // Ronda 8 (C-02): lo que no se planifica (comida o día que no elegiste en el armado) no se llena; si ya tenía algo a mano, ni siquiera "rehacer" lo toca.
+      if(Perfil.sinPlanificar(dia,slot)&&(!id||modo==="todo"))continue;
       if(modo==="todo"||!id||!items.has(id))aFillar.push([dia,slot])
     }
     const salvo=new Set(aFillar.map(([d,s])=>d+"|"+s)),sem=leerSemana(plan,salvo),memo=new Map(),sd=semilla(modo),r=azar(sd);
@@ -271,7 +273,7 @@ var ArmameSemana=(function(){
     };
     const esPoco=pos=>reglas.huecos.includes(pos);
     const porque={favoritas:new Set(),gustadas:new Set(),poco:0,sinPoco:[],repetidas:[],estacion:new Set()};
-    const presupuesto=presupuestoSemanal(),imputados={plato:null,desayuno:null};
+    const presupuesto=presupuestoSemanal(),imputados={plato:null,desayuno:null},cocinaDoble=Perfil.dobles();
     const pool=slot=>slotPool(slot)==="plato"?cp:cd;
     const medianaDe=slot=>{
       const p=slotPool(slot);
@@ -338,6 +340,8 @@ var ArmameSemana=(function(){
         if(meta){const v=costo(c,dia,slot);if(v>meta)puntos-=1.5*(v/meta-1)}
         // Etapa 49: prefiere tus favoritas, las comidas con "Sí" y las que más comiste; baja lo que tiene más "No" que "Sí".
         if(esFavorita(c))puntos+=4;
+        // Ronda 8 (C-04): para cocinar una vez y comer dos días, la cena prefiere las recetas que rinden para dos días.
+        if(cocinaDoble&&slot==="cena"&&c.idea&&Array.isArray(c.idea.etiquetas)&&c.idea.etiquetas.includes("rinde para dos días"))puntos+=1.5;
         puntos+=1.5*Gustos.puntaje(c.k,gustos)+0.5*Math.min(4,veces.get(c.k)||0);
         // v20.11 (R6-E-04): desempate por frutas y verduras de estación. Solo entre opciones casi iguales (a 0,05 puntos o
         // menos) gana la que tiene más cosas de estación; si no, manda el puntaje, como siempre.
@@ -351,7 +355,9 @@ var ArmameSemana=(function(){
       asignadas.set(pos,mejor);
       gastado+=costo(mejor,dia,slot);
       // Cociná doble: la cena de hoy es el almuerzo de mañana.
-      if(slot==="cena"&&r()<0.3){
+      // Ronda 8 (C-04): con "Cociná una vez, comé dos días" prendido, la cena de cada día pasa sola a ser el almuerzo de mañana (con la marca "Sobra de…")
+      // cuando los dos huecos se planifican; apagado, queda el 30 % de siempre.
+      if(slot==="cena"&&(cocinaDoble||r()<0.3)){
         const i=DAYS.findIndex(d=>d[0]===dia),sig=DAYS[i+1]&&DAYS[i+1][0],p2=sig&&sig+"|almuerzo";
         if(p2&&salvo.has(p2)&&!asignadas.has(p2)&&valido(mejor,sig,"almuerzo",p2)){
           const d2=diaDeRutinaDe(sig),ok=!(mejor.tipo==="mia"&&mejor.item&&mejor.item.state&&mejor.item.state.day&&d2&&mejor.item.state.day!==d2);
@@ -432,7 +438,7 @@ var ArmameSemana=(function(){
     const sinObjetivo=GRUPOS_META.filter(g=>metas[g]&&contarGrupo(g)<metas[g]).map(g=>({g,n:contarGrupo(g),meta:metas[g]}));
     const resultado={modo,plan,asignadas:[...asignadas].map(([pos,c])=>({dia:pos.split("|")[0],slot:pos.split("|")[1],cand:c})),huecos:aFillar.length,
       llenos:asignadas.size,costo:Math.round(total),presupuesto:presupuesto===null?null:Math.round(presupuesto),pasado:!!(presupuesto&&hayPrecios&&total>presupuesto),
-      sinPrecios:!!(presupuesto&&!hayPrecios),dobles,reutilizados,cambios,usoDespensa:usoDespensa.size,sinObjetivo,
+      sinPrecios:!!(presupuesto&&!hayPrecios),dobles,marcarSobra:cocinaDoble,reutilizados,cambios,usoDespensa:usoDespensa.size,sinObjetivo,
       porque:{favoritas:[...porque.favoritas],gustadas:[...porque.gustadas],poco:porque.poco,sinPoco:porque.sinPoco,repetidas:porque.repetidas,minutos:reglas.minutos,estacion:[...porque.estacion],temporada:typeof Estacion!=="undefined"?Estacion.temporada():null}};
     return resultado
   }
@@ -440,7 +446,7 @@ var ArmameSemana=(function(){
   function aplicar(res){
     const antes={plan:loadPlan(),porciones:Semana.loadPlanPortions()},saved=MisPlatos.loadSaved(),nuevos=[],porSig=new Map(saved.map(x=>[x.sig||x.text,x])),plan=JSON.parse(JSON.stringify(antes.plan));
     for(const [dia] of DAYS)if(!plan[dia])plan[dia]={desayuno:null,merienda:null,almuerzo:null,cena:null};
-    if(res.modo==="todo")for(const [dia] of DAYS)for(const [slot] of SLOTS)plan[dia][slot]=null;
+    if(res.modo==="todo")for(const [dia] of DAYS)for(const [slot] of SLOTS)if(Perfil.planifica(dia,slot))plan[dia][slot]=null;
     const idDe=(c,dia)=>{
       if(c.item)return c.item.id;
       const snap=c.estado?snapDeEstado(c.estado,c.idea?c.idea.text:null):IdeasHoja.ideaComoGuardada(c.idea,diaDeRutinaDe(dia)||"Día libre"),igual=porSig.get(snap.sig||snap.text);
@@ -453,6 +459,10 @@ var ArmameSemana=(function(){
     if(nuevos.length&&!MisPlatos.persistSaved(nuevos.reverse().concat(saved)))throw Error("No se pudo guardar (falta de espacio u otro error).");
     if(!Semana.persistPlan(plan))throw Error(errorDelPlan||"No se pudo guardar el plan.");
     Semana.prunePlanPortions(antes.plan,plan);
+    // Ronda 8 (C-04): cada cena que pasó a ser el almuerzo de mañana lleva la marca "Sobra de…" (la misma que "Que sobre para mañana").
+    if(res.marcarSobra&&res.dobles&&res.dobles.length){
+      try{SemanaAjustes.cambiar(x=>{for(const d of res.dobles){x.sobra[d.a+"|almuerzo"]=d.de+"|cena";delete x.afuera[d.a+"|almuerzo"]}})}catch(e){}
+    }
     const texto=res.modo==="todo"?"Armaste la semana entera":"Completaste "+res.llenos+" huecos";
     Semana.logPlanChange("Armame la semana: "+res.llenos+" comidas"+(res.costo?" (≈ $"+res.costo.toLocaleString("es-AR")+")":""));
     deshacerPlan={texto,plan:antes.plan,porciones:antes.porciones};
@@ -546,21 +556,22 @@ var ArmameSemana=(function(){
   function avisoDetalle(res){
     return detalleDe(conTotalDeAhora(res))
   }
+  // Los huecos vacíos que se planifican (lo que no se planifica no cuenta: se ve "Sin planificar").
   function huecosVacios(){
     const plan=loadPlan(),ids=new Set(MisPlatos.loadSaved().map(x=>x.id));
     let n=0;
-    for(const [dia] of DAYS)for(const [slot] of SLOTS)if(!ids.has((plan[dia]||{})[slot]))n++;
+    for(const [dia] of DAYS)for(const [slot] of SLOTS)if(Perfil.planifica(dia,slot)&&!ids.has((plan[dia]||{})[slot]))n++;
     return n
   }
   function abrir(){
     const vacios=huecosVacios();
     // Con la semana vacía no hay nada que elegir: se arma directo (con Deshacer).
-    if(vacios===DAYS.length*SLOTS.length){correr("vacios");return}
+    if(vacios===Perfil.cuantasPlanifica()){correr("vacios");return}
     const caja=ce("div","armame-hoja");
     caja.append(ce("p","screen__hint",presupuestoSemanal()?"Armo la semana sin pasarme de tu presupuesto.":"Armo la semana con tus comidas e ideas."));
     const acc=ce("div","hueco-hoja__acciones");
     if(vacios>0)acc.append(botonHoja("Completar los "+vacios+" huecos vacíos","button--primary",{armameModo:"vacios"}));
-    if(vacios<28)acc.append(botonHoja("Rehacer la semana entera",vacios>0?"button--soft":"button--primary",{armameModo:"todo"}));
+    if(vacios<Perfil.cuantasPlanifica())acc.append(botonHoja("Rehacer la semana entera",vacios>0?"button--soft":"button--primary",{armameModo:"todo"}));
     caja.append(acc);
     huecoAbierto=null;
     hoja.abrir({titulo:"Armame la semana",contenido:[caja],botones:[],foco:false})

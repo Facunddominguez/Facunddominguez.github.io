@@ -842,9 +842,11 @@ function crearHueco(dia,slot,it,porciones){
         texto.append(ce("span","hueco__plato",SemanaAjustes.textoAfuera(dia,slot)));
         b.setAttribute("aria-label",Semana.nombreDelHueco(dia,slot)+": comemos afuera. Cambiar o quitar")
       }else{
-        const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(dia,slot);
-        texto.append(ce("span","hueco__plato"+(nadie?"":" is-empty"),nadie?"Nadie come en casa":"Sin elegir"));
-        b.setAttribute("aria-label","Elegir "+Semana.nombreDelHueco(dia,slot).toLowerCase())
+        const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(dia,slot),sinPlan=!nadie&&typeof Perfil!=="undefined"&&Perfil.sinPlanificar(dia,slot);
+        texto.append(ce("span","hueco__plato"+(nadie?"":" is-empty")+(sinPlan?" is-sinplan":""),nadie?"Nadie come en casa":sinPlan?"Sin planificar":"Sin elegir"));
+        if(sinPlan)b.classList.add("hueco--sinplan");
+        // Ronda 8 (C-02): una comida que no planificás se puede llenar a mano igual.
+        b.setAttribute("aria-label",(sinPlan?"Sin planificar. Elegir ":"Elegir ")+Semana.nombreDelHueco(dia,slot).toLowerCase())
       }
     }
     b.append(texto,ce("span","hueco__accion",it||b.classList.contains("hueco--afuera")?"›":"Elegir"));
@@ -894,7 +896,7 @@ function renderPlan(){
         let afuera="";
         try{afuera=SemanaAjustes.textoAfuera(key,slot)}catch(e){}
         if(afuera){txt=afuera;clase+=" is-afuera"}
-        else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":"Sin elegir";clase+=" is-vacio"}
+        else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":(typeof Perfil!=="undefined"&&Perfil.sinPlanificar(key,slot))?"Sin planificar":"Sin elegir";clase+=" is-vacio"+(txt==="Sin planificar"?" is-sinplan":"")}
       }
       const l=ce("span",clase,txt);
       textos.append(l);
@@ -919,7 +921,9 @@ function renderPlan(){
     let afuera=0;
     try{afuera=SLOTS.filter(([sl])=>!(plan[key]&&plan[key][sl])&&SemanaAjustes.afuera(key,sl)).length}catch(e){}
     total+=afuera;
-    if(n+afuera>=4)b.classList.add("es-completo");
+    // Ronda 8 (C-02): el día está completo cuando está todo lo que se planifica (lo que no se planifica no hace falta).
+    const restantes=SLOTS.filter(([sl])=>!(plan[key]&&plan[key][sl]&&byId.has(plan[key][sl]))&&!(typeof SemanaAjustes!=="undefined"&&SemanaAjustes.afuera(key,sl))&&(typeof Perfil==="undefined"||Perfil.planifica(key,sl))).length;
+    if(n+afuera>0&&restantes===0)b.classList.add("es-completo");
     return b
   });
   document.getElementById("planDias").replaceChildren(...chips);

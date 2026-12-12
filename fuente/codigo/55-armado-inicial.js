@@ -62,6 +62,7 @@ volverALaFoto(f){
   for(const [k,v] of Object.entries(f))localStorage.setItem(k,v)
 },
 abrir(){
+  ArmadoInicial.aviso="";
   ArmadoInicial.b=ArmadoInicial.desdeActual();
   ArmadoInicial.confirmadas=new Set();
   ArmadoInicial.previo=null;
@@ -173,6 +174,7 @@ pintarPie(){
 },
 ir(delta){
   const A=ArmadoInicial,n=A.activas().length;
+  A.aviso="";
   A.i=Math.max(0,Math.min(n-1,A.i+delta));
   A.pintar()
 },
@@ -377,6 +379,80 @@ ArmadoInicial.registrar({
     if(!["menos","mas"].includes(k)||!["adultos","chicos"].includes(id))return false;
     const min=id==="adultos"?1:0;
     b[id]=Math.max(min,Math.min(8,b[id]+(k==="mas"?1:-1)));
+    return "zona"
+  }
+});
+// Qué comidas se planifican (C-01): al menos una. Lo que no se elige queda "Sin planificar" y se puede llenar a mano.
+ArmadoInicial.COMIDAS_INFO=[["desayuno","Desayuno","rápido y repetible"],["almuerzo","Almuerzo","va bien con sobras"],["merienda","Merienda","algo liviano"],["cena","Cena","el plato fuerte"]];
+ArmadoInicial.DIAS_INFO=[["lunes","Lunes"],["martes","Martes"],["miercoles","Miércoles"],["jueves","Jueves"],["viernes","Viernes"],["sabado","Sábado"],["domingo","Domingo"]];
+ArmadoInicial.registrar({
+  id:"comidas",titulo:"¿Qué comidas planificás?",ayuda:"Las que no elijas quedan sin planificar: las podés llenar a mano cuando quieras.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.COMIDAS_INFO.map(([id,nombre,ayuda])=>A.tarjetaOpcion(nombre,ayuda,b.comidas.includes(id),"comida:"+id)),"armado__opciones");
+    if(A.aviso){
+      const p=ce("p","armado__ayuda armado__aviso",A.aviso);
+      p.setAttribute("role","status");
+      caja.append(p)
+    }
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="comida"||!A.COMIDAS_INFO.some(c=>c[0]===v))return false;
+    A.aviso="";
+    if(b.comidas.includes(v)){
+      if(b.comidas.length===1)A.aviso="Tiene que quedar al menos una comida.";
+      else b.comidas=b.comidas.filter(x=>x!==v)
+    }else b.comidas=A.COMIDAS_INFO.map(c=>c[0]).filter(x=>x===v||b.comidas.includes(x));
+    boton.dataset.foco="comida-"+v;
+    return "zona"
+  }
+});
+// Qué días se cocina en casa (C-03) y "Cociná una vez, comé dos días" (C-04, apagado de entrada).
+ArmadoInicial.registrar({
+  id:"dias",titulo:"¿Qué días cocinás?",ayuda:"Los días que no elijas quedan sin planificar.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.DIAS_INFO.map(([id,nombre])=>A.chip(nombre,b.dias.includes(id),"dia:"+id)));
+    const n=b.dias.length,cuenta=ce("p","armado__porciones","Planificás "+n+(n===1?" día":" días"));
+    cuenta.setAttribute("aria-live","polite");
+    caja.append(cuenta);
+    const dobles=A.tarjetaOpcion("Cociná una vez, comé dos días","La cena de un día es el almuerzo del siguiente: cocinás menos y las sobras no se pierden.",b.dobles,"dobles");
+    dobles.removeAttribute("aria-pressed");
+    dobles.setAttribute("role","switch");
+    dobles.setAttribute("aria-checked",String(!!b.dobles));
+    caja.append(dobles);
+    if(A.aviso){
+      const p=ce("p","armado__ayuda armado__aviso",A.aviso);
+      p.setAttribute("role","status");
+      caja.append(p)
+    }
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    A.aviso="";
+    if(k==="dobles")b.dobles=!b.dobles;
+    else if(k==="dia"&&A.DIAS_INFO.some(d=>d[0]===v)){
+      if(b.dias.includes(v)){
+        if(b.dias.length===1)A.aviso="Tiene que quedar al menos un día.";
+        else b.dias=b.dias.filter(x=>x!==v)
+      }else b.dias=A.DIAS_INFO.map(d=>d[0]).filter(x=>x===v||b.dias.includes(x))
+    }else return false;
+    return "zona"
+  }
+});
+// Qué días se entrena (C-05, opcional): la rutina de siempre (miPlatoFacil_trainingWeek), con el número de día de JavaScript (lunes 1 … domingo 0).
+ArmadoInicial.DIAS_ENTRENO=[[1,"Lunes"],[2,"Martes"],[3,"Miércoles"],[4,"Jueves"],[5,"Viernes"],[6,"Sábado"],[0,"Domingo"]];
+ArmadoInicial.registrar({
+  id:"entreno",titulo:"¿Qué días entrenás?",ayuda:"Es opcional: así sé qué comidas sugerirte cada día.",opcional:true,
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.DIAS_ENTRENO.map(([n,nombre])=>A.chip(nombre,b.entreno.includes(n),"entreno:"+n)))
+  },
+  click(boton,b){
+    const [k,v]=String(boton.dataset.opcion||"").split(":"),n=Number(v);
+    if(k!=="entreno"||!ArmadoInicial.DIAS_ENTRENO.some(d=>d[0]===n))return false;
+    b.entreno=b.entreno.includes(n)?b.entreno.filter(x=>x!==n):[...b.entreno,n];
     return "zona"
   }
 });

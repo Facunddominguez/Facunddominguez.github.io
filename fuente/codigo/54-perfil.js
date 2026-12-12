@@ -58,6 +58,19 @@ planifica(dia,slot){
   const p=Perfil.leer();
   return !p||(p.comidas.includes(slot)&&p.dias.includes(dia))
 },
+// ¿Un hueco vacío está "Sin planificar" (su comida o su día no se planifican)? Se puede llenar a mano igual.
+sinPlanificar(dia,slot){
+  return !Perfil.planifica(dia,slot)
+},
+// Cuántas comidas se planifican por semana (28 sin perfil).
+cuantasPlanifica(){
+  const p=Perfil.leer();
+  return p?p.comidas.length*p.dias.length:28
+},
+dobles(){
+  const p=Perfil.leer();
+  return !!p&&p.dobles
+},
 // Los equipos de la cocina: sin perfil, todos.
 equipos(){
   const p=Perfil.leer();

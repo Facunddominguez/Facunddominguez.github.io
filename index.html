@@ -4222,7 +4222,7 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__grupo-titulo{margin:6px 0 0;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;color:var(--tinta)}
 .armado__chips{display:flex;flex-wrap:wrap;gap:10px}
 .armado__chip{min-height:48px;padding:10px 18px;border:1.5px solid var(--linea);border-radius:24px;background:var(--superficie);color:var(--tinta);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
-.armado__chip[aria-pressed="true"],.armado__opcion[aria-pressed="true"]{border-color:var(--accion);background:var(--accion-suave);color:var(--tinta)}
+.armado__chip[aria-pressed="true"],.armado__opcion[aria-pressed="true"],.armado__opcion[aria-checked="true"]{border-color:var(--accion);background:var(--accion-suave);color:var(--tinta)}
 .armado__opciones{display:grid;gap:10px}
 .armado__opcion{display:grid;gap:2px;min-height:64px;padding:12px 16px;border:1.5px solid var(--linea);border-radius:18px;background:var(--superficie);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
 .armado__opcion-titulo{font-size:17px;font-weight:700}
@@ -4233,6 +4233,9 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__paso-boton{width:48px;height:48px;border:1.5px solid var(--tinta);border-radius:50%;background:transparent;color:var(--tinta);font:inherit;font-size:26px;line-height:1;cursor:pointer}
 .armado__paso-boton:disabled{opacity:.4;cursor:default}
 .armado__porciones{margin:4px 0 0;font-family:var(--serif);font-weight:700;font-size:21px;color:var(--tinta)}
+/* Etapa 67: aviso de la pantalla y comidas sin planificar (se ven en gris y se pueden llenar a mano). */
+.armado__aviso{margin:0;color:var(--on-nota)}
+.hueco__plato.is-sinplan,.semana-fila__comidas .is-sinplan,.today-row__plate.is-sinplan{color:var(--secundario);font-style:italic}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/></symbol><symbol id="i-semana" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6.2l1.4 1.4L7 5.2M3.5 12.2l1.4 1.4L7 11.2M3.5 18.2l1.4 1.4L7 17.2"/></symbol><symbol id="i-recetas" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.500.5 8 2 1.500-1.500 4-2 8-2v-13c-4 0-6.500.5-8 2z"/><path d="M12 6.500v13"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-compartir" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.200 10.800l7.600-3.600M8.200 13.200l7.600 3.600"/></symbol><symbol id="i-puntos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="19" cy="12" r="1.300"/></symbol><symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-olla" viewBox="0 0 24 24"><path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2.500 11h19M9 7.500c0-1 1-1.500 1-2.500M14 7.500c0-1 1-1.500 1-2.500"/></symbol><symbol id="i-dado" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"/></symbol><symbol id="i-heladera" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M6 10h12M9 6.500v1.500M9 13v3"/></symbol><symbol id="i-registro" viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-plata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.500 9.200c-.5-.8-1.400-1.200-2.500-1.200-1.400 0-2.500.7-2.500 1.800 0 2.700 5 1.400 5 4.200 0 1.100-1.100 1.900-2.500 1.900-1.200 0-2.100-.5-2.600-1.400M12 6.500v11"/></symbol><symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.200v.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.01"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol><symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></symbol><symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6.500 8v8M17.500 8v8M3.500 10v4M20.500 10v4M6.500 12h11"/></symbol><symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-datos" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol><symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></symbol><symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 3l1.800 5.200L18 10l-5.200 1.800L11 17l-1.800-5.200L4 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/></symbol><symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.200"/></symbol><symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17v.01"/></symbol><symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2.500l2 11h10l2-8H7"/><circle cx="9.500" cy="19" r="1.300"/><circle cx="17" cy="19" r="1.300"/></symbol><symbol id="i-caja" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v10l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v10"/></symbol><symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-basura" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13"/></symbol><symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.500 19c.5-3.500 3-5.500 5.500-5.500s5 2 5.500 5.500"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 13.600c2.300 0 3.700 1.800 4 4.400"/></symbol><symbol id="i-objetivo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-descanso" viewBox="0 0 24 24"><path d="M5 18c8 1 14-5 14-13C11 5 5 10 5 18z"/><path d="M5 18l8-8"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol><symbol id="i-prohibido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 3.500h10l4 4v13H5z"/><path d="M9 12h6M9 16h6"/></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-4"/></symbol></svg><div class="app-shell"><header class="app-header"><div class="app-header__row"><div class="brand"><div><h1 class="brand__title" aria-label="Mi Plato Fácil"><span class="wordmark-mi">mi</span> plato <span class="wordmark-facil">fácil</span></h1></div></div><button class="home-button" id="homeTop" type="button">Inicio</button><button type="button" class="redondo" id="masBoton" data-section-tab="mas" aria-label="Más" title="Más"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button></div></header><main id="appMain">
 <section class="screen card is-active" id="home"><div class="hoy-cabeza"><p class="screen__kicker">Hoy</p><div class="today__entreno" id="todayEntreno"></div></div><h2 class="screen__title">Hoy</h2><p class="today__costo" id="todayCosto" hidden></p><p class="screen__hint"></p><div class="today" id="todayPanel"><p class="today__primera" id="todayPrimera" hidden></p><div class="today__rows" id="todayRows"></div><div class="hoy-avisos" id="hoyAvisos" hidden></div><p class="screen__hint today__status" id="todayStatus" aria-live="polite"></p><p class="respaldo-aviso" id="todayRespaldo" hidden></p></div><div class="hoy-otra"><button class="button button--text" type="button" id="hoyOtraIdea">¿Otra idea para hoy?</button></div>
@@ -7478,9 +7481,10 @@ function crearHueco(dia,slot,it,porciones){
         texto.append(ce("span","hueco__plato",SemanaAjustes.textoAfuera(dia,slot)));
         b.setAttribute("aria-label",Semana.nombreDelHueco(dia,slot)+": comemos afuera. Cambiar o quitar")
       }else{
-        const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(dia,slot);
-        texto.append(ce("span","hueco__plato"+(nadie?"":" is-empty"),nadie?"Nadie come en casa":"Sin elegir"));
-        b.setAttribute("aria-label","Elegir "+Semana.nombreDelHueco(dia,slot).toLowerCase())
+        const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(dia,slot),sinPlan=!nadie&&typeof Perfil!=="undefined"&&Perfil.sinPlanificar(dia,slot);
+        texto.append(ce("span","hueco__plato"+(nadie?"":" is-empty")+(sinPlan?" is-sinplan":""),nadie?"Nadie come en casa":sinPlan?"Sin planificar":"Sin elegir"));
+        if(sinPlan)b.classList.add("hueco--sinplan");
+        b.setAttribute("aria-label",(sinPlan?"Sin planificar. Elegir ":"Elegir ")+Semana.nombreDelHueco(dia,slot).toLowerCase())
       }
     }
     b.append(texto,ce("span","hueco__accion",it||b.classList.contains("hueco--afuera")?"›":"Elegir"));
@@ -7525,7 +7529,7 @@ function renderPlan(){
         let afuera="";
         try{afuera=SemanaAjustes.textoAfuera(key,slot)}catch(e){}
         if(afuera){txt=afuera;clase+=" is-afuera"}
-        else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":"Sin elegir";clase+=" is-vacio"}
+        else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":(typeof Perfil!=="undefined"&&Perfil.sinPlanificar(key,slot))?"Sin planificar":"Sin elegir";clase+=" is-vacio"+(txt==="Sin planificar"?" is-sinplan":"")}
       }
       const l=ce("span",clase,txt);
       textos.append(l);
@@ -7548,7 +7552,8 @@ function renderPlan(){
     let afuera=0;
     try{afuera=SLOTS.filter(([sl])=>!(plan[key]&&plan[key][sl])&&SemanaAjustes.afuera(key,sl)).length}catch(e){}
     total+=afuera;
-    if(n+afuera>=4)b.classList.add("es-completo");
+    const restantes=SLOTS.filter(([sl])=>!(plan[key]&&plan[key][sl]&&byId.has(plan[key][sl]))&&!(typeof SemanaAjustes!=="undefined"&&SemanaAjustes.afuera(key,sl))&&(typeof Perfil==="undefined"||Perfil.planifica(key,sl))).length;
+    if(n+afuera>0&&restantes===0)b.classList.add("es-completo");
     return b
   });
   document.getElementById("planDias").replaceChildren(...chips);
@@ -12600,6 +12605,9 @@ tituloDelDia(){
   try{t=Rutina.trainingDayForDate(new Date())}catch(e){}
   return t===true?"Hoy entrenás.":t===false?"Día de descanso.":"¿Entrenás hoy?"
 },
+textoVacio(day,slot){
+  return typeof Perfil!=="undefined"&&Perfil.sinPlanificar(day,slot)?"Sin planificar":"Sin elegir"
+},
 slotPorHora(fecha){
   const m=fecha.getHours()*60+fecha.getMinutes();
   return m<630?"desayuno":m<900?"almuerzo":m<1140?"merienda":"cena"
@@ -12608,7 +12616,7 @@ slotAhora(day,plan,byId,fecha){
   const orden=["desayuno","almuerzo","merienda","cena"],ini=orden.indexOf(Hoy.slotPorHora(fecha));
   const pendiente=s=>{
     const it=plan[day]&&plan[day][s]?byId.get(plan[day][s]):null;
-    if(!it)return true;
+    if(!it)return !(typeof Perfil!=="undefined"&&Perfil.sinPlanificar(day,s));
     return !eatenToday(it,s)&&!(typeof Comensales!=="undefined"&&Comensales.nadieEn(day,s))
   };
   for(let k=0;k<orden.length;k++){
@@ -12675,7 +12683,7 @@ function filaHoyAntes(day,slot,plan,byId,esHoy,primera,principal){
   let textoAfuera="";
   if(!it)try{textoAfuera=SemanaAjustes.textoAfuera(day,slot)}catch(e){}
   const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(day,slot);
-  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty"),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty"),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":Hoy.textoVacio(day,slot))));
   let action=null;
   if(!it){
     action=ce("button","button "+((primera&&slot==="almuerzo")||principal===slot?"button--primary":"button--soft"),"Elegir");
@@ -12713,7 +12721,7 @@ function filaHoy(day,slot,plan,byId,esHoy,primera,principal){
   const circulo=ce("span","today-row__circulo"+(comido?" is-hecho":""));
   circulo.setAttribute("aria-hidden","true");
   if(comido)circulo.innerHTML=Iconos.svg("check","ico--sm");
-  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty")+(comido?" is-tachado":""),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty")+(comido?" is-tachado":""),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":Hoy.textoVacio(day,slot))));
   const texto=ce("span","today-row__texto");
   texto.append(ce("span","today-row__slot",label),plato);
   if(it){
@@ -12742,7 +12750,7 @@ function tarjetaAhora(day,slot,plan,byId,principalSiempre){
   let textoAfuera="";
   if(!it)try{textoAfuera=SemanaAjustes.textoAfuera(day,slot)}catch(e){}
   if(!it){
-    card.append(ce("p","nombre-comida ahora__nombre"+(textoAfuera||nadie?"":" is-empty"),textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+    card.append(ce("p","nombre-comida ahora__nombre"+(textoAfuera||nadie?"":" is-empty"),textoAfuera||(nadie?"Nadie come en casa":Hoy.textoVacio(day,slot))));
     const ac=ce("div","ahora__acciones");
     if(!nadie){
       const el=ce("button","button button--primary","Elegir");
@@ -17315,6 +17323,7 @@ var ArmameSemana=(function(){
       const id=(plan[dia]||{})[slot];
       if(!id&&typeof SemanaAjustes!=="undefined"&&SemanaAjustes.afuera(dia,slot))continue;
       if(!id&&Comensales.nadieEn(dia,slot))continue;
+      if(Perfil.sinPlanificar(dia,slot)&&(!id||modo==="todo"))continue;
       if(modo==="todo"||!id||!items.has(id))aFillar.push([dia,slot])
     }
     const salvo=new Set(aFillar.map(([d,s])=>d+"|"+s)),sem=leerSemana(plan,salvo),memo=new Map(),sd=semilla(modo),r=azar(sd);
@@ -17338,7 +17347,7 @@ var ArmameSemana=(function(){
     };
     const esPoco=pos=>reglas.huecos.includes(pos);
     const porque={favoritas:new Set(),gustadas:new Set(),poco:0,sinPoco:[],repetidas:[],estacion:new Set()};
-    const presupuesto=presupuestoSemanal(),imputados={plato:null,desayuno:null};
+    const presupuesto=presupuestoSemanal(),imputados={plato:null,desayuno:null},cocinaDoble=Perfil.dobles();
     const pool=slot=>slotPool(slot)==="plato"?cp:cd;
     const medianaDe=slot=>{
       const p=slotPool(slot);
@@ -17396,6 +17405,7 @@ var ArmameSemana=(function(){
         for(const g of gruposDe(c))if(metas[g]&&faltaGrupo[g]>0)puntos+=3;
         if(meta){const v=costo(c,dia,slot);if(v>meta)puntos-=1.5*(v/meta-1)}
         if(esFavorita(c))puntos+=4;
+        if(cocinaDoble&&slot==="cena"&&c.idea&&Array.isArray(c.idea.etiquetas)&&c.idea.etiquetas.includes("rinde para dos días"))puntos+=1.5;
         puntos+=1.5*Gustos.puntaje(c.k,gustos)+0.5*Math.min(4,veces.get(c.k)||0);
         const est=typeof Estacion!=="undefined"?Math.min(2,Estacion.deLista(c.ings).length):0;
         if(puntos>mejorPuntos+0.05||(puntos>mejorPuntos-0.05&&(est!==mejorEst?est>mejorEst:puntos>mejorPuntos))){mejor=c;mejorPuntos=puntos;mejorEst=est}
@@ -17406,7 +17416,7 @@ var ArmameSemana=(function(){
       sumar(sem,pos,mejor,1);
       asignadas.set(pos,mejor);
       gastado+=costo(mejor,dia,slot);
-      if(slot==="cena"&&r()<0.3){
+      if(slot==="cena"&&(cocinaDoble||r()<0.3)){
         const i=DAYS.findIndex(d=>d[0]===dia),sig=DAYS[i+1]&&DAYS[i+1][0],p2=sig&&sig+"|almuerzo";
         if(p2&&salvo.has(p2)&&!asignadas.has(p2)&&valido(mejor,sig,"almuerzo",p2)){
           const d2=diaDeRutinaDe(sig),ok=!(mejor.tipo==="mia"&&mejor.item&&mejor.item.state&&mejor.item.state.day&&d2&&mejor.item.state.day!==d2);
@@ -17482,14 +17492,14 @@ var ArmameSemana=(function(){
     const sinObjetivo=GRUPOS_META.filter(g=>metas[g]&&contarGrupo(g)<metas[g]).map(g=>({g,n:contarGrupo(g),meta:metas[g]}));
     const resultado={modo,plan,asignadas:[...asignadas].map(([pos,c])=>({dia:pos.split("|")[0],slot:pos.split("|")[1],cand:c})),huecos:aFillar.length,
       llenos:asignadas.size,costo:Math.round(total),presupuesto:presupuesto===null?null:Math.round(presupuesto),pasado:!!(presupuesto&&hayPrecios&&total>presupuesto),
-      sinPrecios:!!(presupuesto&&!hayPrecios),dobles,reutilizados,cambios,usoDespensa:usoDespensa.size,sinObjetivo,
+      sinPrecios:!!(presupuesto&&!hayPrecios),dobles,marcarSobra:cocinaDoble,reutilizados,cambios,usoDespensa:usoDespensa.size,sinObjetivo,
       porque:{favoritas:[...porque.favoritas],gustadas:[...porque.gustadas],poco:porque.poco,sinPoco:porque.sinPoco,repetidas:porque.repetidas,minutos:reglas.minutos,estacion:[...porque.estacion],temporada:typeof Estacion!=="undefined"?Estacion.temporada():null}};
     return resultado
   }
   function aplicar(res){
     const antes={plan:loadPlan(),porciones:Semana.loadPlanPortions()},saved=MisPlatos.loadSaved(),nuevos=[],porSig=new Map(saved.map(x=>[x.sig||x.text,x])),plan=JSON.parse(JSON.stringify(antes.plan));
     for(const [dia] of DAYS)if(!plan[dia])plan[dia]={desayuno:null,merienda:null,almuerzo:null,cena:null};
-    if(res.modo==="todo")for(const [dia] of DAYS)for(const [slot] of SLOTS)plan[dia][slot]=null;
+    if(res.modo==="todo")for(const [dia] of DAYS)for(const [slot] of SLOTS)if(Perfil.planifica(dia,slot))plan[dia][slot]=null;
     const idDe=(c,dia)=>{
       if(c.item)return c.item.id;
       const snap=c.estado?snapDeEstado(c.estado,c.idea?c.idea.text:null):IdeasHoja.ideaComoGuardada(c.idea,diaDeRutinaDe(dia)||"Día libre"),igual=porSig.get(snap.sig||snap.text);
@@ -17502,6 +17512,9 @@ var ArmameSemana=(function(){
     if(nuevos.length&&!MisPlatos.persistSaved(nuevos.reverse().concat(saved)))throw Error("No se pudo guardar (falta de espacio u otro error).");
     if(!Semana.persistPlan(plan))throw Error(errorDelPlan||"No se pudo guardar el plan.");
     Semana.prunePlanPortions(antes.plan,plan);
+    if(res.marcarSobra&&res.dobles&&res.dobles.length){
+      try{SemanaAjustes.cambiar(x=>{for(const d of res.dobles){x.sobra[d.a+"|almuerzo"]=d.de+"|cena";delete x.afuera[d.a+"|almuerzo"]}})}catch(e){}
+    }
     const texto=res.modo==="todo"?"Armaste la semana entera":"Completaste "+res.llenos+" huecos";
     Semana.logPlanChange("Armame la semana: "+res.llenos+" comidas"+(res.costo?" (≈ $"+res.costo.toLocaleString("es-AR")+")":""));
     deshacerPlan={texto,plan:antes.plan,porciones:antes.porciones};
@@ -17588,17 +17601,17 @@ var ArmameSemana=(function(){
   function huecosVacios(){
     const plan=loadPlan(),ids=new Set(MisPlatos.loadSaved().map(x=>x.id));
     let n=0;
-    for(const [dia] of DAYS)for(const [slot] of SLOTS)if(!ids.has((plan[dia]||{})[slot]))n++;
+    for(const [dia] of DAYS)for(const [slot] of SLOTS)if(Perfil.planifica(dia,slot)&&!ids.has((plan[dia]||{})[slot]))n++;
     return n
   }
   function abrir(){
     const vacios=huecosVacios();
-    if(vacios===DAYS.length*SLOTS.length){correr("vacios");return}
+    if(vacios===Perfil.cuantasPlanifica()){correr("vacios");return}
     const caja=ce("div","armame-hoja");
     caja.append(ce("p","screen__hint",presupuestoSemanal()?"Armo la semana sin pasarme de tu presupuesto.":"Armo la semana con tus comidas e ideas."));
     const acc=ce("div","hueco-hoja__acciones");
     if(vacios>0)acc.append(botonHoja("Completar los "+vacios+" huecos vacíos","button--primary",{armameModo:"vacios"}));
-    if(vacios<28)acc.append(botonHoja("Rehacer la semana entera",vacios>0?"button--soft":"button--primary",{armameModo:"todo"}));
+    if(vacios<Perfil.cuantasPlanifica())acc.append(botonHoja("Rehacer la semana entera",vacios>0?"button--soft":"button--primary",{armameModo:"todo"}));
     caja.append(acc);
     huecoAbierto=null;
     hoja.abrir({titulo:"Armame la semana",contenido:[caja],botones:[],foco:false})
@@ -19464,6 +19477,17 @@ planifica(dia,slot){
   const p=Perfil.leer();
   return !p||(p.comidas.includes(slot)&&p.dias.includes(dia))
 },
+sinPlanificar(dia,slot){
+  return !Perfil.planifica(dia,slot)
+},
+cuantasPlanifica(){
+  const p=Perfil.leer();
+  return p?p.comidas.length*p.dias.length:28
+},
+dobles(){
+  const p=Perfil.leer();
+  return !!p&&p.dobles
+},
 equipos(){
   const p=Perfil.leer();
   return p?p.equipos:Perfil.EQUIPOS.slice()
@@ -19529,6 +19553,7 @@ volverALaFoto(f){
   for(const [k,v] of Object.entries(f))localStorage.setItem(k,v)
 },
 abrir(){
+  ArmadoInicial.aviso="";
   ArmadoInicial.b=ArmadoInicial.desdeActual();
   ArmadoInicial.confirmadas=new Set();
   ArmadoInicial.previo=null;
@@ -19635,6 +19660,7 @@ pintarPie(){
 },
 ir(delta){
   const A=ArmadoInicial,n=A.activas().length;
+  A.aviso="";
   A.i=Math.max(0,Math.min(n-1,A.i+delta));
   A.pintar()
 },
@@ -19823,6 +19849,77 @@ ArmadoInicial.registrar({
     if(!["menos","mas"].includes(k)||!["adultos","chicos"].includes(id))return false;
     const min=id==="adultos"?1:0;
     b[id]=Math.max(min,Math.min(8,b[id]+(k==="mas"?1:-1)));
+    return "zona"
+  }
+});
+ArmadoInicial.COMIDAS_INFO=[["desayuno","Desayuno","rápido y repetible"],["almuerzo","Almuerzo","va bien con sobras"],["merienda","Merienda","algo liviano"],["cena","Cena","el plato fuerte"]];
+ArmadoInicial.DIAS_INFO=[["lunes","Lunes"],["martes","Martes"],["miercoles","Miércoles"],["jueves","Jueves"],["viernes","Viernes"],["sabado","Sábado"],["domingo","Domingo"]];
+ArmadoInicial.registrar({
+  id:"comidas",titulo:"¿Qué comidas planificás?",ayuda:"Las que no elijas quedan sin planificar: las podés llenar a mano cuando quieras.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.COMIDAS_INFO.map(([id,nombre,ayuda])=>A.tarjetaOpcion(nombre,ayuda,b.comidas.includes(id),"comida:"+id)),"armado__opciones");
+    if(A.aviso){
+      const p=ce("p","armado__ayuda armado__aviso",A.aviso);
+      p.setAttribute("role","status");
+      caja.append(p)
+    }
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="comida"||!A.COMIDAS_INFO.some(c=>c[0]===v))return false;
+    A.aviso="";
+    if(b.comidas.includes(v)){
+      if(b.comidas.length===1)A.aviso="Tiene que quedar al menos una comida.";
+      else b.comidas=b.comidas.filter(x=>x!==v)
+    }else b.comidas=A.COMIDAS_INFO.map(c=>c[0]).filter(x=>x===v||b.comidas.includes(x));
+    boton.dataset.foco="comida-"+v;
+    return "zona"
+  }
+});
+ArmadoInicial.registrar({
+  id:"dias",titulo:"¿Qué días cocinás?",ayuda:"Los días que no elijas quedan sin planificar.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.DIAS_INFO.map(([id,nombre])=>A.chip(nombre,b.dias.includes(id),"dia:"+id)));
+    const n=b.dias.length,cuenta=ce("p","armado__porciones","Planificás "+n+(n===1?" día":" días"));
+    cuenta.setAttribute("aria-live","polite");
+    caja.append(cuenta);
+    const dobles=A.tarjetaOpcion("Cociná una vez, comé dos días","La cena de un día es el almuerzo del siguiente: cocinás menos y las sobras no se pierden.",b.dobles,"dobles");
+    dobles.removeAttribute("aria-pressed");
+    dobles.setAttribute("role","switch");
+    dobles.setAttribute("aria-checked",String(!!b.dobles));
+    caja.append(dobles);
+    if(A.aviso){
+      const p=ce("p","armado__ayuda armado__aviso",A.aviso);
+      p.setAttribute("role","status");
+      caja.append(p)
+    }
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    A.aviso="";
+    if(k==="dobles")b.dobles=!b.dobles;
+    else if(k==="dia"&&A.DIAS_INFO.some(d=>d[0]===v)){
+      if(b.dias.includes(v)){
+        if(b.dias.length===1)A.aviso="Tiene que quedar al menos un día.";
+        else b.dias=b.dias.filter(x=>x!==v)
+      }else b.dias=A.DIAS_INFO.map(d=>d[0]).filter(x=>x===v||b.dias.includes(x))
+    }else return false;
+    return "zona"
+  }
+});
+ArmadoInicial.DIAS_ENTRENO=[[1,"Lunes"],[2,"Martes"],[3,"Miércoles"],[4,"Jueves"],[5,"Viernes"],[6,"Sábado"],[0,"Domingo"]];
+ArmadoInicial.registrar({
+  id:"entreno",titulo:"¿Qué días entrenás?",ayuda:"Es opcional: así sé qué comidas sugerirte cada día.",opcional:true,
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.DIAS_ENTRENO.map(([n,nombre])=>A.chip(nombre,b.entreno.includes(n),"entreno:"+n)))
+  },
+  click(boton,b){
+    const [k,v]=String(boton.dataset.opcion||"").split(":"),n=Number(v);
+    if(k!=="entreno"||!ArmadoInicial.DIAS_ENTRENO.some(d=>d[0]===n))return false;
+    b.entreno=b.entreno.includes(n)?b.entreno.filter(x=>x!==n):[...b.entreno,n];
     return "zona"
   }
 });
