@@ -17,6 +17,8 @@ const esperar = 'await new Promise(r => setTimeout(r, 250)); ';
 const esperarMas = 'await new Promise(r => setTimeout(r, 700)); ';
 // Toca "Siguiente" (el botón principal del armado) hasta llegar a la pantalla `id`. Con el código de antes no hace nada.
 const armadoHasta = id => 'if (typeof ArmadoInicial !== "undefined") { for (let n = 0; n < 40 && document.getElementById("bienvenida").dataset.armadoPantalla !== ' + JSON.stringify(id) + '; n++) { if (document.getElementById("bienvenida").dataset.armadoPantalla === "armando") { await new Promise(r => setTimeout(r, 120)); continue } const b = document.getElementById("armadoSiguiente"); if (!b || b.disabled) break; b.click(); await new Promise(r => setTimeout(r, 140)) } } ' + esperarMas;
+// Con el código de antes (la bienvenida de pasos) lleva al paso n de 4; con el armado no hace nada.
+const viejoPaso = n => 'if (typeof ArmadoInicial === "undefined") { Bienvenida.abrirBienvenida(); bienvenidaIntro = false; bienvenidaPaso = ' + n + '; Bienvenida.pintarBienvenida() } ';
 export const ESCENAS = [
   // Etapa 65 · Marco del armado
   { id: 'armado-hola', items: ['M-01', 'M-03', 'M-04'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar },
@@ -24,4 +26,8 @@ export const ESCENAS = [
   { id: 'armado-restaurar', items: ['M-03'], estado: 'vacio', ir: 'if (typeof ArmadoInicial !== "undefined") { Bienvenida.abrirBienvenida(); document.getElementById("armadoSaltar").click() } else { openTab("mas"); go("backupScreen") } ' + esperar },
   { id: 'mis-datos', items: ['M-05'], oscuro: true, ir: 'openTab("mas"); go("backupScreen"); ' + esperar },
   { id: 'como-funciona', items: ['M-06'], oscuro: true, ir: 'openTab("mas"); go("comoFunciona"); ' + esperar },
+  // Etapa 66 · Dónde comprás y quiénes comen
+  { id: 'armado-donde', items: ['D-01'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('donde') },
+  { id: 'armado-super', items: ['D-02'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('super') + 'if (typeof ArmadoInicial !== "undefined") { const b = document.querySelector("[data-opcion=\\"cadena:coto\\"]"); if (b) b.click() } ' + esperar },
+  { id: 'armado-quienes', items: ['D-03'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('quienes') + 'if (typeof ArmadoInicial !== "undefined") { const b = document.querySelector("[data-opcion=\\"mas:chicos\\"]"); if (b) b.click() } ' + esperar },
 ];

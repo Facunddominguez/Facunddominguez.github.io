@@ -15,7 +15,7 @@ b:null,
 confirmadas:null,
 previo:null,
 armada:null,
-// pantalla: {id, titulo, ayuda, opcional, boton (texto o función), accion(A) (si no es avanzar), secundario ({texto, clase, accion(A)}), puede(b), pintar(caja,b), click(boton,b) (devuelve true para volver a pintar), alEntrar(b), sinAtras, sinPie}
+// pantalla: {id, titulo, ayuda, opcional, boton (texto o función), accion(A) (si no es avanzar), secundario ({texto, clase, accion(A)}), puede(b), pintar(caja,b), click(boton,b) (devuelve true para volver a pintar todo o "zona" para repintar solo las opciones), alEntrar(b), sinAtras, sinPie}
 registrar(p){
   ArmadoInicial.mapa[p.id]=p
 },
@@ -38,6 +38,10 @@ desdeActual(){
     evitar:[],despensa:[],estilo:p.estilo,
     presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null
   }
+},
+// Porciones de una comida común: adultos + chicos × media porción (2,5 con 2 adultos y 1 chico).
+porcionesDe(b){
+  return Comensales.redondear(b.adultos+b.chicos*0.5)
 },
 // Todas las claves de la app que hay ahora (para poder volver atrás desde "Tu semana está lista").
 claves(){
@@ -62,6 +66,7 @@ abrir(){
   ArmadoInicial.confirmadas=new Set();
   ArmadoInicial.previo=null;
   ArmadoInicial.armada=null;
+  ArmadoInicial.error=null;
   ArmadoInicial.i=0;
   ArmadoInicial.abierto=true;
   document.body.classList.add("armando");
@@ -111,6 +116,45 @@ pintar(){
   window.scrollTo(0,0);
   if(p.alEntrar)p.alEntrar(A.b)
 },
+// Repinta solo las opciones y los botones de abajo (un contador, un chip): sin mover el foco a la pregunta ni subir la pantalla. Si el botón tocado tiene data-foco, el foco vuelve a su gemelo.
+pintarZona(foco){
+  const A=ArmadoInicial,p=A.actual(),zona=document.querySelector("#armadoCuerpo .armado__zona");
+  if(!zona)return;
+  zona.replaceChildren();
+  p.pintar(zona,A.b);
+  A.pintarPie();
+  if(foco){
+    const b=zona.querySelector('[data-foco="'+foco+'"]');
+    if(b&&!b.disabled)b.focus({preventScroll:true})
+  }
+},
+// Un chip de 48 px que se toca (elegido: tinte suave y borde de tomate). `dato` queda en data-opcion para el clic de la pantalla.
+chip(texto,on,dato,extra){
+  const b=ce("button","armado__chip"+(extra?" "+extra:""),texto);
+  b.type="button";
+  b.dataset.opcion=dato;
+  b.setAttribute("aria-pressed",String(!!on));
+  return b
+},
+// Una tarjeta grande con título y ayuda (una opción entre pocas).
+tarjetaOpcion(titulo,ayuda,on,dato){
+  const b=ce("button","armado__opcion");
+  b.type="button";
+  b.dataset.opcion=dato;
+  b.setAttribute("aria-pressed",String(!!on));
+  b.append(ce("span","armado__opcion-titulo",titulo));
+  if(ayuda)b.append(ce("span","armado__opcion-ayuda",ayuda));
+  return b
+},
+grupo(caja,titulo,hijos,clase){
+  const g=ce("section","armado__grupo");
+  if(titulo)g.append(ce("h3","armado__grupo-titulo",titulo));
+  const f=ce("div",clase||"armado__chips");
+  f.append(...hijos);
+  g.append(f);
+  caja.append(g);
+  return f
+},
 // Solo los botones de abajo (cuando algo cambia en la pantalla, por ejemplo un contador).
 pintarPie(){
   const A=ArmadoInicial,p=A.actual(),pie=document.getElementById("armadoPie"),sig=document.getElementById("armadoSiguiente"),sec=document.getElementById("armadoSaltar");
@@ -148,6 +192,8 @@ atras(){
     A.volverALaFoto(A.previo);
     A.previo=null;
     A.armada=null;
+    A.error=null;
+    A.refrescar();
     A.i=A.activas().indexOf("armando")-1;
     A.pintar();
     return
@@ -186,18 +232,38 @@ guardar(){
     }
     if(hay("alergias")||hay("evitar"))A.guardarPalabras();
     if(hay("gastar")&&b.presupuesto>0)localStorage.setItem(SHOP_BUDGET_KEY,JSON.stringify({currency:"ARS",limit:b.presupuesto,period:"semana"}));
-    const p=Perfil.leer()||Perfil.porOmision();
-    Perfil.guardar({...p,comidas:b.comidas,dias:b.dias,dobles:b.dobles,equipos:b.equipos,estilo:b.estilo,cadena:b.cadena});
+    // El perfil se escribe si se confirmó alguna de sus pantallas; cada campo, solo si se confirmó la suya (lo demás queda como estaba).
+    if(A.PANTALLAS_DEL_PERFIL.some(hay)){
+      const p=Perfil.leer()||Perfil.porOmision(),nuevo={...p};
+      if(hay("super"))nuevo.cadena=b.cadena;
+      if(hay("comidas"))nuevo.comidas=b.comidas;
+      if(hay("dias")){nuevo.dias=b.dias;nuevo.dobles=b.dobles}
+      if(hay("cocina"))nuevo.equipos=b.equipos;
+      if(hay("estilo"))nuevo.estilo=b.estilo;
+      Perfil.guardar(nuevo)
+    }
     Bienvenida.marcarBienvenidaVista();
-    if(typeof Rutina!=="undefined")Rutina.renderTrainingWeek();
-    if(typeof renderHogar==="function")renderHogar();
-    if(typeof renderRegionPrecios==="function")renderRegionPrecios();
-    if(typeof Dieta!=="undefined")Dieta.renderDieta()
+    A.refrescar()
   }catch(e){
     A.volverALaFoto(A.previo);
     A.previo=null;
+    A.refrescar();
     throw e
   }
+},
+// Vuelve a pintar lo que muestra lo guardado (Preferencias, rutina, hogar, región, dieta y "Otros"), después de escribir o de volver atrás.
+refrescar(){
+  try{
+    if(typeof Rutina!=="undefined")Rutina.renderTrainingWeek();
+    if(typeof renderHogar==="function")renderHogar();
+    if(typeof renderRegionPrecios==="function")renderRegionPrecios();
+    if(typeof Dieta!=="undefined")Dieta.renderDieta();
+    let o=null;
+    try{o=JSON.parse(localStorage.getItem(RECIPE_PREF_KEY)||"null")}catch(e){}
+    const campo=document.getElementById("recipeAvoidWords"),ocultar=document.getElementById("recipeApplyAvoid");
+    if(campo)campo.value=o&&typeof o.words==="string"?o.words:"";
+    if(ocultar)ocultar.checked=!!(o&&o.enabled)
+  }catch(e){}
 },
 // "Otros" de ingredientes a evitar (miPlatoFacil_recipePreferences_v1 = {words, enabled}): lo que ya había más lo que se eligió, sin pisar nada.
 guardarPalabras(){
@@ -219,6 +285,7 @@ guardarPalabras(){
   if(campo)campo.value=texto;
   if(ocultar)ocultar.checked=true
 },
+PANTALLAS_DEL_PERFIL:["super","comidas","dias","cocina","estilo"],
 FILTROS_DIETA:["vegetariano","sin_carne_roja","sin_cerdo","sin_pescado"],
 FILTROS_ALERGIA:["sin_lacteos","sin_huevo"],
 // Palabras que se suman a "Otros" por cada alergia (lácteos y huevo van como filtros de dieta).
@@ -249,6 +316,68 @@ ArmadoInicial.registrar({
     h.id="armadoPregunta";
     h.tabIndex=-1;
     caja.append(marca,h,ce("p","armado__ayuda","Te armo la semana en unos toques: lo que comés, la lista de compras y cuánto gastás."))
+  }
+});
+ArmadoInicial.REGIONES=["GBA","Pampeana","Noreste","Noroeste","Cuyo","Patagonia"];
+ArmadoInicial.registrar({
+  id:"donde",titulo:"¿Dónde comprás?",ayuda:"Así uso los precios de tu zona y de tu verdulería o tu súper.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,"Tu región",A.REGIONES.map(r=>A.chip(r,b.region===r,"region:"+r)));
+    A.grupo(caja,"La verdura",[A.tarjetaOpcion("En la verdulería","Frutas y verduras al precio de la verdulería.",b.verduras==="verduleria","verduras:verduleria"),A.tarjetaOpcion("En el súper","Todo en el mismo lugar.",b.verduras==="super","verduras:super")],"armado__opciones")
+  },
+  click(boton,b){
+    const [k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k==="region"&&ArmadoInicial.REGIONES.includes(v))b.region=v;
+    else if(k==="verduras"&&(v==="verduleria"||v==="super"))b.verduras=v;
+    else return false;
+    return "zona"
+  }
+});
+// Los súper (D-02): nombres en texto, sin logos. Lo que se guarda en el perfil es el código (sin tildes ni espacios).
+ArmadoInicial.CADENAS=[["coto","Coto"],["carrefour","Carrefour"],["dia","Día"],["jumbo","Jumbo"],["disco","Disco"],["vea","Vea"],["changomas","ChangoMás"],["la-anonima","La Anónima"],["otro","Otro o varios"]];
+ArmadoInicial.registrar({
+  id:"super",titulo:"¿En qué súper?",ayuda:"Es opcional. Si lo sabés, uso sus precios cuando los tenga.",opcional:true,
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)))
+  },
+  click(boton,b){
+    const [k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="cadena"||!ArmadoInicial.CADENAS.some(c=>c[0]===v))return false;
+    // Tocar el elegido lo desmarca: se puede volver a "sin súper".
+    b.cadena=b.cadena===v?null:v;
+    return "zona"
+  }
+});
+// Quiénes comen (D-03): adultos de 1 a 8 y chicos de 0 a 8; un chico cuenta media porción.
+ArmadoInicial.registrar({
+  id:"quienes",titulo:"¿Quiénes comen?",ayuda:"Con esto calculo las cantidades y lo que cuesta cada comida.",
+  pintar(caja,b){
+    const A=ArmadoInicial,fila=(id,nombre,min,max)=>{
+      const f=ce("div","armado__contador"),menos=ce("button","armado__paso-boton","−"),mas=ce("button","armado__paso-boton","+"),n=ce("output","armado__contador-n",String(b[id]));
+      menos.type=mas.type="button";
+      menos.dataset.opcion="menos:"+id;mas.dataset.opcion="mas:"+id;
+      menos.dataset.foco="menos-"+id;mas.dataset.foco="mas-"+id;
+      menos.setAttribute("aria-label","Un "+nombre.toLowerCase().replace(/s$/,"")+" menos");
+      mas.setAttribute("aria-label","Un "+nombre.toLowerCase().replace(/s$/,"")+" más");
+      menos.disabled=b[id]<=min;
+      mas.disabled=b[id]>=max;
+      n.setAttribute("aria-label",nombre);
+      f.append(ce("span","armado__contador-nombre",nombre),menos,n,mas);
+      return f
+    };
+    caja.append(fila("adultos","Adultos",1,8),fila("chicos","Chicos",0,8));
+    const por=ce("p","armado__porciones","Porciones por comida: "+A.porcionesDe(b).toLocaleString("es-AR"));
+    por.setAttribute("aria-live","polite");
+    caja.append(por,ce("p","armado__ayuda","Un chico cuenta como media porción."))
+  },
+  click(boton,b){
+    const [k,id]=String(boton.dataset.opcion||"").split(":");
+    if(!["menos","mas"].includes(k)||!["adultos","chicos"].includes(id))return false;
+    const min=id==="adultos"?1:0;
+    b[id]=Math.max(min,Math.min(8,b[id]+(k==="mas"?1:-1)));
+    return "zona"
   }
 });
 ArmadoInicial.registrar({
@@ -304,7 +433,11 @@ document.getElementById("bienvenida").addEventListener("click",e=>{
     }else if(b.id==="armadoSaltar"){
       if(p.secundario)p.secundario.accion(A);
       else A.saltar()
-    }else if(p.click&&p.click(b,A.b)===true)A.pintar()
+    }else if(p.click){
+      const r=p.click(b,A.b);
+      if(r===true)A.pintar();
+      else if(r==="zona")A.pintarZona(b.dataset.foco)
+    }
   }catch(err){
     const st=document.getElementById("armadoEstado");
     if(st)st.textContent=err.message

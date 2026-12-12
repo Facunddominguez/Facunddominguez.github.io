@@ -43,6 +43,7 @@
     return { empezo, paso: "listo", enIdeas, error, enSemana: ev("stack.at(-1)") === "compras" };
   };
 
+  const conPantalla = id => ev(`ArmadoInicial.activas().includes(${JSON.stringify(id)})`);
   // C14-1 Completar o saltar la bienvenida funciona con 0, 1 o 3 datos cargados, y solo se guarda lo cargado.
   const r0 = await recorrer(null);
   const claves0 = [HOGAR, PRES, REG].map(k => localStorage.getItem(k));
@@ -53,8 +54,9 @@
   const rMalo = await recorrer({ presupuesto: "abc" });
   const clavesMalo = [HOGAR, PRES, REG, MARCA].map(k => localStorage.getItem(k));
   ok("C14-1 completar o saltar la bienvenida funciona con 0, 1 o 3 datos y solo guarda lo cargado",
-    r0.empezo && r0.paso === "listo" && r0.enIdeas && r0.enSemana && claves0.every(x => x === null) &&
-    r1.enIdeas && r1.enSemana && claves1[0] === '{"personas":3}' && claves1[1] === null && claves1[2] === null &&
+    // Con las pantallas del armado (Ronda 8) lo que viene marcado también se guarda: 2 adultos y la región GBA (y, desde la Etapa 69, el monto marcado).
+    r0.empezo && r0.paso === "listo" && r0.enIdeas && r0.enSemana && claves0[0] === (conPantalla("quienes") ? '{"personas":2}' : null) && claves0[2] === (conPantalla("donde") ? '{"region":"GBA"}' : null) && (conPantalla("gastar") ? claves0[1] !== null : claves0[1] === null) &&
+    r1.enIdeas && r1.enSemana && claves1[0] === '{"personas":3}' && claves1[2] === (conPantalla("donde") ? '{"region":"GBA"}' : null) &&
     r3.enIdeas && r3.enSemana && claves3[0] === '{"personas":2}' && JSON.parse(claves3[1]).limit === 45000 && JSON.parse(claves3[1]).period === "semana" && claves3[2] === '{"region":"Pampeana"}' &&
     !rMalo.enIdeas && /mayor que 0/.test(rMalo.error) && clavesMalo.every(x => x === null),
     JSON.stringify({ r0, claves0, r1, claves1, r3, claves3, rMalo, clavesMalo }));
