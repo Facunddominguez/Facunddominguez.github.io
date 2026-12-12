@@ -5,12 +5,12 @@ Cada ítem tiene un control `R8-<ID>` en `docs/validacion/criterios.json` y una 
 
 | ID | Pedido | Etapa | Prueba | Captura antes | Captura después | Estado |
 |---|---|---|---|---|---|---|
-| M-01 | Para un usuario nuevo, el armado reemplaza la bienvenida actual: una pregunta por pantalla, con la barra de progreso, "← Atrás" (menos en la primera), el botón principal fijo abajo y "Saltar por ahora" en las opcionales, como dice la especificación. | 65 | R8-M-01 |  |  | ⬜ |
-| M-02 | Nada se guarda hasta el final. Salir a la mitad no escribe ninguna clave (la prueba compara todo `localStorage` antes y después), y volver atrás conserva lo elegido. Al terminar se escribe todo junto. | 65 | R8-M-02 |  |  | ⬜ |
-| M-03 | Primera pantalla: la marca, "Comé bien, gastá menos", Empezar (principal) y "Ya la usaba: restaurar una copia", que abre la restauración de Mis datos. | 65 | R8-M-03 |  |  | ⬜ |
-| M-04 | Ninguna pantalla obligatoria pide escribir: todo se elige tocando. Solo se escribe, si uno quiere, en el buscador de "no me gusta" y en el monto del presupuesto. | 65 | R8-M-04 |  |  | ⬜ |
-| M-05 | La clave `miPlatoFacil_perfil_v1` con el formato de las reglas, validada al leer, opcional en el respaldo y restaurable. Un respaldo viejo sin ella se restaura igual, y sin ella la app hace lo de hoy (prueba con `pruebas/fixtures/respaldo-v14.9.94.json`: misma lista y mismos costos). | 65 | R8-M-05 |  |  | ⬜ |
-| M-06 | Los usuarios que ya usan la app no ven el armado. La explicación del plato ("Comé equilibrado sin pensar tanto") pasa a Más → Cómo funciona, sin perder su texto ni su dibujo. | 65 | R8-M-06 |  |  | ⬜ |
+| M-01 | Para un usuario nuevo, el armado reemplaza la bienvenida actual: una pregunta por pantalla, con la barra de progreso, "← Atrás" (menos en la primera), el botón principal fijo abajo y "Saltar por ahora" en las opcionales, como dice la especificación. | 65 | R8-M-01 | armado-hola-antes.png, armado-hola-antes-oscuro.png, armado-listo-antes.png, armado-listo-antes-oscuro.png | armado-hola-despues.png, armado-hola-despues-oscuro.png, armado-listo-despues.png, armado-listo-despues-oscuro.png | ✅ |
+| M-02 | Nada se guarda hasta el final. Salir a la mitad no escribe ninguna clave (la prueba compara todo `localStorage` antes y después), y volver atrás conserva lo elegido. Al terminar se escribe todo junto. | 65 | R8-M-02 | armado-listo-antes.png, armado-listo-antes-oscuro.png | armado-listo-despues.png, armado-listo-despues-oscuro.png | ✅ |
+| M-03 | Primera pantalla: la marca, "Comé bien, gastá menos", Empezar (principal) y "Ya la usaba: restaurar una copia", que abre la restauración de Mis datos. | 65 | R8-M-03 | armado-hola-antes.png, armado-hola-antes-oscuro.png, armado-restaurar-antes.png | armado-hola-despues.png, armado-hola-despues-oscuro.png, armado-restaurar-despues.png | ✅ |
+| M-04 | Ninguna pantalla obligatoria pide escribir: todo se elige tocando. Solo se escribe, si uno quiere, en el buscador de "no me gusta" y en el monto del presupuesto. | 65 | R8-M-04 | armado-hola-antes.png, armado-hola-antes-oscuro.png, armado-listo-antes.png, armado-listo-antes-oscuro.png | armado-hola-despues.png, armado-hola-despues-oscuro.png, armado-listo-despues.png, armado-listo-despues-oscuro.png | ✅ |
+| M-05 | La clave `miPlatoFacil_perfil_v1` con el formato de las reglas, validada al leer, opcional en el respaldo y restaurable. Un respaldo viejo sin ella se restaura igual, y sin ella la app hace lo de hoy (prueba con `pruebas/fixtures/respaldo-v14.9.94.json`: misma lista y mismos costos). | 65 | R8-M-05 | armado-listo-antes.png, armado-listo-antes-oscuro.png, mis-datos-antes.png, mis-datos-antes-oscuro.png | armado-listo-despues.png, armado-listo-despues-oscuro.png, mis-datos-despues.png, mis-datos-despues-oscuro.png | ✅ |
+| M-06 | Los usuarios que ya usan la app no ven el armado. La explicación del plato ("Comé equilibrado sin pensar tanto") pasa a Más → Cómo funciona, sin perder su texto ni su dibujo. | 65 | R8-M-06 | como-funciona-antes.png, como-funciona-antes-oscuro.png | como-funciona-despues.png, como-funciona-despues-oscuro.png | ✅ |
 | D-01 | "¿Dónde comprás?": la región (las 6 de siempre, una marcada) y dónde comprás la verdura ("En la verdulería", marcada, o "En el súper"), que se guarda en `dondeCompro_v1` con su formato de hoy (`verduras`: `verduleria` o `super`). | 66 | R8-D-01 |  |  | ⬜ |
 | D-02 | "¿En qué súper?" (opcional): chips de texto con Coto, Carrefour, Día, Jumbo, Disco, Vea, ChangoMás, La Anónima y "Otro o varios", que se guardan en `perfil_v1.cadena`. Sin logos. | 66 | R8-D-02 |  |  | ⬜ |
 | D-03 | "¿Quiénes comen?": contadores − / + de adultos (1 a 8) y chicos (0 a 8), con "Porciones por comida: 2,5" en vivo (un chico cuenta media porción, como R6-Q-01). Se guarda en `comensales_v1` y `hogar_v1` como hoy. | 66 | R8-D-03 |  |  | ⬜ |
@@ -72,7 +72,7 @@ Cada ítem tiene un control `R8-<ID>` en `docs/validacion/criterios.json` y una 
 
 Pendiente: prueba `R8-FIN`, recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro, y resumen.
 
-## Resumen
+## Resumen (Etapa 79)
 
 ⬜ 62
 

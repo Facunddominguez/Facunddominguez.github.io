@@ -1,0 +1,27 @@
+// Escenas de captura de la Ronda 8: una por pantalla u hoja que muestra algún ítem de docs/ronda-8-lista.md.
+// Las usa `node herramientas/capturas.mjs --r8 antes|despues [--ids M-01,D-01] [--ancho 360] [--raiz <copia con el código de antes>]`.
+// Mismos campos que r7-escenas.mjs:
+//   id     nombre de la captura (docs/capturas-ronda-8/<id>-antes.png, y -oscuro si la escena pide tema oscuro);
+//   items  los ítems de la lista que la escena muestra;
+//   ir     código que lleva la app a esa pantalla (corre en la página, con las funciones globales de la app y `await`);
+//   medir  selector del contenedor si es una hoja (".hoja");
+//   estado "normal" (el respaldo de ejemplo, por omisión) o "vacio" (primer uso: la app abre sola el armado);
+//   oscuro true si el ítem también se muestra en tema oscuro (la especificación pide claro y oscuro en todas).
+// El reloj de las capturas es el lunes 26/10/2026 12:00 (almuerzo); las escenas que dependen de otra hora o día usan HOY('AAAA-MM-DD', 'HH:MM:SS').
+// Las escenas del armado se escriben igual para el "antes" y el "después": con el código de antes (la bienvenida de tarjetas) `ArmadoInicial` no existe y se ve lo que había.
+import { HOY } from './r6-escenas.mjs';
+export { HOY };
+export const SALIDAS = {};
+export const ANCHOS = {};
+const esperar = 'await new Promise(r => setTimeout(r, 250)); ';
+const esperarMas = 'await new Promise(r => setTimeout(r, 700)); ';
+// Toca "Siguiente" (el botón principal del armado) hasta llegar a la pantalla `id`. Con el código de antes no hace nada.
+const armadoHasta = id => 'if (typeof ArmadoInicial !== "undefined") { for (let n = 0; n < 40 && document.getElementById("bienvenida").dataset.armadoPantalla !== ' + JSON.stringify(id) + '; n++) { if (document.getElementById("bienvenida").dataset.armadoPantalla === "armando") { await new Promise(r => setTimeout(r, 120)); continue } const b = document.getElementById("armadoSiguiente"); if (!b || b.disabled) break; b.click(); await new Promise(r => setTimeout(r, 140)) } } ' + esperarMas;
+export const ESCENAS = [
+  // Etapa 65 · Marco del armado
+  { id: 'armado-hola', items: ['M-01', 'M-03', 'M-04'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar },
+  { id: 'armado-listo', items: ['M-01', 'M-02', 'M-04', 'M-05'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + armadoHasta('listo') },
+  { id: 'armado-restaurar', items: ['M-03'], estado: 'vacio', ir: 'if (typeof ArmadoInicial !== "undefined") { Bienvenida.abrirBienvenida(); document.getElementById("armadoSaltar").click() } else { openTab("mas"); go("backupScreen") } ' + esperar },
+  { id: 'mis-datos', items: ['M-05'], oscuro: true, ir: 'openTab("mas"); go("backupScreen"); ' + esperar },
+  { id: 'como-funciona', items: ['M-06'], oscuro: true, ir: 'openTab("mas"); go("comoFunciona"); ' + esperar },
+];

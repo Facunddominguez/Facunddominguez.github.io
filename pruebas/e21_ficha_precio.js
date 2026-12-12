@@ -12,6 +12,8 @@
     await new Promise((res, rej) => { marco.onload = res; marco.onerror = rej; marco.src = "/index.html?marco=" + Date.now() });
     await espera(500);
     w = marco.contentWindow; w.confirm = () => true; w.prompt = () => "";
+    // v22.0: el día de la app queda fijo (lunes 9/11/2026, 12:00): estas pruebas dependen de qué semana arma Armame y, con la fecha real, la elección de lo de estación (R6-E-04) cambia de un mes a otro.
+    w.eval("(()=>{const Real=Date,t=new Real('2026-11-09T12:00:00').getTime();class F extends Real{constructor(...a){if(a.length)super(...a);else super(t)}static now(){return t}}window.Date=F})()");
   };
   const ev = x => w.eval(x), doc = () => w.document;
   const texto = id => (doc().getElementById(id) || { textContent: "" }).textContent;

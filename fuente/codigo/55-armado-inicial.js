@@ -1,0 +1,317 @@
+// Mi Plato Fácil · Armado inicial (Ronda 8, Etapa 65): reemplaza a la bienvenida de tres tarjetas y cuatro pasos. Una pregunta por pantalla, todo con toques,
+// hasta "Tu semana está lista". La especificación (orden, tamaños, textos) está en docs/diseno-ronda-8.md.
+// Parte 56: los archivos se unen en orden según su número, que define el orden de arranque.
+// Reglas: nada se guarda hasta el final (las respuestas viven en `borrador`, en memoria; salir a la mitad no escribe ninguna clave y volver atrás las
+// conserva); cada pantalla trae una respuesta ya marcada (la actual, si la persona rehace el armado); al llegar a "Armando tu semana" se escribe todo
+// junto (guardar) y se arma la semana; volver atrás desde "Tu semana está lista" devuelve el almacenamiento a como estaba (deshacer).
+// Se abre sola al cargar solo para un usuario nuevo (Bienvenida.esUsuarioNuevo) y, a pedido, desde Más → Cómo funciona.
+// Cada etapa de la Ronda 8 suma sus pantallas con ArmadoInicial.registrar({...}); el orden lo fija ORDEN.
+var ArmadoInicial={
+ORDEN:["hola","donde","super","quienes","comidas","dias","entreno","cocina","dieta","estilo","alergias","evitar","casa","gastar","armando","listo"],
+mapa:{},
+abierto:false,
+i:0,
+b:null,
+confirmadas:null,
+previo:null,
+armada:null,
+// pantalla: {id, titulo, ayuda, opcional, boton (texto o función), accion(A) (si no es avanzar), secundario ({texto, clase, accion(A)}), puede(b), pintar(caja,b), click(boton,b) (devuelve true para volver a pintar), alEntrar(b), sinAtras, sinPie}
+registrar(p){
+  ArmadoInicial.mapa[p.id]=p
+},
+activas(){
+  return ArmadoInicial.ORDEN.filter(id=>ArmadoInicial.mapa[id])
+},
+actual(){
+  return ArmadoInicial.mapa[ArmadoInicial.activas()[ArmadoInicial.i]]
+},
+// Las respuestas que vienen marcadas: lo que hay hoy en la app (un usuario que rehace el armado) o, si no hay nada, lo de siempre.
+desdeActual(){
+  const p=Perfil.leer()||Perfil.porOmision(),c=Comensales.leer(),conHogar=localStorage.getItem(HOGAR_KEY)!==null,rutina=Rutina.loadTrainingWeek(),presu=shoppingBudgetRead();
+  const filtros=dietaFiltros();
+  return {
+    region:regionPrecios(),verduras:dondeCompro(),cadena:p.cadena,
+    adultos:c?c.adultos:conHogar?Math.min(8,personasHogar()):2,chicos:c?Math.min(8,c.chicos):0,
+    comidas:p.comidas.slice(),dias:p.dias.slice(),dobles:p.dobles,entreno:rutina?rutina.days.slice():[],
+    equipos:p.equipos.slice(),dieta:filtros.filter(f=>ArmadoInicial.FILTROS_DIETA.includes(f)),
+    alergias:[...(filtros.includes("sin_lacteos")?["lacteos"]:[]),...(filtros.includes("sin_huevo")?["huevo"]:[])],
+    evitar:[],despensa:[],estilo:p.estilo,
+    presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null
+  }
+},
+// Todas las claves de la app que hay ahora (para poder volver atrás desde "Tu semana está lista").
+claves(){
+  const out=[];
+  for(let k=0;k<localStorage.length;k++){
+    const c=localStorage.key(k);
+    if(c&&c.startsWith("miPlatoFacil_"))out.push(c)
+  }
+  return out
+},
+tomarFoto(){
+  const f={};
+  for(const k of ArmadoInicial.claves())f[k]=localStorage.getItem(k);
+  return f
+},
+volverALaFoto(f){
+  for(const k of ArmadoInicial.claves())if(!Object.prototype.hasOwnProperty.call(f,k))localStorage.removeItem(k);
+  for(const [k,v] of Object.entries(f))localStorage.setItem(k,v)
+},
+abrir(){
+  ArmadoInicial.b=ArmadoInicial.desdeActual();
+  ArmadoInicial.confirmadas=new Set();
+  ArmadoInicial.previo=null;
+  ArmadoInicial.armada=null;
+  ArmadoInicial.i=0;
+  ArmadoInicial.abierto=true;
+  document.body.classList.add("armando");
+  if(stack.at(-1)!=="bienvenida")go("bienvenida");
+  ArmadoInicial.pintar()
+},
+cerrar(){
+  ArmadoInicial.abierto=false;
+  document.body.classList.remove("armando")
+},
+terminar(destino){
+  ArmadoInicial.cerrar();
+  try{RespaldoAviso.pedirPersistencia()}catch(e){}
+  // La pila de Hoy vuelve a su raíz antes de cambiar de pestaña: si no, Hoy recordaba la última pantalla del armado.
+  restart();
+  if(destino&&destino!=="hoy")openTab(destino)
+},
+restaurarCopia(){
+  ArmadoInicial.cerrar();
+  restart();
+  openTab("mas");
+  go("backupScreen")
+},
+pintar(){
+  const A=ArmadoInicial,p=A.actual(),n=A.activas().length,raiz=document.getElementById("bienvenida");
+  if(!p)return;
+  const barra=document.getElementById("armadoBarra");
+  barra.style.setProperty("--avance",(n>1?A.i/(n-1)*100:0).toFixed(1)+"%");
+  barra.setAttribute("aria-valuenow",String(Math.round(n>1?A.i/(n-1)*100:0)));
+  raiz.dataset.armadoPantalla=p.id;
+  document.getElementById("armadoAtras").hidden=A.i===0||!!p.sinAtras;
+  const cuerpo=document.getElementById("armadoCuerpo");
+  cuerpo.replaceChildren();
+  if(p.titulo){
+    const h=ce("h2","armado__pregunta",typeof p.titulo==="function"?p.titulo(A.b):p.titulo);
+    h.id="armadoPregunta";
+    h.tabIndex=-1;
+    cuerpo.append(h);
+    if(p.ayuda)cuerpo.append(ce("p","armado__ayuda",typeof p.ayuda==="function"?p.ayuda(A.b):p.ayuda))
+  }
+  const zona=ce("div","armado__zona");
+  cuerpo.append(zona);
+  p.pintar(zona,A.b);
+  A.pintarPie();
+  const foco=document.getElementById("armadoPregunta")||cuerpo.querySelector("h1,h2");
+  if(foco)foco.focus({preventScroll:true});
+  window.scrollTo(0,0);
+  if(p.alEntrar)p.alEntrar(A.b)
+},
+// Solo los botones de abajo (cuando algo cambia en la pantalla, por ejemplo un contador).
+pintarPie(){
+  const A=ArmadoInicial,p=A.actual(),pie=document.getElementById("armadoPie"),sig=document.getElementById("armadoSiguiente"),sec=document.getElementById("armadoSaltar");
+  pie.hidden=!!p.sinPie;
+  sig.textContent=typeof p.boton==="function"?p.boton(A.b):(p.boton||"Siguiente");
+  sig.disabled=!!p.puede&&!p.puede(A.b);
+  if(p.secundario){
+    sec.hidden=false;
+    sec.textContent=p.secundario.texto;
+    sec.className="button "+(p.secundario.clase||"button--text")
+  }else if(p.opcional){
+    sec.hidden=false;
+    sec.textContent="Saltar por ahora";
+    sec.className="button button--text"
+  }else sec.hidden=true
+},
+ir(delta){
+  const A=ArmadoInicial,n=A.activas().length;
+  A.i=Math.max(0,Math.min(n-1,A.i+delta));
+  A.pintar()
+},
+siguiente(){
+  const A=ArmadoInicial,p=A.actual();
+  if(p.puede&&!p.puede(A.b))return;
+  A.confirmadas.add(p.id);
+  A.ir(1)
+},
+saltar(){
+  ArmadoInicial.ir(1)
+},
+atras(){
+  const A=ArmadoInicial;
+  // Desde "Tu semana está lista" (o mientras se arma) el almacenamiento vuelve a como estaba: nada queda escrito hasta confirmar.
+  if(A.actual().id==="listo"&&A.previo){
+    A.volverALaFoto(A.previo);
+    A.previo=null;
+    A.armada=null;
+    A.i=A.activas().indexOf("armando")-1;
+    A.pintar();
+    return
+  }
+  if(A.i>0)A.ir(-1)
+},
+// Escribe todo junto lo que se respondió: cada grupo de claves solo si se confirmó su pantalla con "Siguiente" (saltar no cambia nada) y siempre
+// con el formato de siempre de cada clave. Devuelve la foto de antes en `previo` para poder volver atrás.
+guardar(){
+  const A=ArmadoInicial,b=A.b,hay=id=>A.confirmadas.has(id);
+  // Se valida antes de escribir nada: un monto que no es un número mayor que 0 no se guarda.
+  if(hay("gastar")&&b.presupuesto!==null&&!(typeof b.presupuesto==="number"&&Number.isFinite(b.presupuesto)&&b.presupuesto>0&&b.presupuesto<=100000000000))throw new Error("El presupuesto tiene que ser un número mayor que 0. Si no querés cargarlo, dejalo vacío.");
+  A.previo=A.tomarFoto();
+  try{
+    if(hay("donde")){
+      guardarRegionPrecios(b.region);
+      guardarDondeCompro(b.verduras)
+    }
+    if(hay("quienes")){
+      // Como en la bienvenida de antes: con la clave de quién come ya cargada se cambian solo adultos y chicos (lo que cuenta un chico y los huecos
+      // quedan); con chicos se guarda la clave nueva; sin chicos, las personas del hogar de siempre.
+      if(Comensales.configurado())Comensales.cambiar({adultos:b.adultos,chicos:b.chicos});
+      else if(b.chicos>0)Comensales.guardar({adultos:b.adultos,chicos:b.chicos,porcionChico:0.5,huecos:{}});
+      else if(b.adultos>1||localStorage.getItem(HOGAR_KEY)!==null)guardarPersonasHogar(b.adultos)
+    }
+    if(hay("entreno")&&(b.entreno.length||localStorage.getItem(TRAINING_KEY)!==null))localStorage.setItem(TRAINING_KEY,JSON.stringify({version:1,days:b.entreno.slice()}));
+    if(hay("dieta")||hay("alergias")){
+      // "Cómo comés" maneja Vegetariano, Sin carne roja, Sin cerdo y Sin pescado; "Alergias", Sin lácteos y Sin huevo. Lo que no se confirmó queda como estaba.
+      const previos=dietaFiltros(),ids=new Set();
+      for(const f of hay("dieta")?b.dieta:previos.filter(x=>A.FILTROS_DIETA.includes(x)))ids.add(f);
+      if(hay("alergias")){
+        if(b.alergias.includes("lacteos"))ids.add("sin_lacteos");
+        if(b.alergias.includes("huevo"))ids.add("sin_huevo")
+      }else for(const f of previos.filter(x=>A.FILTROS_ALERGIA.includes(x)))ids.add(f);
+      Dieta.guardarDietaFiltros([...ids])
+    }
+    if(hay("alergias")||hay("evitar"))A.guardarPalabras();
+    if(hay("gastar")&&b.presupuesto>0)localStorage.setItem(SHOP_BUDGET_KEY,JSON.stringify({currency:"ARS",limit:b.presupuesto,period:"semana"}));
+    const p=Perfil.leer()||Perfil.porOmision();
+    Perfil.guardar({...p,comidas:b.comidas,dias:b.dias,dobles:b.dobles,equipos:b.equipos,estilo:b.estilo,cadena:b.cadena});
+    Bienvenida.marcarBienvenidaVista();
+    if(typeof Rutina!=="undefined")Rutina.renderTrainingWeek();
+    if(typeof renderHogar==="function")renderHogar();
+    if(typeof renderRegionPrecios==="function")renderRegionPrecios();
+    if(typeof Dieta!=="undefined")Dieta.renderDieta()
+  }catch(e){
+    A.volverALaFoto(A.previo);
+    A.previo=null;
+    throw e
+  }
+},
+// "Otros" de ingredientes a evitar (miPlatoFacil_recipePreferences_v1 = {words, enabled}): lo que ya había más lo que se eligió, sin pisar nada.
+guardarPalabras(){
+  const A=ArmadoInicial,b=A.b,nuevas=[...A.palabrasDeAlergias(b.alergias),...b.evitar];
+  if(!nuevas.length)return;
+  let previas=[];
+  try{
+    const o=JSON.parse(localStorage.getItem(RECIPE_PREF_KEY)||"null");
+    if(o&&typeof o.words==="string")previas=o.words.split(",").map(x=>x.trim()).filter(Boolean)
+  }catch(e){}
+  const vistas=new Set(),todas=[];
+  for(const w of [...previas,...nuevas]){
+    const k=normalizeSearchText(w);
+    if(k&&!vistas.has(k)){vistas.add(k);todas.push(w)}
+  }
+  const texto=todas.join(", ").slice(0,400);
+  localStorage.setItem(RECIPE_PREF_KEY,JSON.stringify({words:texto,enabled:true}));
+  const campo=document.getElementById("recipeAvoidWords"),ocultar=document.getElementById("recipeApplyAvoid");
+  if(campo)campo.value=texto;
+  if(ocultar)ocultar.checked=true
+},
+FILTROS_DIETA:["vegetariano","sin_carne_roja","sin_cerdo","sin_pescado"],
+FILTROS_ALERGIA:["sin_lacteos","sin_huevo"],
+// Palabras que se suman a "Otros" por cada alergia (lácteos y huevo van como filtros de dieta).
+PALABRAS_ALERGIA:{mani:["maní"],"frutos-secos":["nueces","almendras","castañas","avellanas"],gluten:["trigo","harina","pan rallado"],soja:["soja"],mariscos:["mariscos","camarones","langostinos"],pescado:["pescado","merluza","atún","salmón"],sesamo:["sésamo"]},
+palabrasDeAlergias(ids){
+  return ids.flatMap(id=>ArmadoInicial.PALABRAS_ALERGIA[id]||[])
+},
+// Arma la semana (completa los huecos vacíos; lo que ya había no se toca) y deja el resultado para "Tu semana está lista".
+armarLaSemana(){
+  let res=null;
+  try{
+    if(typeof ArmameSemana!=="undefined"&&ArmameSemana.huecosVacios()>0)res=ArmameSemana.aplicar(ArmameSemana.armar({modo:"vacios"}))
+  }catch(e){
+    res=null
+  }
+  ArmadoInicial.armada=res
+}
+};
+// ---- Las pantallas ----
+ArmadoInicial.registrar({
+  id:"hola",sinAtras:true,boton:"Empezar",
+  secundario:{texto:"Ya la usaba: restaurar una copia",clase:"button--text",accion:A=>A.restaurarCopia()},
+  pintar(caja){
+    const marca=ce("p","armado__marca");
+    marca.setAttribute("aria-label","Mi Plato Fácil");
+    marca.innerHTML='<span class="wordmark-mi">mi</span> plato <span class="wordmark-facil">fácil</span>';
+    const h=ce("h2","armado__lema","Comé bien, gastá menos");
+    h.id="armadoPregunta";
+    h.tabIndex=-1;
+    caja.append(marca,h,ce("p","armado__ayuda","Te armo la semana en unos toques: lo que comés, la lista de compras y cuánto gastás."))
+  }
+});
+ArmadoInicial.registrar({
+  id:"armando",titulo:"Armando tu semana",ayuda:"Un momento: estoy eligiendo las comidas y calculando la lista.",sinPie:true,sinAtras:true,
+  pintar(caja){
+    caja.append(ce("p","armado__estado","Armando…"))
+  },
+  alEntrar(){
+    const A=ArmadoInicial;
+    // Se escribe y se arma al terminar de pintar; después se pasa solo a "Tu semana está lista".
+    setTimeout(()=>{
+      if(!A.abierto||A.actual().id!=="armando")return;
+      try{
+        A.guardar();
+        A.armarLaSemana()
+      }catch(e){
+        A.error=e.message
+      }
+      A.ir(1)
+    },0)
+  }
+});
+ArmadoInicial.registrar({
+  id:"listo",titulo:"Tu semana está lista",boton:"Me sirve",sinAtras:false,
+  accion:A=>A.terminar("compras"),
+  secundario:{texto:"Ver la semana",clase:"button--secondary",accion:A=>A.terminar("semana")},
+  pintar(caja){
+    const A=ArmadoInicial,res=A.armada,pesos=n=>"$"+Math.round(n).toLocaleString("es-AR");
+    let costo=null,productos=0;
+    try{
+      const c=costoSemanaPlan();
+      if(c){costo=Math.round(c.total);productos=(c.productos||[]).length}
+    }catch(e){}
+    const tarjeta=ce("div","armado__tarjeta");
+    tarjeta.append(ce("p","armado__tarjeta-titulo",costo?"≈ "+pesos(costo)+(res&&res.presupuesto?" de "+pesos(res.presupuesto):""):"La semana está armada"));
+    if(res&&res.presupuesto&&costo)tarjeta.append(ce("p","armado__ayuda",costo<=res.presupuesto?"Te sobran "+pesos(res.presupuesto-costo):"Te pasás "+pesos(costo-res.presupuesto)));
+    caja.append(tarjeta);
+    const lista=ce("div","armado__tarjeta");
+    lista.append(ce("p","armado__tarjeta-titulo","Lista · "+productos+(productos===1?" producto":" productos")));
+    caja.append(lista);
+    if(A.error)caja.append(ce("p","armado__ayuda",A.error))
+  }
+});
+document.getElementById("bienvenida").addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b||!ArmadoInicial.abierto)return;
+  const A=ArmadoInicial,p=A.actual();
+  try{
+    if(b.id==="armadoAtras")A.atras();
+    else if(b.id==="armadoSiguiente"){
+      if(p.accion)p.accion(A);
+      else A.siguiente()
+    }else if(b.id==="armadoSaltar"){
+      if(p.secundario)p.secundario.accion(A);
+      else A.saltar()
+    }else if(p.click&&p.click(b,A.b)===true)A.pintar()
+  }catch(err){
+    const st=document.getElementById("armadoEstado");
+    if(st)st.textContent=err.message
+  }
+});
+// Al cargar: solo para un usuario nuevo (corre después de init(), así Hoy ya está pintado debajo).
+try{
+  if(Bienvenida.esUsuarioNuevo())ArmadoInicial.abrir()
+}catch(e){
+}

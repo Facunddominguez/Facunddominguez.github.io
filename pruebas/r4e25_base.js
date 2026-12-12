@@ -26,22 +26,18 @@
   ok("R4-25-verde las pruebas corren con los precios congelados: el JSON incrustado en la app y el que se sirve son los de pruebas/fixtures/precios-congelados.json",
     ev("JSON.stringify(PRECIOS_SNAPSHOT)") === JSON.stringify(JSON.parse(fixture)) && JSON.stringify(JSON.parse(congelado)) === JSON.stringify(JSON.parse(fixture)), "revisado " + ev("PRECIOS_SNAPSHOT.revisado"));
 
-  // R4-25-bienvenida: después de "Armar mi semana" y de "Saltar", tocar Hoy muestra la pantalla home (no el paso 4).
-  for (const camino of ["armar", "saltar"]) {
+  // R4-25-bienvenida: después de "Ver la semana" y de "Me sirve" (el final del armado, Ronda 8), tocar Hoy muestra la pantalla home (no la última pantalla del armado).
+  for (const camino of ["semana", "lista"]) {
     cargar({}); await abrir();
     if (pantallaActiva() !== "bienvenida") ev("Bienvenida.abrirBienvenida()");
     await espera(200);
-    if (camino === "armar") {
-      ev("bienvenidaPaso = 4");
-      ev("Bienvenida.pintarBienvenida()");
-      for (const idea of ev("Bienvenida.ideasParaArrancar().slice(0, 3).map(i => i.text)")) await tocar(doc().querySelector(`[data-bienvenida-idea="${idea.replace(/"/g, '\\"')}"]`));
-      await tocar(doc().querySelector("#bienvenida [data-bienvenida-armar]"));
-      await espera(500);
-    } else await tocar(doc().querySelector("#bienvenida [data-bienvenida-saltar]"));
-    const enSemana = camino === "armar" ? pantallaActiva() === "plan" : pantallaActiva() === "home";
+    await R8_ARMADO.avanzar(w, "listo", tocar);
+    await tocar(doc().querySelector(camino === "semana" ? "#armadoSaltar" : "#armadoSiguiente"));
+    await espera(300);
+    const enDestino = camino === "semana" ? pantallaActiva() === "plan" : pantallaActiva() === "compras";
     await tocar(doc().querySelector('[data-section-tab="hoy"]'));
-    ok(`R4-25-bienvenida después de ${camino === "armar" ? "Armar mi semana" : "Saltar"}, tocar Hoy muestra la pantalla home`,
-      enSemana && pantallaActiva() === "home", "pantalla: " + pantallaActiva() + " · antes: " + enSemana);
+    ok(`R4-25-bienvenida después de ${camino === "semana" ? "Ver la semana" : "Me sirve"}, tocar Hoy muestra la pantalla home`,
+      enDestino && pantallaActiva() === "home", "pantalla: " + pantallaActiva() + " · antes: " + enDestino);
   }
 
   // R4-25-costo: después de "Rehacer la semana entera", #planDiaCosto y el costo de cada hueco no cambian al ir a otra pestaña y volver.

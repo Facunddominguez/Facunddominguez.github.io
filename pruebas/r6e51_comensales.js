@@ -117,22 +117,21 @@
   const pl = J("miPlatoFacil_plan");
   ok("R6-Q-02 Armame no llena la cena del lunes (nadie come en casa) y sí las demás", !pl.lunes.cena && !!pl.lunes.almuerzo && !!pl.martes.cena, JSON.stringify(pl.lunes));
 
-  // ---- Q-05: Bienvenida ----
+  // ---- Q-05: Bienvenida (Ronda 8: el armado; la pantalla "¿Quiénes comen?" se prueba en r8e66, acá lo que queda guardado) ----
+  const guardarArmado = async resp => { ev("ArmadoInicial.abrir(); Object.assign(ArmadoInicial.b, " + JSON.stringify(resp) + "); ArmadoInicial.confirmadas.add('quienes'); ArmadoInicial.guardar()"); await espera(200) };
   await abrir({});
-  ev("bienvenidaPaso = 3"); 
-  const sel = { adultos: $("bienvenidaPersonas"), chicos: $("bienvenidaChicos") };
-  ok("R6-Q-05 el paso del hogar de la Bienvenida pregunta adultos y chicos (opcional)", sel.adultos && sel.chicos && qa("#bienvenida label[for=bienvenidaPersonas],#bienvenida label[for=bienvenidaChicos]").map(l => norm(l.textContent)).join() === "Adultos,Chicos" && sel.chicos.value === "0" && /opcional/i.test(norm(qa('#bienvenida [data-bienvenida-paso="3"] .screen__hint')[0].textContent)));
-  sel.adultos.value = "2"; sel.chicos.value = "1";
-  ev("Bienvenida.guardarHogarDeBienvenida()"); await espera(200);
+  ev("ArmadoInicial.abrir()");
+  ok("R6-Q-05 el armado pregunta adultos y chicos: vienen 2 adultos y 0 chicos y se guardan como están al confirmar", ev("ArmadoInicial.b.adultos") === 2 && ev("ArmadoInicial.b.chicos") === 0 && ev("ArmadoInicial.activas().includes('armando')"));
+  await guardarArmado({ adultos: 2, chicos: 1 });
   ok("R6-Q-05 al guardar con 2 adultos y 1 chico se escribe la clave nueva (2,5 porciones) y hogar_v1 no se toca", JSON.stringify(J(CLAVE)) === '{"adultos":2,"chicos":1,"porcionChico":0.5}' && localStorage.getItem(HOGAR) === null && ev("personasHogar()") === 2.5, localStorage.getItem(CLAVE));
   await abrir({});
-  ev("bienvenidaPaso = 3"); $("bienvenidaPersonas").value = "3"; ev("Bienvenida.guardarHogarDeBienvenida()"); await espera(200);
+  await guardarArmado({ adultos: 3, chicos: 0 });
   ok("R6-Q-05 sin chicos se guarda como siempre (hogar_v1 con 3 personas) y la clave nueva no se escribe", JSON.stringify(J(HOGAR)) === '{"personas":3}' && localStorage.getItem(CLAVE) === null);
 
-  // Volver a correr la Bienvenida con la clave ya cargada no pisa los huecos
+  // Volver a correr el armado con la clave ya cargada no pisa los huecos
   await abrir({ [CLAVE]: JSON.stringify({ adultos: 2, chicos: 1, porcionChico: 0.75, huecos: { "lunes|almuerzo": 1 } }) });
-  ev("bienvenidaPaso = 3"); $("bienvenidaPersonas").value = "3"; $("bienvenidaChicos").value = "2"; ev("Bienvenida.guardarHogarDeBienvenida()"); await espera(200);
-  ok("R6-Q-05 si la clave nueva ya estaba cargada, la Bienvenida cambia solo adultos y chicos y conserva lo que cuenta un chico (0,75) y los huecos", JSON.stringify(J(CLAVE)) === '{"adultos":3,"chicos":2,"porcionChico":0.75,"huecos":{"lunes|almuerzo":1}}', localStorage.getItem(CLAVE));
+  await guardarArmado({ adultos: 3, chicos: 2 });
+  ok("R6-Q-05 si la clave nueva ya estaba cargada, el armado cambia solo adultos y chicos y conserva lo que cuenta un chico (0,75) y los huecos", JSON.stringify(J(CLAVE)) === '{"adultos":3,"chicos":2,"porcionChico":0.75,"huecos":{"lunes|almuerzo":1}}', localStorage.getItem(CLAVE));
   // La ficha dice las porciones con coma
   await abrir({ [CLAVE]: JSON.stringify({ adultos: 2, chicos: 1, porcionChico: 0.5, huecos: { "lunes|almuerzo": 0 } }) }, []);
   ev('IdeasHoja.agregarIdeaALaSemana(data.menuCatalog.find(x => x.corto === "Pollo al horno con papas y batatas"), "lunes", "almuerzo"); IdeasHoja.agregarIdeaALaSemana(data.menuCatalog.find(x => x.corto === "Pollo al horno con papas y batatas"), "martes", "almuerzo")');
