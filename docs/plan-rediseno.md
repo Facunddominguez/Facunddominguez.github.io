@@ -3957,3 +3957,16 @@ Arranque: rama `rediseno-8` desde `main` (v21.7.1), plan y lista de control agre
 **Pruebas que cambian.** `e14_presupuesto.js` (C14-1) ahora espera lo que se guarda al pasar por las pantallas que existen (2 adultos y la región GBA) en lugar de "nada"; `v2171_bienvenida_atras.js` confirma el tipo de comida que fija por API.
 
 **Pruebas nuevas.** `r8e66_donde_y_quienes.js`: `R8-D-01` a `R8-D-03` (regiones y verdura marcadas, lo elegido, lo guardado con su formato, rehacer con lo marcado; los 9 súper en texto, tocar de nuevo desmarca, perfil; contadores de 1 a 8 y de 0 a 8, "Porciones por comida" en vivo, guardado con y sin chicos, huecos y media porción que se conservan).
+
+### Etapa 67 · Qué comidas y qué días (v22.2.0, rama `rediseno-8-etapa-67-comidas-y-dias`)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (pantallas `comidas`, `dias` con el interruptor "Cociná una vez, comé dos días" y `entreno`), `fuente/codigo/54-perfil.js` (`sinPlanificar`, `cuantasPlanifica`, `dobles`), `fuente/codigo/45-armame-la-semana.js` (no llena ni cuenta lo no planificado; cocina doble con marca "Sobra de…"), `fuente/codigo/10-plan-semanal.js` (Semana: "Sin planificar" y día completo), `fuente/codigo/31-hoy.js` (Hoy: "Sin planificar" y "Ahora" salta lo no planificado), estilos, `pruebas/r8e67_comidas_y_dias.js`. Riesgos para los datos: ninguno (el perfil guarda comidas, días y dobles; la rutina va en `miPlatoFacil_trainingWeek` como siempre; las marcas de sobras usan `miPlatoFacil_semanaAjustes_v1` con su formato).
+
+**Decisiones**
+- Decisión: "Sin planificar" no es "Afuera": un hueco vacío fuera del perfil no se llena, no suma a la lista ni al costo, se ve en gris cursiva con su botón "Elegir" y, si se llena a mano, vale como cualquier comida (incluso para "Rehacer la semana entera", que ya no lo borra: en `aplicar` solo se vacían los huecos que se planifican).
+- Decisión: sin perfil (o con el de siempre) todo se planifica y nada cambia (`Perfil.planifica` devuelve true); las pruebas viejas de Semana, Hoy y Armame no cambian.
+- Decisión: con "Cociná una vez, comé dos días" prendido, cada cena de lunes a sábado pasa a ser el almuerzo del día siguiente cuando los dos huecos se planifican y están por llenar, y se marca con `SemanaAjustes` (la misma marca "Que sobre para mañana"); apagado, queda el 30 % al azar de siempre (sin marca) para no cambiar lo que arma hoy. Las recetas con la etiqueta "rinde para dos días" suman 1,5 puntos en la cena (el recetario con etiquetas llega en las Etapas 74 y 75).
+- Decisión: la lista cuenta cada porción: la misma comida en la cena y en el almuerzo siguiente pide el doble (lo comprueba `R8-C-04`).
+- Decisión: al menos una comida y al menos un día: la última no se apaga y la pantalla lo dice ("Tiene que quedar al menos una comida").
+
+**Pruebas nuevas.** `r8e67_comidas_y_dias.js`: `R8-C-01` a `R8-C-05` (25 comprobaciones).
