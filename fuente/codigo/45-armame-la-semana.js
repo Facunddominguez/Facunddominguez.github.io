@@ -366,7 +366,9 @@ var ArmameSemana=(function(){
           const d2=diaDeRutinaDe(sig),ok=!(mejor.tipo==="mia"&&mejor.item&&mejor.item.state&&mejor.item.state.day&&d2&&mejor.item.state.day!==d2);
           if(ok){
             sumar(sem,p2,mejor,1);asignadas.set(p2,mejor);gastado+=costo(mejor,sig,"almuerzo");
-            dobles.push({de:dia,a:sig,comida:mejor.nombre})
+            dobles.push({de:dia,a:sig,comida:mejor.nombre});
+            // Ronda 8 (C-04): una cena y su almuerzo de mañana son una sola cocción: el ajuste por presupuesto no los separa.
+            if(cocinaDoble){fijas.add(pos);fijas.add(p2)}
           }
         }
       }

@@ -4240,6 +4240,37 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__buscador{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--linea);border-radius:14px;background:var(--superficie);color:var(--tinta);font:inherit;font-size:16px;box-sizing:border-box}
 .armado__buscador:focus{outline:2px solid var(--foco);outline-offset:2px}
 .recipe-catalog-card.is-apagado{opacity:.72}
+/* Etapa 69: lo que hay en casa y cuánto querés gastar. */
+.armado__filtros{margin-bottom:2px}
+.armado__monto-caja{display:grid;justify-items:center;gap:2px;padding:6px 0 2px}
+.armado__monto{min-height:64px;padding:4px 18px;border:0;border-bottom:2px dashed var(--linea);background:transparent;color:var(--tinta);font-family:var(--serif);font-weight:700;font-size:52px;line-height:1.05;letter-spacing:-1px;cursor:pointer}
+.armado__monto-campo{width:100%;min-height:64px;padding:4px 12px;border:1.5px solid var(--accion);border-radius:14px;background:var(--superficie);color:var(--tinta);font-family:var(--serif);font-weight:700;font-size:40px;text-align:center;box-sizing:border-box}
+.armado__por-semana{margin:0}
+.armado__deslizador{width:100%;min-height:48px;margin-top:8px;accent-color:var(--accion)}
+.armado__resultado{display:grid;gap:4px}
+.armado__resultado-linea{margin:0;font-size:17px;color:var(--tinta)}
+/* Etapa 70: Armando tu semana (renglones que se tildan) y Tu semana está lista (costo, barra y comidas por día). */
+.armado__pasos{display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.armado__paso{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--secundario);font-size:18px}
+.armado__tilde{display:grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--linea);border-radius:50%;color:transparent}
+.armado__tilde .ico{width:16px;height:16px}
+.armado__paso.is-hecho{color:var(--tinta)}
+.armado__paso.is-hecho .armado__tilde{border-color:var(--accion);color:var(--accion-texto);background:var(--accion-suave);animation:armadoTildar 220ms ease-out}
+@keyframes armadoTildar{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.armado__paso.is-hecho .armado__tilde{animation:none}}
+.armado__costo{display:grid;gap:8px}
+.armado__barra-costo{height:10px;border-radius:5px;background:var(--hundido);overflow:hidden}
+.armado__barra-costo span{display:block;height:100%;width:var(--uso,0%);border-radius:5px;background:var(--accion)}
+.armado__barra-costo span.es-pasado{background:var(--peligro)}
+.armado__diferencia{margin:0;color:var(--tinta);font-weight:650}
+.armado__dias{display:grid;gap:6px}
+.armado__dia{display:grid;gap:2px}
+.armado__comida{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--linea)}
+.armado__comida-texto{display:grid;gap:1px;min-width:0}
+.armado__comida-slot{color:var(--secundario);font-size:13px;font-weight:650;letter-spacing:.3px;text-transform:uppercase}
+.armado__comida-nombre{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.2;color:var(--tinta)}
+.armado__comida-detalle{color:var(--secundario);font-size:14px}
+.armado__cambiar{min-height:44px;padding:8px 14px}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/></symbol><symbol id="i-semana" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6.2l1.4 1.4L7 5.2M3.5 12.2l1.4 1.4L7 11.2M3.5 18.2l1.4 1.4L7 17.2"/></symbol><symbol id="i-recetas" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.500.5 8 2 1.500-1.500 4-2 8-2v-13c-4 0-6.500.5-8 2z"/><path d="M12 6.500v13"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-compartir" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.200 10.800l7.600-3.600M8.200 13.200l7.600 3.600"/></symbol><symbol id="i-puntos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="19" cy="12" r="1.300"/></symbol><symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-abajo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-olla" viewBox="0 0 24 24"><path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2.500 11h19M9 7.500c0-1 1-1.500 1-2.500M14 7.500c0-1 1-1.500 1-2.500"/></symbol><symbol id="i-dado" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01"/></symbol><symbol id="i-heladera" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M6 10h12M9 6.500v1.500M9 13v3"/></symbol><symbol id="i-registro" viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-plata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.500 9.200c-.5-.8-1.400-1.200-2.500-1.200-1.400 0-2.500.7-2.500 1.800 0 2.700 5 1.400 5 4.200 0 1.100-1.100 1.900-2.500 1.900-1.200 0-2.100-.5-2.600-1.400M12 6.500v11"/></symbol><symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.200v.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.800v.01"/></symbol><symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol><symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></symbol><symbol id="i-rutina" viewBox="0 0 24 24"><path d="M6.500 8v8M17.500 8v8M3.500 10v4M20.500 10v4M6.500 12h11"/></symbol><symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-datos" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol><symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></symbol><symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 3l1.800 5.200L18 10l-5.200 1.800L11 17l-1.800-5.200L4 10l5.200-1.800z"/><path d="M18.500 16v4M16.500 18h4"/></symbol><symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.200"/></symbol><symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17v.01"/></symbol><symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2.500l2 11h10l2-8H7"/><circle cx="9.500" cy="19" r="1.300"/><circle cx="17" cy="19" r="1.300"/></symbol><symbol id="i-caja" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v10l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v10"/></symbol><symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-basura" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13"/></symbol><symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.500 19c.5-3.500 3-5.500 5.500-5.500s5 2 5.500 5.500"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 13.600c2.300 0 3.700 1.800 4 4.400"/></symbol><symbol id="i-objetivo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-descanso" viewBox="0 0 24 24"><path d="M5 18c8 1 14-5 14-13C11 5 5 10 5 18z"/><path d="M5 18l8-8"/></symbol><symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol><symbol id="i-prohibido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></symbol><symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 3.500h10l4 4v13H5z"/><path d="M9 12h6M9 16h6"/></symbol><symbol id="i-deshacer" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-4"/></symbol></svg><div class="app-shell"><header class="app-header"><div class="app-header__row"><div class="brand"><div><h1 class="brand__title" aria-label="Mi Plato Fácil"><span class="wordmark-mi">mi</span> plato <span class="wordmark-facil">fácil</span></h1></div></div><button class="home-button" id="homeTop" type="button">Inicio</button><button type="button" class="redondo" id="masBoton" data-section-tab="mas" aria-label="Más" title="Más"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button></div></header><main id="appMain">
 <section class="screen card is-active" id="home"><div class="hoy-cabeza"><p class="screen__kicker">Hoy</p><div class="today__entreno" id="todayEntreno"></div></div><h2 class="screen__title">Hoy</h2><p class="today__costo" id="todayCosto" hidden></p><p class="screen__hint"></p><div class="today" id="todayPanel"><p class="today__primera" id="todayPrimera" hidden></p><div class="today__rows" id="todayRows"></div><div class="hoy-avisos" id="hoyAvisos" hidden></div><p class="screen__hint today__status" id="todayStatus" aria-live="polite"></p><p class="respaldo-aviso" id="todayRespaldo" hidden></p></div><div class="hoy-otra"><button class="button button--text" type="button" id="hoyOtraIdea">¿Otra idea para hoy?</button></div>
@@ -4282,7 +4313,7 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 <section class="screen card" id="recetaEditar"><p class="screen__kicker">Comidas</p><h2 class="screen__title" id="recetaEditarTitulo">Receta</h2><div id="recipeEditorView" hidden><p class="screen__hint">Completalo en orden. Lo <strong>obligatorio</strong> es solo el nombre; el resto es <strong>opcional</strong> y lo podés completar después.</p><button class="button button--soft button--bloque" type="button" id="aiRecipeBoton" data-solo-con-clave data-abre-panel="aiRecipePanel" aria-expanded="false" aria-controls="aiRecipePanel" hidden>Armar la receta con IA desde un texto</button><div class="home-group" id="aiRecipePanel" hidden><p class="screen__hint">Pegá una receta de cualquier lado (una web, un mensaje, una nota). La IA la ordena en ingredientes, cantidades y pasos, y vos la revisás antes de guardar. No se guarda nada sola.</p><label for="aiRecipeText">Texto de la receta</label><textarea id="aiRecipeText" maxlength="8000" rows="6" placeholder="Ej.: Tarta de zapallitos para 4. 3 zapallitos, 1 cebolla, 3 huevos, 100 g de queso..."></textarea><div class="ai-runner" data-ai="recipe"></div></div><section class="receta-paso" id="recetaSeccionNombre"><h3 class="receta-paso__titulo"><span class="receta-paso__n" aria-hidden="true">1</span> Nombre <span class="receta-marca receta-marca--obligatorio">Obligatorio</span></h3><div class="portion-field"><label for="recipeDetailsTitle">Nombre de la receta</label><input id="recipeDetailsTitle" type="text" maxlength="100" required aria-required="true"></div></section><section class="receta-paso" id="recetaSeccionIngredientes"><h3 class="receta-paso__titulo"><span class="receta-paso__n" aria-hidden="true">2</span> Ingredientes <span class="receta-marca receta-marca--opcional">Opcional</span></h3><fieldset class="home-group recipe-ingredients" id="recipeIngredientsBox"><legend class="visually-hidden">Ingredientes</legend><p class="screen__hint">Cargá ingredientes y cantidades. Dejá la cantidad vacía si no la sabés. Se guardan junto con la receta.</p><div class="portion-field"><label for="recipeYield">Porciones que rinde</label><input id="recipeYield" type="text" inputmode="decimal" value="1"></div><div id="recipeIngredientRows"></div><button class="button button--soft" type="button" id="recipeIngredientAdd">Agregar ingrediente</button></fieldset></section><section class="receta-paso" id="recetaSeccionPreparacion"><h3 class="receta-paso__titulo"><span class="receta-paso__n" aria-hidden="true">3</span> Preparación <span class="receta-marca receta-marca--opcional">Opcional</span></h3><div class="portion-field"><label for="recipeDetailsSteps">Preparación: un paso por línea</label><textarea id="recipeDetailsSteps" rows="6" maxlength="12000" placeholder="Escribí tus pasos de preparación"></textarea></div></section><section class="receta-paso" id="recetaSeccionMas"><h3 class="receta-paso__titulo"><span class="receta-paso__n" aria-hidden="true">4</span> Más detalles <span class="receta-marca receta-marca--opcional">Opcional</span></h3><div class="portion-field"><label for="recipeDetailsSource">Idea del menú (opcional)</label><select id="recipeDetailsSource"></select></div><div class="portion-field"><label for="recipeDetailsAmounts">Cantidades vinculadas (opcional)</label><select id="recipeDetailsAmounts"></select></div><div class="portion-field"><label for="recipeDetailsNotes">Notas (opcional)</label><textarea id="recipeDetailsNotes" rows="3" maxlength="2000"></textarea></div><div class="portion-field"><label for="recipeTags">Etiquetas (separadas por coma, opcional)</label><input id="recipeTags" type="text" maxlength="400" placeholder="Ej.: vegetariano, rápido, horno"></div><div class="portion-field"><label for="recipeMinutes">Tiempo total en minutos (opcional)</label><input id="recipeMinutes" type="text" inputmode="numeric" maxlength="4" placeholder="Ej.: 30"></div><div class="portion-field"><label for="recipeSubstitutions">Reemplazos posibles (uno por línea, opcional)</label><textarea id="recipeSubstitutions" rows="2" maxlength="3200" placeholder="Ej.: Papa = Batata"></textarea></div></section><div class="summary-actions"><button class="button button--primary" type="button" id="recipeDetailsSave">Guardar receta</button><button class="button button--soft" type="button" id="recipeDetailsCancel">Cancelar edición</button></div><p class="screen__hint" id="recipeDetailsStatus" aria-live="polite"></p><section class="receta-paso" id="recetaSeccionOtras"><h3 class="receta-paso__titulo"><span class="receta-paso__n" aria-hidden="true">5</span> Otras acciones <span class="receta-marca receta-marca--opcional">Opcional</span></h3><div class="portion-field"><label for="recipeDetailsSelect">Receta guardada</label><select id="recipeDetailsSelect"></select></div><div class="summary-actions"><button class="button button--soft" type="button" id="recipeDetailsNew">Nueva receta</button><button class="button button--soft" type="button" id="recipeDetailsDuplicate">Duplicar seleccionada</button><button class="button button--danger" type="button" id="recipeDetailsDelete">Eliminar detalles</button></div></section></div><button class="button button--soft button--bloque" type="button" id="amountsAbrir" data-abre-panel="recipeAmountsPanel" data-amounts-abrir aria-expanded="false" aria-controls="recipeAmountsPanel">Mis cantidades por receta</button><div class="home-group" id="recipeAmountsPanel" hidden><p class="screen__hint">Cargá cantidades propias o de una receta que conozcas. No son recomendaciones nutricionales. Se guardan por separado y no cambian el plan ni Compras. Una cantidad vacía queda como desconocida.</p><div class="portion-field"><label for="amountRecipe">Idea del menú</label><select id="amountRecipe"></select></div><div class="portion-field"><label for="amountYield">Porciones que rinde la receta base</label><input id="amountYield" type="text" inputmode="decimal" value="1"></div><p class="screen__hint" id="amountRowCount" aria-live="polite"></p><div id="amountRows"></div><div class="summary-actions"><button class="button button--soft" type="button" id="amountAdd">Agregar ingrediente</button><button class="button button--primary" type="button" id="amountSave">Guardar mis cantidades</button></div><div class="divider"></div><div class="portion-field"><label for="amountTarget">Porciones a preparar</label><input id="amountTarget" type="text" inputmode="decimal" value="1"></div><button class="button button--soft" type="button" id="amountCalculate">Calcular cantidades</button><p id="amountStatus" class="screen__hint" aria-live="polite"></p><div id="amountResult"></div></div></section>
 <section class="screen card" id="preferencias"><p class="screen__kicker">Más</p><h2 class="screen__title">Preferencias</h2><div class="tools-grid" id="preferenciasModo"></div><div class="home-group" id="preferenciasRegion"><button type="button" class="compras-presupuesto" id="comensalesAbrir" data-comensales-abrir aria-haspopup="dialog">Quién come en casa</button><p class="screen__hint" id="comensalesResumen"></p><p class="screen__hint" id="hogarPersonasEstado" aria-live="polite"></p><div class="portion-field"><label for="preciosRegion">Región de los precios</label><select id="preciosRegion"><option>GBA</option><option>Pampeana</option><option>Noreste</option><option>Noroeste</option><option>Cuyo</option><option>Patagonia</option></select></div><p class="screen__hint" id="preciosRegionEstado" aria-live="polite"></p><div class="portion-field"><label for="dondeCompro">Compro frutas y verduras en</label><select id="dondeCompro"><option value="verduleria">Verdulería</option><option value="super">Supermercado</option></select></div><p class="screen__hint" id="dondeComproEstado" aria-live="polite"></p></div><button type="button" class="compras-presupuesto" id="prefPresupuesto" data-compras-herr="presupuesto" hidden></button><button type="button" class="compras-presupuesto" id="habitGoalsAbrir" data-abre-panel="habitGoalsPanel" aria-expanded="false" aria-controls="habitGoalsPanel">Objetivos semanales (opcional)</button><div class="home-group" id="habitGoalsPanel" hidden><p class="screen__hint">Cantidad de comidas por semana que querés que incluyan cada grupo. Dejá vacío para no seguirlo.</p><div class="portion-field"><label for="goal_verduras">Con verduras</label><input id="goal_verduras" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 3"></div><div class="portion-field"><label for="goal_legumbres">Con legumbres</label><input id="goal_legumbres" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 3"></div><div class="portion-field"><label for="goal_pescado">Con pescado</label><input id="goal_pescado" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 3"></div><div class="portion-field"><label for="goal_fruta">Con fruta</label><input id="goal_fruta" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 3"></div><button class="button button--soft" type="button" id="habitGoalsSave">Guardar objetivos</button><p class="screen__hint" id="habitGoalsStatus" aria-live="polite"></p></div><div class="home-group" id="pocoTiempoPanel"><h3>Días con poco tiempo</h3><div class="portion-field"><label for="pocoTiempoMinutos">Hasta cuántos minutos</label><select id="pocoTiempoMinutos"></select></div><div id="pocoTiempoGrilla" class="poco-grilla"></div><p class="screen__hint" id="pocoTiempoEstado" aria-live="polite"></p></div><div class="home-group" id="recipePreferencesPanel"><h3>Ingredientes a evitar</h3><div class="filter-row" id="dietaChips" role="group" aria-label="Qué evitar"></div><p class="screen__hint" id="dietaAviso" aria-live="polite"></p><p class="screen__hint">Orientativo: no comprueba alérgenos.</p><div class="otros-fila"><label for="recipeAvoidWords">Otros</label><button type="button" class="info-boton" id="recipeAvoidInfo" aria-label="Qué escribir en Otros" aria-expanded="false" aria-controls="recipeAvoidAyuda">ⓘ</button></div><p class="screen__hint" id="recipeAvoidAyuda" hidden>Escribí ingredientes separados por coma</p><input id="recipeAvoidWords" maxlength="400" placeholder="cebolla, aceituna"><label class="interruptor preferencias-ocultar" for="recipeApplyAvoid"><input id="recipeApplyAvoid" type="checkbox" role="switch"><span>Ocultar coincidencias</span></label><button type="button" class="button button--soft" id="recipeSavePreferences">Guardar preferencias</button><button type="button" class="button button--danger" id="recipeClearPreferences">Limpiar preferencias</button><p id="recipePreferencesStatus" aria-live="polite"></p></div><div class="home-group" id="ingredientAliasPanel"><h3>Ingredientes equivalentes</h3><p class="screen__hint">La app ya une singular y plural (tomate/tomates) y algunos sinónimos claros (papa/patata, palta/aguacate, arvejas/guisantes). Acá podés unir otros nombres que para vos son el mismo ingrediente. No cambia lo que escribiste: solo cómo se agrupan Compras, despensa y precios.</p><div id="ingredientAliasSuggestions"></div><div class="portion-field"><label for="ingredientAliasFrom">Nombre</label><input id="ingredientAliasFrom" type="text" maxlength="100" list="ingredientAliasNames" autocomplete="off" placeholder="Ej.: Arroz yamaní"></div><div class="portion-field"><label for="ingredientAliasTo">Es el mismo ingrediente que</label><input id="ingredientAliasTo" type="text" maxlength="100" list="ingredientAliasNames" autocomplete="off" placeholder="Ej.: Arroz integral"></div><datalist id="ingredientAliasNames"></datalist><button class="button button--soft" type="button" id="ingredientAliasSave">Guardar equivalencia</button><p id="ingredientAliasStatus" class="screen__hint" aria-live="polite"></p><div id="ingredientAliasList"></div></div></section>
 <section class="screen card" id="fuentes"><p class="screen__kicker">Más</p><h2 class="screen__title">Fuentes de datos</h2><p class="screen__hint">La nutrición sale de USDA FoodData Central, de dominio público.</p><p class="screen__hint" id="preciosFuenteInfo"></p><details class="home-group" id="nutritionLookupPanel"><summary>Consultar nutrientes</summary><p class="screen__hint">Valores cada 100 g según USDA FoodData Central, la base pública de alimentos del Departamento de Agricultura de EE. UU. Son aproximados y no reemplazan el consejo de un profesional.</p><label for="nutritionLookupInput">Ingrediente</label><input id="nutritionLookupInput" list="nutritionNames" autocomplete="off" maxlength="100" placeholder="Ej.: lentejas"><datalist id="nutritionNames"></datalist><div id="nutritionLookupResult" aria-live="polite"></div><p id="nutritionSourceInfo" class="screen__hint"></p></details></section>
-<section class="screen card" id="comoFunciona"><p class="screen__kicker">Más</p><h2 class="screen__title">Cómo funciona</h2><h3 class="como-funciona__titulo">Comé equilibrado sin pensar tanto</h3><svg class="bienvenida__plato" viewBox="0 0 200 200" role="img" aria-labelledby="bienvenidaPlatoTitulo"><title id="bienvenidaPlatoTitulo">Un plato: la mitad de verduras, un cuarto de almidones y un cuarto de proteínas</title><circle cx="100" cy="100" r="96" class="bienvenida__borde"/><path d="M100 100 L100 8 A92 92 0 0 0 100 192 Z" class="bienvenida__verduras"/><path d="M100 100 L100 8 A92 92 0 0 1 192 100 Z" class="bienvenida__almidones"/><path d="M100 100 L192 100 A92 92 0 0 1 100 192 Z" class="bienvenida__proteinas"/><text x="54" y="104" text-anchor="middle" class="bienvenida__texto">Verduras</text><text x="140" y="66" text-anchor="middle" class="bienvenida__texto">Almidones</text><text x="140" y="144" text-anchor="middle" class="bienvenida__texto">Proteínas</text></svg><p class="screen__hint">Medio plato de verduras, un cuarto de almidones y un cuarto de proteínas. La app te ayuda a armarlo, planificar la semana y hacer las compras.</p><div class="summary-actions"><button class="button button--primary" type="button" data-ver-bienvenida>Rehacer el armado</button></div><details class="home-group" id="deploymentGuide"><summary>Publicación e instalación</summary><p class="screen__hint">Versión 22.3.0 · <span id="deploymentWhere">Abierta como archivo funciona igual que siempre; publicada en un sitio HTTPS se puede instalar y usar sin conexión.</span></p><h3>Cómo se publica</h3><ol><li>El código está en un repositorio de GitHub con GitHub Pages activado.</li><li>Cada cambio que se sube corre las pruebas automáticas y, solo si pasan, publica la versión nueva.</li><li>Una vez por mes, una tarea revisa los datos de nutrición de USDA y vuelve a publicar si cambiaron.</li></ol><h3>Para instalarla</h3><ol><li>Abrí la dirección publicada en el celular.</li><li>Elegí Instalar aplicación (o Agregar a pantalla de inicio).</li></ol><h3>Tus datos</h3><p class="screen__hint">Cada dirección guarda sus propios datos: lo que tenés en el archivo local no aparece solo en la versión publicada. Descargá un respaldo acá y restauralo en la versión publicada. Si publicás una copia de prueba, ponela en otro sitio: dos copias en el mismo sitio comparten los mismos datos. Las actualizaciones se avisan con un mensaje para recargar; tus datos no se borran.</p><button class="button button--soft" type="button" id="installAppButton" hidden>Instalar aplicación</button><p id="installAppStatus" class="screen__hint" aria-live="polite">Instalación disponible solo en la versión publicada con HTTPS.</p></details></section>
+<section class="screen card" id="comoFunciona"><p class="screen__kicker">Más</p><h2 class="screen__title">Cómo funciona</h2><h3 class="como-funciona__titulo">Comé equilibrado sin pensar tanto</h3><svg class="bienvenida__plato" viewBox="0 0 200 200" role="img" aria-labelledby="bienvenidaPlatoTitulo"><title id="bienvenidaPlatoTitulo">Un plato: la mitad de verduras, un cuarto de almidones y un cuarto de proteínas</title><circle cx="100" cy="100" r="96" class="bienvenida__borde"/><path d="M100 100 L100 8 A92 92 0 0 0 100 192 Z" class="bienvenida__verduras"/><path d="M100 100 L100 8 A92 92 0 0 1 192 100 Z" class="bienvenida__almidones"/><path d="M100 100 L192 100 A92 92 0 0 1 100 192 Z" class="bienvenida__proteinas"/><text x="54" y="104" text-anchor="middle" class="bienvenida__texto">Verduras</text><text x="140" y="66" text-anchor="middle" class="bienvenida__texto">Almidones</text><text x="140" y="144" text-anchor="middle" class="bienvenida__texto">Proteínas</text></svg><p class="screen__hint">Medio plato de verduras, un cuarto de almidones y un cuarto de proteínas. La app te ayuda a armarlo, planificar la semana y hacer las compras.</p><div class="summary-actions"><button class="button button--primary" type="button" data-ver-bienvenida>Rehacer el armado</button></div><details class="home-group" id="deploymentGuide"><summary>Publicación e instalación</summary><p class="screen__hint">Versión 22.5.0 · <span id="deploymentWhere">Abierta como archivo funciona igual que siempre; publicada en un sitio HTTPS se puede instalar y usar sin conexión.</span></p><h3>Cómo se publica</h3><ol><li>El código está en un repositorio de GitHub con GitHub Pages activado.</li><li>Cada cambio que se sube corre las pruebas automáticas y, solo si pasan, publica la versión nueva.</li><li>Una vez por mes, una tarea revisa los datos de nutrición de USDA y vuelve a publicar si cambiaron.</li></ol><h3>Para instalarla</h3><ol><li>Abrí la dirección publicada en el celular.</li><li>Elegí Instalar aplicación (o Agregar a pantalla de inicio).</li></ol><h3>Tus datos</h3><p class="screen__hint">Cada dirección guarda sus propios datos: lo que tenés en el archivo local no aparece solo en la versión publicada. Descargá un respaldo acá y restauralo en la versión publicada. Si publicás una copia de prueba, ponela en otro sitio: dos copias en el mismo sitio comparten los mismos datos. Las actualizaciones se avisan con un mensaje para recargar; tus datos no se borran.</p><button class="button button--soft" type="button" id="installAppButton" hidden>Instalar aplicación</button><p id="installAppStatus" class="screen__hint" aria-live="polite">Instalación disponible solo en la versión publicada con HTTPS.</p></details></section>
 <section class="screen" id="bienvenida" aria-label="Armado de tu semana"><div class="armado"><div class="armado__barra" id="armadoBarra" role="progressbar" aria-label="Avance del armado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="armado__arriba"><button class="button button--text armado__atras" type="button" id="armadoAtras" hidden>← Atrás</button></div><div class="armado__cuerpo" id="armadoCuerpo"></div><p class="screen__hint armado__estado" id="armadoEstado" aria-live="polite"></p><div class="armado__pie" id="armadoPie"><button class="button button--primary" type="button" id="armadoSiguiente">Siguiente</button><button class="button button--text" type="button" id="armadoSaltar" hidden>Saltar por ahora</button></div></div></section>
 <section class="screen card" id="comprasHerramientas"><p class="screen__kicker">Compras</p><h2 class="screen__title" id="comprasHerrTitulo">Herramientas de compras</h2><div class="herr-contenedor" id="shoppingToolsPanel"><div data-herr="presupuesto"><div class="home-group" id="shoppingBudgetPanel"><p class="screen__hint">Tu límite contra el costo estimado de lo que falta.</p><div class="portion-field"><label for="shoppingBudgetCurrency">Moneda</label><select id="shoppingBudgetCurrency"><option value="ARS">ARS</option><option value="USD">USD</option></select></div><div class="portion-field"><label for="shoppingBudgetLimit">Presupuesto</label><input id="shoppingBudgetLimit" type="number" min="0" max="100000000000" step="0.01" placeholder="Ej.: 30000"></div><div class="portion-field"><label for="shoppingBudgetPeriod">Período</label><select id="shoppingBudgetPeriod"><option value="semana">Semana</option><option value="mes">Mes</option></select></div><div class="portion-field"><label for="shoppingBudgetPeople">Personas (opcional)</label><input id="shoppingBudgetPeople" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 2"></div><button class="button button--soft" type="button" id="shoppingBudgetSave">Guardar presupuesto</button><div id="shoppingBudgetResult" aria-live="polite"></div><details id="budgetComparePanel"><summary>Comparar alternativas de precio</summary><p class="screen__hint">Probá otro precio guardado o el promedio de tu región: cambia el total de abajo, no tus precios.</p><button type="button" class="button button--soft" id="budgetCompareRefresh">Actualizar</button><div id="budgetCompareResult" aria-live="polite"></div><button type="button" class="button button--soft" id="budgetCopyScenario">Copiar resumen</button><p class="screen__hint" id="budgetCopyStatus" aria-live="polite"></p></details></div></div><div data-herr="realizadas"><div class="home-group" id="purchasesPanel"><p class="screen__hint">Anotá lo que gastaste; el ticket puede actualizar Mis precios.</p><div class="portion-field"><label for="purchaseDate">Fecha (DD/MM/AAAA)</label><input id="purchaseDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off"></div><div class="portion-field"><label for="purchaseStore">Comercio (opcional)</label><input id="purchaseStore" type="text" maxlength="60"></div><div class="portion-field"><label for="purchaseCurrency">Moneda</label><input id="purchaseCurrency" type="text" maxlength="3" value="ARS"></div><div class="portion-field"><label for="purchaseTotal">Total pagado</label><input id="purchaseTotal" type="text" inputmode="decimal" placeholder="Ej.: 25.000,50"></div><p class="screen__hint">Detalle del ticket (opcional).</p><div id="purchaseItems"></div><p class="purchase-suma" id="purchaseItemsSum" aria-live="polite"></p><div class="summary-actions"><button type="button" class="button button--soft" id="purchaseAddItem">Agregar producto</button><button type="button" class="button button--soft" id="purchaseFromList">Cargar pendientes</button></div><button type="button" class="button button--soft" id="ticketCargar" data-ticket-cargar data-solo-con-clave hidden>Cargar ticket (foto)</button><input type="file" id="ticketArchivo" accept="image/*" hidden><p class="screen__hint" id="ticketEstado" aria-live="polite"></p><label class="interruptor purchase-opcion" for="purchaseUpdatePrices"><input type="checkbox" id="purchaseUpdatePrices" role="switch"><span>Actualizar Mis precios</span></label><label class="interruptor purchase-opcion" for="purchaseAddStock"><input type="checkbox" id="purchaseAddStock" role="switch"><span>Sumar a la despensa</span></label><button type="button" class="button button--primary" id="purchaseSave">Registrar compra</button><p id="purchaseStatus" class="screen__hint" aria-live="polite"></p><div id="purchaseList"></div></div></div><div data-herr="precios"><div class="home-group" id="pricePanel"><p class="screen__hint">Tus precios por presentación y fecha.</p><div id="priceMissing"></div><form id="priceForm"><div class="portion-field"><label for="priceName">Ingrediente o producto</label><input id="priceName" type="text" maxlength="100" required></div><div class="portion-field"><label for="pricePack">Presentación (opcional)</label><input id="pricePack" type="text" maxlength="100"></div><div class="portion-field"><label for="priceAmount">Contenido</label><input id="priceAmount" type="text" maxlength="100" inputmode="decimal" required></div><div class="portion-field"><label for="priceValue">Precio</label><input id="priceValue" type="text" maxlength="100" inputmode="decimal" required></div><div class="portion-field"><label for="priceCurrency">Moneda (ej.: ARS)</label><input id="priceCurrency" type="text" maxlength="100" required></div><div class="portion-field"><label for="priceDate">Fecha (DD/MM/AAAA)</label><input id="priceDate" type="text" maxlength="100" inputmode="numeric" required></div><div class="portion-field"><label for="priceUnit">Unidad</label><select id="priceUnit"></select></div><div class="summary-actions"><button class="button button--soft" type="submit">Guardar precio</button><button class="button button--soft" type="button" id="priceCancel">Limpiar</button></div></form><p id="priceStatus" class="screen__hint" aria-live="polite"></p><div id="priceHistory"></div><div id="priceList"></div></div></div><div data-herr="costoReceta"><div class="home-group" id="recipeCostPanel"><p class="screen__hint">Elegí un precio para cada ingrediente.</p><div class="portion-field"><label for="recipeCostTitle">Receta con cantidades</label><select id="recipeCostTitle"></select></div><div class="portion-field"><label for="recipeCostPortions">Porciones</label><input id="recipeCostPortions" type="text" inputmode="decimal" value="1"></div><button class="button button--soft" type="button" id="recipeCostPrepare">Elegir precios</button><div id="recipeCostPrices"></div><button class="button button--secondary" type="button" id="recipeCostCalculate" disabled>Calcular costo</button><p id="recipeCostStatus" class="screen__hint" aria-live="polite"></p><div id="recipeCostResult"></div></div></div></div></section>
 <section class="screen card" id="registro"><p class="screen__kicker">Más</p><h2 class="screen__title">Registro</h2><p class="screen__hint">Lo que comiste, día por día.</p><div class="registro-dia"><button class="button button--soft registro-dia__nav" type="button" data-registro-dia="-1" aria-label="Día anterior">‹</button><strong id="registroFecha" aria-live="polite"></strong><button class="button button--soft registro-dia__nav" type="button" data-registro-dia="1" aria-label="Día siguiente">›</button></div><div class="registro-lista" id="registroLista"></div><p class="screen__hint" id="registroEstado" aria-live="polite"></p><div class="filter-row registro-dias" id="registroDias" role="group" aria-label="Días con registros"></div><div class="home-group registro-bloque" id="consumptionPanel"><h3 class="registro-bloque__titulo">Anotar otra comida y ver la semana</h3><p class="screen__hint">Lo que comiste, por semana, con tus objetivos.</p><div class="portion-field"><label for="consumptionDate">Fecha (DD/MM/AAAA)</label><input id="consumptionDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off"></div><div class="portion-field"><label for="consumptionMeal">Comida</label><select id="consumptionMeal"><option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="merienda">Merienda</option><option value="cena">Cena</option><option value="otra">Otra</option></select></div><div class="portion-field"><label for="consumptionPlate">Plato o receta guardada</label><select id="consumptionPlate"></select></div><div class="portion-field"><label for="consumptionText">O escribí qué comiste</label><input id="consumptionText" type="text" maxlength="120" placeholder="Ej.: Empanadas en lo de mi abuela"></div><button class="button button--soft" type="button" id="consumptionSave">Registrar</button><p id="consumptionStatus" class="screen__hint" aria-live="polite"></p><div class="train-month-head"><button class="filter-chip" type="button" data-consumption-week="-7" aria-label="Semana anterior">‹</button><strong id="consumptionWeekLabel" aria-live="polite"></strong><button class="filter-chip" type="button" data-consumption-week="7" aria-label="Semana siguiente">›</button></div><div id="consumptionView"></div></div><div class="home-group registro-bloque" id="registroContadores"><h3 class="registro-bloque__titulo">Veces que comiste cada comida</h3><p class="screen__hint">Suma lo anotado antes de que hubiera fecha y lo de ahora.</p><div id="registroContadoresLista"></div></div></section>
@@ -5740,7 +5771,10 @@ pantryMarkedMatcher(){
       for(const alias of PANTRY_ALIASES[id]||[])names.add(ingredientKey(alias))
     }else{
       const k=ingredientKey(id);
-      if(k)names.add(k)
+      if(k){
+        names.add(k);
+        for(const a of BASICOS_ALIAS[k]||[])names.add(ingredientKey(a))
+      }
     }
   }
   return {
@@ -5805,6 +5839,7 @@ function loadPantry(){
 function pantryById(id){
   return PANTRY.find(p=>p[0]===id)
 }
+const BASICOS_ALIAS={leche:["leche descremada","leche entera","leche en polvo"],harina:["harina de trigo","harina de trigo integral","harina 000","harina 0000"],aceite:["aceite de oliva","aceite de girasol"],"atun en lata":["atun","atún en lata"],cebolla:["cebolla morada"],limon:["limón","jugo de limón"],manteca:["margarina"],azucar:["azúcar"]};
 const PANTRY_ALIASES={
   pollo:["pollo"],carne:["carne"],pescado:["pescado","atun","merluza","salmon","sardina","caballa"],huevo:["huevo","huevos"],queso:["queso","quesos"],yogur:["yogur"],lentejas:["lenteja","lentejas"],garbanzos:["garbanzo","garbanzos"],porotos:["poroto","porotos"],arvejas:["arveja","arvejas"],arroz:["arroz"],fideos:["fideo","fideos","pasta","pastas"],papa:["papa","papas"],batata:["batata","batatas"],pan:["pan"],maiz:["maiz"],quinoa:["quinoa"],tomate:["tomate","tomates"],hojas:["lechuga","rucula","espinaca","hojas verdes"],zanahoria:["zanahoria","zanahorias"],calabaza:["calabaza","zapallo"],brocoli:["brocoli"],palta:["palta"],zapallito:["zapallito","zapallitos"]
 };
@@ -13873,11 +13908,14 @@ const hoja=(()=>{
   caja.append(titulo,cuerpo,acciones,estado);
   fondo.append(caja);
   document.body.append(fondo);
-  let volver=null;
+  let volver=null,alCerrar=null;
   function cerrar(){
     if(fondo.hidden)return;
     fondo.hidden=true;
     document.body.classList.remove("con-hoja");
+    const aviso=alCerrar;
+    alCerrar=null;
+    if(aviso)try{aviso()}catch(e){}
     if(volver&&volver.focus&&document.contains(volver))volver.focus({
       preventScroll:true
     });
@@ -13921,7 +13959,7 @@ const hoja=(()=>{
     if(e.key==="Escape"&&!fondo.hidden)cerrar()
   });
   return {
-    abrir,cerrar,abierta:()=>!fondo.hidden,elemento:caja,estado
+    abrir,cerrar,abierta:()=>!fondo.hidden,elemento:caja,estado,avisarAlCerrar:f=>{alCerrar=f}
   }
 })();
 function abrirGuardarConNombre(){
@@ -17437,7 +17475,8 @@ var ArmameSemana=(function(){
           const d2=diaDeRutinaDe(sig),ok=!(mejor.tipo==="mia"&&mejor.item&&mejor.item.state&&mejor.item.state.day&&d2&&mejor.item.state.day!==d2);
           if(ok){
             sumar(sem,p2,mejor,1);asignadas.set(p2,mejor);gastado+=costo(mejor,sig,"almuerzo");
-            dobles.push({de:dia,a:sig,comida:mejor.nombre})
+            dobles.push({de:dia,a:sig,comida:mejor.nombre});
+            if(cocinaDoble){fijas.add(pos);fijas.add(p2)}
           }
         }
       }
@@ -19546,9 +19585,13 @@ desdeActual(){
     comidas:p.comidas.slice(),dias:p.dias.slice(),dobles:p.dobles,entreno:rutina?rutina.days.slice():[],
     equipos:p.equipos.slice(),dieta:filtros.filter(f=>ArmadoInicial.FILTROS_DIETA.includes(f)),
     alergias:[...(filtros.includes("sin_lacteos")?["lacteos"]:[]),...(filtros.includes("sin_huevo")?["huevo"]:[])],
-    evitar:[],despensa:[],estilo:p.estilo,
-    presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null
+    evitar:[],despensa:ArmadoInicial.despensaActual(),estilo:p.estilo,
+    presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null,presupuestoAuto:false
   }
+},
+despensaActual(){
+  const marcadas=new Set(loadPantry().map(x=>normalizeSearchText(x)));
+  return ArmadoInicial.CASA_INFO.filter(x=>marcadas.has(normalizeSearchText(x[3]))).map(x=>x[0])
 },
 porcionesDe(b){
   return Comensales.redondear(b.adultos+b.chicos*0.5)
@@ -19568,7 +19611,7 @@ tomarFoto(){
 },
 volverALaFoto(f){
   for(const k of ArmadoInicial.claves())if(!Object.prototype.hasOwnProperty.call(f,k))localStorage.removeItem(k);
-  for(const [k,v] of Object.entries(f))localStorage.setItem(k,v)
+  for(const [k,v] of Object.entries(f))if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)
 },
 abrir(){
   ArmadoInicial.aviso="";
@@ -19579,6 +19622,7 @@ abrir(){
   ArmadoInicial.armada=null;
   ArmadoInicial.error=null;
   ArmadoInicial.limites=null;
+  ArmadoInicial.modoSemana="vacios";
   ArmadoInicial.i=0;
   ArmadoInicial.abierto=true;
   document.body.classList.add("armando");
@@ -19733,6 +19777,12 @@ guardar(){
       Dieta.guardarDietaFiltros([...ids])
     }
     if(hay("alergias")||hay("evitar"))A.guardarPalabras();
+    if(hay("casa")&&(b.despensa.length||localStorage.getItem(PANKEY)!==null)){
+      const propios=new Set(A.CASA_INFO.map(x=>normalizeSearchText(x[3]))),otros=loadPantry().filter(x=>!propios.has(normalizeSearchText(x)));
+      const elegidos=A.CASA_INFO.filter(x=>b.despensa.includes(x[0])).map(x=>x[3]);
+      pantrySel=[...otros,...elegidos];
+      if(!MarcasDespensa.persistPantry())throw new Error("No se pudo guardar lo que tenés en casa.")
+    }
     if(hay("gastar")&&b.presupuesto>0)localStorage.setItem(SHOP_BUDGET_KEY,JSON.stringify({currency:"ARS",limit:b.presupuesto,period:"semana"}));
     if(A.PANTALLAS_DEL_PERFIL.some(hay)){
       const p=Perfil.leer()||Perfil.porOmision(),nuevo={...p};
@@ -19791,15 +19841,26 @@ PALABRAS_ALERGIA:{mani:["maní"],"frutos-secos":["frutos secos","nueces","almend
 palabrasDeAlergias(ids){
   return ids.flatMap(id=>ArmadoInicial.PALABRAS_ALERGIA[id]||[])
 },
-armarLaSemana(){
+PASOS_DE_ARMADO:["Mirando lo de estación","Eligiendo recetas","Calculando la lista","Revisando el presupuesto","Listo"],
+sinMovimiento(){
+  try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}
+},
+async armarLaSemana(tildar){
+  const A=ArmadoInicial,modo=A.modoSemana==="todo"?"todo":"vacios";
   let res=null;
+  try{if(typeof Estacion!=="undefined")Estacion.temporada()}catch(e){}
+  await tildar(0);
+  A.guardar();
   try{
-    if(typeof ArmameSemana!=="undefined"&&ArmameSemana.huecosVacios()>0)res=ArmameSemana.aplicar(ArmameSemana.armar({modo:"vacios"}))
-  }catch(e){
-    res=null
-  }
-  ArmadoInicial.armada=res;
-  try{ArmadoInicial.limites=ArmadoInicial.diagnosticar(res)}catch(e){ArmadoInicial.limites=null}
+    if(typeof ArmameSemana!=="undefined"&&(modo==="todo"||ArmameSemana.huecosVacios()>0))res=ArmameSemana.armar({modo})
+  }catch(e){res=null}
+  await tildar(1);
+  try{if(res)res=ArmameSemana.aplicar(res);costoSemanaPlan()}catch(e){res=null}
+  await tildar(2);
+  A.armada=res;
+  try{A.limites=A.diagnosticar(res)}catch(e){A.limites=null}
+  await tildar(3);
+  await tildar(4)
 },
 diagnosticar(res){
   const A=ArmadoInicial,b=A.b,hay=a=>b.comidas.some(c=>a.includes(c));
@@ -20092,23 +20153,178 @@ ArmadoInicial.pintarOpcionesEvitar=function(){
   f.replaceChildren(...lista.map(w=>A.chip(w.charAt(0).toUpperCase()+w.slice(1),elegidos.some(x=>normalizeSearchText(x)===normalizeSearchText(w)),"evitar:"+encodeURIComponent(w))));
   if(!lista.length)f.append(ce("p","armado__ayuda","No encuentro ese ingrediente en las recetas."))
 };
+ArmadoInicial.CASA_INFO=[
+  ["papa","Papa","frescos","papa"],["cebolla","Cebolla","frescos","Cebolla"],["ajo","Ajo","frescos","Ajo"],["tomate","Tomate","frescos","tomate"],["zanahoria","Zanahoria","frescos","zanahoria"],["zapallo","Zapallo","frescos","calabaza"],["limon","Limón","frescos","Limón"],["banana","Banana","frescos","Banana"],
+  ["huevos","Huevos","heladera","huevo"],["leche","Leche","heladera","Leche"],["queso","Queso","heladera","queso"],["yogur","Yogur","heladera","yogur"],["manteca","Manteca","heladera","Manteca"],["pollo","Pollo","heladera","pollo"],["carne","Carne","heladera","carne"],
+  ["arroz","Arroz","alacena","arroz"],["fideos","Fideos","alacena","fideos"],["aceite","Aceite","alacena","Aceite"],["harina","Harina","alacena","Harina"],["azucar","Azúcar","alacena","Azúcar"],["sal","Sal","alacena","Sal"],["lentejas","Lentejas","alacena","lentejas"],["atun","Atún en lata","alacena","Atún en lata"],["panrallado","Pan rallado","alacena","Pan rallado"]
+];
+ArmadoInicial.GRUPOS_CASA=[["frescos","Frescos"],["heladera","Heladera"],["alacena","Alacena"]];
+ArmadoInicial.registrar({
+  id:"casa",titulo:"¿Qué tenés en casa?",ayuda:"Es opcional. Lo que marques no te lo pongo en la lista de compras.",opcional:true,
+  boton:b=>b.despensa.length?"Seguir · "+b.despensa.length+(b.despensa.length===1?" elegido":" elegidos"):"Seguir",
+  pintar(caja,b){
+    const A=ArmadoInicial,f=A.filtroCasa||"todos";
+    A.grupo(caja,null,[A.chip("Todos",f==="todos","filtro:todos"),...A.GRUPOS_CASA.map(([id,nombre])=>A.chip(nombre,f===id,"filtro:"+id))],"armado__chips armado__filtros");
+    const visibles=A.CASA_INFO.filter(x=>f==="todos"||x[2]===f);
+    A.grupo(caja,null,visibles.map(([id,nombre])=>A.chip(nombre,b.despensa.includes(id),"casa:"+id)))
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k==="filtro"){A.filtroCasa=v;return "zona"}
+    if(k!=="casa"||!A.CASA_INFO.some(x=>x[0]===v))return false;
+    b.despensa=b.despensa.includes(v)?b.despensa.filter(x=>x!==v):A.CASA_INFO.map(x=>x[0]).filter(x=>x===v||b.despensa.includes(x));
+    return "zona"
+  }
+});
+ArmadoInicial.redondearArriba=(n,paso)=>Math.ceil(n/paso)*paso;
+ArmadoInicial.pesos=n=>"$"+Math.round(n).toLocaleString("es-AR");
+ArmadoInicial.conBorrador=function(f){
+  const A=ArmadoInicial,foto=A.tomarFoto(),confirmadas=new Set(A.confirmadas),previo=A.previo,deshacer=typeof deshacerPlan!=="undefined"?deshacerPlan:null;
+  try{
+    A.confirmadas.add("gastar");
+    A.guardar();
+    return f()
+  }finally{
+    A.volverALaFoto(foto);
+    A.confirmadas=confirmadas;
+    A.previo=previo;
+    if(typeof deshacerPlan!=="undefined")deshacerPlan=deshacer;
+    try{A.refrescar();renderPlan()}catch(e){}
+  }
+};
+ArmadoInicial.calcular=function(monto){
+  const A=ArmadoInicial,b=A.b;
+  const correr=conMonto=>A.conBorrador(()=>{
+    if(conMonto===null)localStorage.removeItem(SHOP_BUDGET_KEY);
+    else localStorage.setItem(SHOP_BUDGET_KEY,JSON.stringify({currency:"ARS",limit:conMonto,period:"semana"}));
+    const res=ArmameSemana.huecosVacios()>0?ArmameSemana.aplicar(ArmameSemana.armar({modo:"vacios"})):null,c=costoSemanaPlan();
+    return c?{costo:Math.round(c.total),pasado:!!(conMonto!==null&&c.total>conMonto+0.5),llenos:res?res.llenos:0}:null
+  });
+  const clave=JSON.stringify({...b,presupuesto:0,presupuestoAuto:0});
+  if(!A._natural||A._natural.clave!==clave)A._natural={clave,v:correr(null)};
+  const natural=A._natural.v;
+  if(!natural)return null;
+  const porcionesComida=A.porcionesDe(b),slots=b.comidas.length*b.dias.length,porciones=Math.round(porcionesComida*slots*10)/10;
+  let r=natural;
+  if(monto!==null)r=correr(monto)||natural;
+  return {natural:natural.costo,costo:r.costo,entra:monto===null||r.costo<=monto,porciones,porPorcion:porciones>0?r.costo/porciones:0}
+};
+ArmadoInicial.registrar({
+  id:"gastar",titulo:"¿Cuánto querés gastar por semana?",ayuda:"Tocá el monto para escribirlo, o deslizá.",
+  puede:b=>typeof b.presupuesto==="number"&&Number.isFinite(b.presupuesto)&&b.presupuesto>0,
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    if(b.presupuesto===null||b.presupuestoAuto){
+      const c=A.calcular(null);
+      if(c){b.presupuesto=Math.max(1000,A.redondearArriba(c.natural,1000));b.presupuestoAuto=true}
+    }
+    const p=Math.max(1,A.porcionesDe(b)),est=A._natural&&A._natural.v?A._natural.v.costo:0;
+    const min=Math.max(5000,Math.round(10000*p/1000)*1000);
+    const max=Math.max(Math.round(80000*p/1000)*1000,A.redondearArriba(Math.max(est*1.5,b.presupuesto||0),1000));
+    const caja2=ce("div","armado__monto-caja");
+    const monto=ce("button","armado__monto",b.presupuesto?A.pesos(b.presupuesto):"$ —");
+    monto.type="button";monto.id="armadoMonto";monto.dataset.opcion="monto";
+    monto.setAttribute("aria-label","Monto por semana: "+(b.presupuesto?A.pesos(b.presupuesto):"sin monto")+". Tocá para escribirlo");
+    const desliza=ce("input","armado__deslizador");
+    desliza.type="range";desliza.id="armadoDeslizador";desliza.min=String(Math.min(min,Math.floor((b.presupuesto||min)/1000)*1000));desliza.max=String(max);desliza.step="1000";desliza.value=String(b.presupuesto||min);
+    desliza.setAttribute("aria-label","Presupuesto semanal en pesos");
+    const por=ce("p","armado__ayuda armado__por-semana","por semana");
+    caja2.append(monto,por,desliza);
+    caja.append(caja2);
+    const res=ce("div","armado__tarjeta armado__resultado");
+    res.id="armadoResultado";
+    caja.append(res);
+    const nota=ce("p","armado__ayuda armado__aviso");
+    nota.id="armadoPreciosViejos";
+    caja.append(nota);
+    A.pintarResultado();
+    let espera=null;
+    desliza.addEventListener("input",()=>{
+      b.presupuesto=Number(desliza.value);b.presupuestoAuto=false;
+      monto.textContent=A.pesos(b.presupuesto);
+      monto.setAttribute("aria-label","Monto por semana: "+A.pesos(b.presupuesto)+". Tocá para escribirlo");
+      clearTimeout(espera);
+      espera=setTimeout(()=>{A.pintarResultado();A.pintarPie()},60)
+    })
+  },
+  click(boton,b){
+    const A=ArmadoInicial;
+    if(boton.dataset.opcion!=="monto")return false;
+    const campo=ce("input","armado__monto-campo");
+    campo.type="text";campo.inputMode="numeric";campo.id="armadoMontoCampo";campo.maxLength=12;campo.value=b.presupuesto?String(b.presupuesto):"";
+    campo.setAttribute("aria-label","Monto por semana en pesos");
+    boton.replaceWith(campo);
+    campo.focus();
+    const aceptar=()=>{
+      const n=Number(campo.value.replace(/\./g,"").replace(",","."));
+      b.presupuesto=campo.value.trim()===""?null:n;
+      b.presupuestoAuto=false;
+      A.pintarZona()
+    };
+    campo.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();aceptar()}});
+    campo.addEventListener("blur",aceptar);
+    return false
+  }
+});
+ArmadoInicial.pintarResultado=function(){
+  const A=ArmadoInicial,b=A.b,res=document.getElementById("armadoResultado"),nota=document.getElementById("armadoPreciosViejos");
+  if(!res)return;
+  res.replaceChildren();
+  const valido=typeof b.presupuesto==="number"&&Number.isFinite(b.presupuesto)&&b.presupuesto>0;
+  if(!valido){
+    res.append(ce("p","armado__ayuda armado__aviso","El presupuesto tiene que ser un número mayor que 0."));
+    if(nota)nota.textContent="";
+    return
+  }
+  const c=A.calcular(b.presupuesto);
+  if(!c){
+    res.append(ce("p","armado__ayuda","No tengo precios para calcular cuánto cuesta la semana. Igual podés fijar el monto."));
+    return
+  }
+  const linea=(id,txt,clase)=>{const p=ce("p",clase||"armado__resultado-linea",txt);p.id=id;res.append(p)};
+  linea("armadoSale","La semana te sale ≈ "+A.pesos(c.costo),"armado__tarjeta-titulo");
+  if(c.entra)linea("armadoDiferencia","Te sobran "+A.pesos(b.presupuesto-c.costo));
+  else linea("armadoDiferencia","Te faltan "+A.pesos(c.costo-b.presupuesto)+" (con "+A.pesos(c.costo)+" entra)");
+  linea("armadoPorPorcion",A.pesos(c.porPorcion)+" por porción");
+  linea("armadoPorciones",String(c.porciones).replace(".",",")+" porciones por semana");
+  if(nota){
+    let dias=null;
+    try{dias=diasDeLosPrecios()}catch(e){}
+    nota.textContent=dias!==null&&dias>14?"Precios de hace "+dias+" días: el total puede variar.":""
+  }
+};
 ArmadoInicial.registrar({
   id:"armando",titulo:"Armando tu semana",ayuda:"Un momento: estoy eligiendo las comidas y calculando la lista.",sinPie:true,sinAtras:true,
   pintar(caja){
-    caja.append(ce("p","armado__estado","Armando…"))
+    const A=ArmadoInicial,ol=ce("ol","armado__pasos");
+    ol.id="armadoPasos";
+    if(A.sinMovimiento())ol.dataset.sinMovimiento="";
+    for(const t of A.PASOS_DE_ARMADO){
+      const li=ce("li","armado__paso"),tilde=ce("span","armado__tilde");
+      tilde.setAttribute("aria-hidden","true");
+      tilde.innerHTML=Iconos.svg("check","ico--sm");
+      li.append(tilde,ce("span","armado__paso-texto",t));
+      ol.append(li)
+    }
+    caja.append(ol)
   },
   alEntrar(){
-    const A=ArmadoInicial;
-    setTimeout(()=>{
+    const A=ArmadoInicial,quieto=A.sinMovimiento();
+    const tildar=async i=>{
+      const li=document.querySelectorAll("#armadoPasos .armado__paso")[i];
+      if(li){li.classList.add("is-hecho");li.setAttribute("data-hecho","")}
+      await new Promise(r=>setTimeout(r,quieto?0:160))
+    };
+    (async()=>{
+      await new Promise(r=>setTimeout(r,0));
       if(!A.abierto||A.actual().id!=="armando")return;
       try{
-        A.guardar();
-        A.armarLaSemana()
+        await A.armarLaSemana(tildar)
       }catch(e){
         A.error=e.message
       }
-      A.ir(1)
-    },0)
+      if(A.abierto&&A.actual().id==="armando")A.ir(1)
+    })()
   }
 });
 ArmadoInicial.registrar({
@@ -20116,17 +20332,28 @@ ArmadoInicial.registrar({
   accion:A=>A.terminar("compras"),
   secundario:{texto:"Ver la semana",clase:"button--secondary",accion:A=>A.terminar("semana")},
   pintar(caja){
-    const A=ArmadoInicial,res=A.armada,pesos=n=>"$"+Math.round(n).toLocaleString("es-AR");
+    const A=ArmadoInicial,pesos=A.pesos;
     let costo=null,productos=0;
     try{
       const c=costoSemanaPlan();
       if(c){costo=Math.round(c.total);productos=(c.productos||[]).length}
     }catch(e){}
-    const tarjeta=ce("div","armado__tarjeta");
-    tarjeta.append(ce("p","armado__tarjeta-titulo",costo?"≈ "+pesos(costo)+(res&&res.presupuesto?" de "+pesos(res.presupuesto):""):"La semana está armada"));
-    if(res&&res.presupuesto&&costo)tarjeta.append(ce("p","armado__ayuda",costo<=res.presupuesto?"Te sobran "+pesos(res.presupuesto-costo):"Te pasás "+pesos(costo-res.presupuesto)));
+    const presupuesto=ArmameSemana.presupuestoSemanal();
+    const tarjeta=ce("div","armado__tarjeta armado__costo");
+    tarjeta.id="armadoCosto";
+    tarjeta.append(ce("p","armado__comida-slot","Lo que cuesta tu semana"));
+    tarjeta.append(ce("p","armado__tarjeta-titulo",costo?"≈ "+pesos(costo)+(presupuesto?" de "+pesos(presupuesto):""):"La semana está armada"));
+    if(presupuesto&&costo){
+      const barra=ce("div","armado__barra-costo"),relleno=ce("span",costo>presupuesto?"es-pasado":"");
+      barra.setAttribute("role","img");
+      barra.setAttribute("aria-label",costo<=presupuesto?"Usás el "+Math.round(costo/presupuesto*100)+" % del presupuesto":"Te pasás del presupuesto");
+      relleno.style.setProperty("--uso",Math.min(100,costo/presupuesto*100).toFixed(1)+"%");
+      barra.append(relleno);
+      tarjeta.append(barra,ce("p","armado__ayuda armado__diferencia",costo<=presupuesto?"Te sobran "+pesos(presupuesto-costo):"Te pasás "+pesos(costo-presupuesto)))
+    }
     caja.append(tarjeta);
     const lista=ce("div","armado__tarjeta");
+    lista.id="armadoLista";
     lista.append(ce("p","armado__tarjeta-titulo","Lista · "+productos+(productos===1?" producto":" productos")));
     caja.append(lista);
     if(A.limites){
@@ -20140,11 +20367,47 @@ ArmadoInicial.registrar({
       });
       caja.append(aviso)
     }
+    const plan=loadPlan(),porId=new Map(MisPlatos.loadSaved().map(x=>[x.id,x])),dias=ce("div","armado__dias");
+    dias.id="armadoDias";
+    for(const [dia,nombreDia] of DAYS){
+      const filas=[];
+      for(const [slot,nombreSlot] of SLOTS.slice().sort((a,b2)=>["desayuno","almuerzo","merienda","cena"].indexOf(a[0])-["desayuno","almuerzo","merienda","cena"].indexOf(b2[0]))){
+        const it=porId.get((plan[dia]||{})[slot]);
+        if(!it)continue;
+        const fila=ce("div","armado__comida"),texto=ce("div","armado__comida-texto");
+        let min="";
+        try{const d=detalleCortoHueco(it);if(/^\d+ min/.test(d))min=d}catch(e){}
+        let precio="";
+        try{precio=costoDeLaComida(it,undefined,dia,slot)}catch(e){}
+        texto.append(ce("span","armado__comida-slot",nombreSlot),ce("span","armado__comida-nombre",nombreCortoDeComida(it)));
+        const detalle=[min,precio].filter(Boolean).join(" · ");
+        if(detalle)texto.append(ce("span","armado__comida-detalle",detalle));
+        const cambiar=ce("button","button button--secondary armado__cambiar","Cambiar");
+        cambiar.type="button";
+        cambiar.dataset.cambiar=dia+"|"+slot;
+        cambiar.setAttribute("aria-label","Cambiar "+nombreSlot.toLowerCase()+" del "+nombreDia.toLowerCase());
+        fila.append(texto,cambiar);
+        filas.push(fila)
+      }
+      if(!filas.length)continue;
+      const g=ce("section","armado__dia");
+      g.append(ce("h3","armado__grupo-titulo",nombreDia),...filas);
+      dias.append(g)
+    }
+    caja.append(dias);
     if(A.error)caja.append(ce("p","armado__ayuda",A.error))
   },
   click(boton){
-    if(boton.dataset.aflojar===undefined)return false;
-    ArmadoInicial.aflojar(Number(boton.dataset.aflojar));
+    if(boton.dataset.aflojar!==undefined){
+      ArmadoInicial.aflojar(Number(boton.dataset.aflojar));
+      return false
+    }
+    if(boton.dataset.cambiar){
+      const [dia,slot]=boton.dataset.cambiar.split("|");
+      hoja.avisarAlCerrar(()=>{if(ArmadoInicial.abierto&&ArmadoInicial.actual().id==="listo")ArmadoInicial.pintarZona()});
+      abrirSelector(dia,slot);
+      return false
+    }
     return false
   }
 });

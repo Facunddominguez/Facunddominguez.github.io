@@ -3985,3 +3985,29 @@ Arranque: rama `rediseno-8` desde `main` (v21.7.1), plan y lista de control agre
 **Pruebas que cambian.** `r8e65_armado.js` acepta, en las pantallas opcionales cuyo botón principal salta, que diga "Saltar por ahora"; `r5e43_bienvenida.js` (R5-O-02) saltea la pantalla de "no me gusta" para probar lo que no se confirma.
 
 **Pruebas nuevas.** `r8e68_cocina_y_dieta.js`: `R8-K-01` a `R8-K-06` (27 comprobaciones: equipos y qué necesita cada receta, Armame y Sugerime sin lo imposible, selector y buscador apagados con el motivo, dieta, alergias con lo que se guarda, buscador y chips, aviso de límites y aflojar).
+
+### Etapa 69 · Despensa y presupuesto (v22.4.0, rama `rediseno-8-etapa-69-despensa-y-presupuesto`)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (pantallas `casa` y `gastar`; `conBorrador` y `calcular`, que corren a Armame sobre las respuestas sin dejar nada escrito), `fuente/codigo/07-despensa.js` (`BASICOS_ALIAS`: marcar "Leche" o "Harina" también vale para "Leche descremada" o "Harina de trigo"), estilos del monto y el deslizador, `pruebas/r8e69_despensa_y_presupuesto.js`. Riesgos para los datos: la despensa se escribe en `miPlatoFacil_pantry` con su formato (códigos de "Lo básico" o nombres), sin pisar lo que se agregó a mano; el presupuesto, en `shoppingBudget_v1` como siempre.
+
+**Decisiones**
+- Decisión: los 24 básicos son: Frescos (Papa, Cebolla, Ajo, Tomate, Zanahoria, Zapallo, Limón, Banana), Heladera (Huevos, Leche, Queso, Yogur, Manteca, Pollo, Carne) y Alacena (Arroz, Fideos, Aceite, Harina, Azúcar, Sal, Lentejas, Atún en lata, Pan rallado). Los que ya existen en "Lo básico" se guardan con su código (`huevo`, `papa`, `calabaza`…); el resto, con su nombre.
+- Decisión: la estimación de "La semana te sale ≈ $…" es la de la semana que de verdad se arma con ese monto como presupuesto (Armame elige mirando el costo y abarata hasta entrar), no la de la semana sin presupuesto: así coincide con lo que se arma después (lo comprueba `R8-P-03`). Lo que viene marcado es la estimación sin presupuesto redondeada hacia arriba a $1.000; al rehacer el armado viene marcado el presupuesto que ya había.
+- Decisión: el cálculo corre en `conBorrador`: escribe todo lo respondido, arma y calcula, y vuelve a la foto (solo reescribe las claves que cambiaron); el plan y el Deshacer de la semana también vuelven.
+- Decisión: el deslizador va de $10.000 × las porciones de una comida a $80.000 × las porciones de una comida (de $10.000 a $80.000 para una persona, de $25.000 a $200.000 con 2,5 porciones), y se amplía si la estimación o el monto se salen; paso de $1.000.
+- Decisión: el aviso de precios viejos sale con más de 14 días (`diasDeLosPrecios`).
+- Decisión (arreglo de la Etapa 67 que aparece al sumar el presupuesto): con "Cociná una vez, comé dos días" el ajuste por presupuesto de Armame no separa una cena de su almuerzo de mañana (los dos huecos quedan fijos). `volverALaFoto` solo reescribe las claves que cambiaron (si no, la marca de bienvenida se reescribía al calcular).
+
+**Pruebas nuevas.** `r8e69_despensa_y_presupuesto.js`: `R8-P-01` a `R8-P-04` (23 comprobaciones).
+
+### Etapa 70 · Armando y "Tu semana está lista" (v22.5.0, rama `rediseno-8-etapa-69-despensa-y-presupuesto`, validada con la 69)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (los 5 renglones de "Armando tu semana" que se tildan con el cálculo real; "Tu semana está lista" con costo, barra, lista y comidas por día con "Cambiar"), `fuente/codigo/37-ideas-y-hoja.js` (`hoja.avisarAlCerrar`), estilos, `pruebas/r8e70_armando_y_listo.js`. Sin cambios en datos.
+
+**Decisiones**
+- Decisión: los renglones se tildan en este orden y con lo que pasa de verdad: 1 estación (se mira la temporada), 2 se escribe lo respondido y se eligen las comidas (`armar`), 3 se escribe la semana y se calcula la lista (`aplicar` y `costoSemanaPlan`), 4 se revisa el presupuesto y los límites, 5 listo. Entre renglón y renglón hay 160 ms (menos de un segundo en total); con "reducir movimiento" no hay esperas ni animación.
+- Decisión: "Cambiar" abre el selector de siempre; al cerrarlo la pantalla se repinta con el total y la fila nuevos (`hoja.avisarAlCerrar`).
+- Decisión (L-04): la pantalla "Elegí de 3 a 5 ideas" no existe más; Armame ya prefería las comidas guardadas (+2 puntos si no son "de la semana"), y elegir ideas se hace en el selector de siempre. Lo comprueba `R8-L-04`.
+- Decisión (revisor-usuario, Etapa 65): la tarjeta del costo lleva la etiqueta "Lo que cuesta tu semana".
+
+**Pruebas nuevas.** `r8e70_armando_y_listo.js`: `R8-L-01` a `R8-L-04` (16 comprobaciones).

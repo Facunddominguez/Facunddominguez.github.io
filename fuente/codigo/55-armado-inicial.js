@@ -35,9 +35,14 @@ desdeActual(){
     comidas:p.comidas.slice(),dias:p.dias.slice(),dobles:p.dobles,entreno:rutina?rutina.days.slice():[],
     equipos:p.equipos.slice(),dieta:filtros.filter(f=>ArmadoInicial.FILTROS_DIETA.includes(f)),
     alergias:[...(filtros.includes("sin_lacteos")?["lacteos"]:[]),...(filtros.includes("sin_huevo")?["huevo"]:[])],
-    evitar:[],despensa:[],estilo:p.estilo,
-    presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null
+    evitar:[],despensa:ArmadoInicial.despensaActual(),estilo:p.estilo,
+    presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null,presupuestoAuto:false
   }
+},
+// Los básicos del armado que ya están marcados en la despensa.
+despensaActual(){
+  const marcadas=new Set(loadPantry().map(x=>normalizeSearchText(x)));
+  return ArmadoInicial.CASA_INFO.filter(x=>marcadas.has(normalizeSearchText(x[3]))).map(x=>x[0])
 },
 // Porciones de una comida común: adultos + chicos × media porción (2,5 con 2 adultos y 1 chico).
 porcionesDe(b){
@@ -59,7 +64,8 @@ tomarFoto(){
 },
 volverALaFoto(f){
   for(const k of ArmadoInicial.claves())if(!Object.prototype.hasOwnProperty.call(f,k))localStorage.removeItem(k);
-  for(const [k,v] of Object.entries(f))localStorage.setItem(k,v)
+  // Solo se vuelve a escribir lo que cambió: lo que quedó igual no se toca.
+  for(const [k,v] of Object.entries(f))if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)
 },
 abrir(){
   ArmadoInicial.aviso="";
@@ -70,6 +76,7 @@ abrir(){
   ArmadoInicial.armada=null;
   ArmadoInicial.error=null;
   ArmadoInicial.limites=null;
+  ArmadoInicial.modoSemana="vacios";
   ArmadoInicial.i=0;
   ArmadoInicial.abierto=true;
   document.body.classList.add("armando");
@@ -236,6 +243,12 @@ guardar(){
       Dieta.guardarDietaFiltros([...ids])
     }
     if(hay("alergias")||hay("evitar"))A.guardarPalabras();
+    if(hay("casa")&&(b.despensa.length||localStorage.getItem(PANKEY)!==null)){
+      const propios=new Set(A.CASA_INFO.map(x=>normalizeSearchText(x[3]))),otros=loadPantry().filter(x=>!propios.has(normalizeSearchText(x)));
+      const elegidos=A.CASA_INFO.filter(x=>b.despensa.includes(x[0])).map(x=>x[3]);
+      pantrySel=[...otros,...elegidos];
+      if(!MarcasDespensa.persistPantry())throw new Error("No se pudo guardar lo que tenés en casa.")
+    }
     if(hay("gastar")&&b.presupuesto>0)localStorage.setItem(SHOP_BUDGET_KEY,JSON.stringify({currency:"ARS",limit:b.presupuesto,period:"semana"}));
     // El perfil se escribe si se confirmó alguna de sus pantallas; cada campo, solo si se confirmó la suya (lo demás queda como estaba).
     if(A.PANTALLAS_DEL_PERFIL.some(hay)){
@@ -298,16 +311,33 @@ PALABRAS_ALERGIA:{mani:["maní"],"frutos-secos":["frutos secos","nueces","almend
 palabrasDeAlergias(ids){
   return ids.flatMap(id=>ArmadoInicial.PALABRAS_ALERGIA[id]||[])
 },
-// Arma la semana (completa los huecos vacíos; lo que ya había no se toca) y deja el resultado para "Tu semana está lista".
-armarLaSemana(){
+// Los renglones de "Armando tu semana": se tildan a medida que avanza el cálculo de verdad.
+PASOS_DE_ARMADO:["Mirando lo de estación","Eligiendo recetas","Calculando la lista","Revisando el presupuesto","Listo"],
+// Con "reducir movimiento" no hay animación ni esperas de por medio.
+sinMovimiento(){
+  try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}
+},
+// Escribe todo, arma la semana (completa los huecos vacíos o rehace la semana; lo que ya había no se toca salvo que se pida) y avisa cada paso con `tildar(i)`.
+async armarLaSemana(tildar){
+  const A=ArmadoInicial,modo=A.modoSemana==="todo"?"todo":"vacios";
   let res=null;
+  // 1. Lo de estación entra en las preferencias de Armame (v20.11): acá solo se mira qué temporada es.
+  try{if(typeof Estacion!=="undefined")Estacion.temporada()}catch(e){}
+  await tildar(0);
+  // 2. Se escribe todo y se eligen las comidas.
+  A.guardar();
   try{
-    if(typeof ArmameSemana!=="undefined"&&ArmameSemana.huecosVacios()>0)res=ArmameSemana.aplicar(ArmameSemana.armar({modo:"vacios"}))
-  }catch(e){
-    res=null
-  }
-  ArmadoInicial.armada=res;
-  try{ArmadoInicial.limites=ArmadoInicial.diagnosticar(res)}catch(e){ArmadoInicial.limites=null}
+    if(typeof ArmameSemana!=="undefined"&&(modo==="todo"||ArmameSemana.huecosVacios()>0))res=ArmameSemana.armar({modo})
+  }catch(e){res=null}
+  await tildar(1);
+  // 3. Se escribe el plan y se calcula la lista.
+  try{if(res)res=ArmameSemana.aplicar(res);costoSemanaPlan()}catch(e){res=null}
+  await tildar(2);
+  // 4. Se revisa contra el presupuesto y contra lo que evitás.
+  A.armada=res;
+  try{A.limites=A.diagnosticar(res)}catch(e){A.limites=null}
+  await tildar(3);
+  await tildar(4)
 },
 // K-06: si lo que evitás o la falta de un equipo dejan pocas opciones (o huecos sin llenar), dice qué limita y qué se ganaría aflojándolo.
 // Devuelve null si hay opciones de sobra; si no, {texto, ofertas:[{texto, aplicar(b), confirma}]}.
@@ -618,24 +648,185 @@ ArmadoInicial.pintarOpcionesEvitar=function(){
   f.replaceChildren(...lista.map(w=>A.chip(w.charAt(0).toUpperCase()+w.slice(1),elegidos.some(x=>normalizeSearchText(x)===normalizeSearchText(w)),"evitar:"+encodeURIComponent(w))));
   if(!lista.length)f.append(ce("p","armado__ayuda","No encuentro ese ingrediente en las recetas."))
 };
+// Qué hay en casa (P-01, opcional): 24 básicos con filtros Frescos, Heladera y Alacena. Se guardan en la despensa de siempre (miPlatoFacil_pantry): los que tienen
+// "Lo básico" con su código ("huevo", "papa"…) y el resto con su nombre; la lista los descuenta (MarcasDespensa.pantryMarkedMatcher).
+ArmadoInicial.CASA_INFO=[
+  ["papa","Papa","frescos","papa"],["cebolla","Cebolla","frescos","Cebolla"],["ajo","Ajo","frescos","Ajo"],["tomate","Tomate","frescos","tomate"],["zanahoria","Zanahoria","frescos","zanahoria"],["zapallo","Zapallo","frescos","calabaza"],["limon","Limón","frescos","Limón"],["banana","Banana","frescos","Banana"],
+  ["huevos","Huevos","heladera","huevo"],["leche","Leche","heladera","Leche"],["queso","Queso","heladera","queso"],["yogur","Yogur","heladera","yogur"],["manteca","Manteca","heladera","Manteca"],["pollo","Pollo","heladera","pollo"],["carne","Carne","heladera","carne"],
+  ["arroz","Arroz","alacena","arroz"],["fideos","Fideos","alacena","fideos"],["aceite","Aceite","alacena","Aceite"],["harina","Harina","alacena","Harina"],["azucar","Azúcar","alacena","Azúcar"],["sal","Sal","alacena","Sal"],["lentejas","Lentejas","alacena","lentejas"],["atun","Atún en lata","alacena","Atún en lata"],["panrallado","Pan rallado","alacena","Pan rallado"]
+];
+ArmadoInicial.GRUPOS_CASA=[["frescos","Frescos"],["heladera","Heladera"],["alacena","Alacena"]];
+ArmadoInicial.registrar({
+  id:"casa",titulo:"¿Qué tenés en casa?",ayuda:"Es opcional. Lo que marques no te lo pongo en la lista de compras.",opcional:true,
+  boton:b=>b.despensa.length?"Seguir · "+b.despensa.length+(b.despensa.length===1?" elegido":" elegidos"):"Seguir",
+  pintar(caja,b){
+    const A=ArmadoInicial,f=A.filtroCasa||"todos";
+    A.grupo(caja,null,[A.chip("Todos",f==="todos","filtro:todos"),...A.GRUPOS_CASA.map(([id,nombre])=>A.chip(nombre,f===id,"filtro:"+id))],"armado__chips armado__filtros");
+    const visibles=A.CASA_INFO.filter(x=>f==="todos"||x[2]===f);
+    A.grupo(caja,null,visibles.map(([id,nombre])=>A.chip(nombre,b.despensa.includes(id),"casa:"+id)))
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k==="filtro"){A.filtroCasa=v;return "zona"}
+    if(k!=="casa"||!A.CASA_INFO.some(x=>x[0]===v))return false;
+    b.despensa=b.despensa.includes(v)?b.despensa.filter(x=>x!==v):A.CASA_INFO.map(x=>x[0]).filter(x=>x===v||b.despensa.includes(x));
+    return "zona"
+  }
+});
+// Cuánto querés gastar (P-02 y P-03): el monto en grande, un deslizador y, debajo, lo que cuesta de verdad la semana con tus respuestas (Armame, sin escribir nada).
+ArmadoInicial.redondearArriba=(n,paso)=>Math.ceil(n/paso)*paso;
+ArmadoInicial.pesos=n=>"$"+Math.round(n).toLocaleString("es-AR");
+// Corre `f` con todo lo respondido hasta ahora escrito en el almacenamiento y lo deja como estaba (también el plan y el Deshacer de la semana).
+ArmadoInicial.conBorrador=function(f){
+  const A=ArmadoInicial,foto=A.tomarFoto(),confirmadas=new Set(A.confirmadas),previo=A.previo,deshacer=typeof deshacerPlan!=="undefined"?deshacerPlan:null;
+  try{
+    A.confirmadas.add("gastar");
+    A.guardar();
+    return f()
+  }finally{
+    A.volverALaFoto(foto);
+    A.confirmadas=confirmadas;
+    A.previo=previo;
+    if(typeof deshacerPlan!=="undefined")deshacerPlan=deshacer;
+    try{A.refrescar();renderPlan()}catch(e){}
+  }
+};
+// La semana con tus respuestas: lo que cuesta, cuántas porciones son y si entra en `monto` (armada con ese presupuesto, con Abaratar de Armame si hace falta). null si no hay precios.
+ArmadoInicial.calcular=function(monto){
+  const A=ArmadoInicial,b=A.b;
+  const correr=conMonto=>A.conBorrador(()=>{
+    if(conMonto===null)localStorage.removeItem(SHOP_BUDGET_KEY);
+    else localStorage.setItem(SHOP_BUDGET_KEY,JSON.stringify({currency:"ARS",limit:conMonto,period:"semana"}));
+    const res=ArmameSemana.huecosVacios()>0?ArmameSemana.aplicar(ArmameSemana.armar({modo:"vacios"})):null,c=costoSemanaPlan();
+    return c?{costo:Math.round(c.total),pasado:!!(conMonto!==null&&c.total>conMonto+0.5),llenos:res?res.llenos:0}:null
+  });
+  const clave=JSON.stringify({...b,presupuesto:0,presupuestoAuto:0});
+  if(!A._natural||A._natural.clave!==clave)A._natural={clave,v:correr(null)};
+  const natural=A._natural.v;
+  if(!natural)return null;
+  const porcionesComida=A.porcionesDe(b),slots=b.comidas.length*b.dias.length,porciones=Math.round(porcionesComida*slots*10)/10;
+  // Con un monto, Armame arma con ese presupuesto (elige mirando el costo y abarata lo más caro hasta entrar): es la misma semana que después se arma.
+  let r=natural;
+  if(monto!==null)r=correr(monto)||natural;
+  return {natural:natural.costo,costo:r.costo,entra:monto===null||r.costo<=monto,porciones,porPorcion:porciones>0?r.costo/porciones:0}
+};
+ArmadoInicial.registrar({
+  id:"gastar",titulo:"¿Cuánto querés gastar por semana?",ayuda:"Tocá el monto para escribirlo, o deslizá.",
+  puede:b=>typeof b.presupuesto==="number"&&Number.isFinite(b.presupuesto)&&b.presupuesto>0,
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    if(b.presupuesto===null||b.presupuestoAuto){
+      const c=A.calcular(null);
+      if(c){b.presupuesto=Math.max(1000,A.redondearArriba(c.natural,1000));b.presupuestoAuto=true}
+    }
+    const p=Math.max(1,A.porcionesDe(b)),est=A._natural&&A._natural.v?A._natural.v.costo:0;
+    const min=Math.max(5000,Math.round(10000*p/1000)*1000);
+    const max=Math.max(Math.round(80000*p/1000)*1000,A.redondearArriba(Math.max(est*1.5,b.presupuesto||0),1000));
+    const caja2=ce("div","armado__monto-caja");
+    const monto=ce("button","armado__monto",b.presupuesto?A.pesos(b.presupuesto):"$ —");
+    monto.type="button";monto.id="armadoMonto";monto.dataset.opcion="monto";
+    monto.setAttribute("aria-label","Monto por semana: "+(b.presupuesto?A.pesos(b.presupuesto):"sin monto")+". Tocá para escribirlo");
+    const desliza=ce("input","armado__deslizador");
+    desliza.type="range";desliza.id="armadoDeslizador";desliza.min=String(Math.min(min,Math.floor((b.presupuesto||min)/1000)*1000));desliza.max=String(max);desliza.step="1000";desliza.value=String(b.presupuesto||min);
+    desliza.setAttribute("aria-label","Presupuesto semanal en pesos");
+    const por=ce("p","armado__ayuda armado__por-semana","por semana");
+    caja2.append(monto,por,desliza);
+    caja.append(caja2);
+    const res=ce("div","armado__tarjeta armado__resultado");
+    res.id="armadoResultado";
+    caja.append(res);
+    const nota=ce("p","armado__ayuda armado__aviso");
+    nota.id="armadoPreciosViejos";
+    caja.append(nota);
+    A.pintarResultado();
+    let espera=null;
+    desliza.addEventListener("input",()=>{
+      b.presupuesto=Number(desliza.value);b.presupuestoAuto=false;
+      monto.textContent=A.pesos(b.presupuesto);
+      monto.setAttribute("aria-label","Monto por semana: "+A.pesos(b.presupuesto)+". Tocá para escribirlo");
+      clearTimeout(espera);
+      espera=setTimeout(()=>{A.pintarResultado();A.pintarPie()},60)
+    })
+  },
+  click(boton,b){
+    const A=ArmadoInicial;
+    if(boton.dataset.opcion!=="monto")return false;
+    const campo=ce("input","armado__monto-campo");
+    campo.type="text";campo.inputMode="numeric";campo.id="armadoMontoCampo";campo.maxLength=12;campo.value=b.presupuesto?String(b.presupuesto):"";
+    campo.setAttribute("aria-label","Monto por semana en pesos");
+    boton.replaceWith(campo);
+    campo.focus();
+    const aceptar=()=>{
+      const n=Number(campo.value.replace(/\./g,"").replace(",","."));
+      b.presupuesto=campo.value.trim()===""?null:n;
+      b.presupuestoAuto=false;
+      A.pintarZona()
+    };
+    campo.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();aceptar()}});
+    campo.addEventListener("blur",aceptar);
+    return false
+  }
+});
+ArmadoInicial.pintarResultado=function(){
+  const A=ArmadoInicial,b=A.b,res=document.getElementById("armadoResultado"),nota=document.getElementById("armadoPreciosViejos");
+  if(!res)return;
+  res.replaceChildren();
+  const valido=typeof b.presupuesto==="number"&&Number.isFinite(b.presupuesto)&&b.presupuesto>0;
+  if(!valido){
+    res.append(ce("p","armado__ayuda armado__aviso","El presupuesto tiene que ser un número mayor que 0."));
+    if(nota)nota.textContent="";
+    return
+  }
+  const c=A.calcular(b.presupuesto);
+  if(!c){
+    res.append(ce("p","armado__ayuda","No tengo precios para calcular cuánto cuesta la semana. Igual podés fijar el monto."));
+    return
+  }
+  const linea=(id,txt,clase)=>{const p=ce("p",clase||"armado__resultado-linea",txt);p.id=id;res.append(p)};
+  linea("armadoSale","La semana te sale ≈ "+A.pesos(c.costo),"armado__tarjeta-titulo");
+  if(c.entra)linea("armadoDiferencia","Te sobran "+A.pesos(b.presupuesto-c.costo));
+  else linea("armadoDiferencia","Te faltan "+A.pesos(c.costo-b.presupuesto)+" (con "+A.pesos(c.costo)+" entra)");
+  linea("armadoPorPorcion",A.pesos(c.porPorcion)+" por porción");
+  linea("armadoPorciones",String(c.porciones).replace(".",",")+" porciones por semana");
+  if(nota){
+    let dias=null;
+    try{dias=diasDeLosPrecios()}catch(e){}
+    nota.textContent=dias!==null&&dias>14?"Precios de hace "+dias+" días: el total puede variar.":""
+  }
+};
 ArmadoInicial.registrar({
   id:"armando",titulo:"Armando tu semana",ayuda:"Un momento: estoy eligiendo las comidas y calculando la lista.",sinPie:true,sinAtras:true,
   pintar(caja){
-    caja.append(ce("p","armado__estado","Armando…"))
+    const A=ArmadoInicial,ol=ce("ol","armado__pasos");
+    ol.id="armadoPasos";
+    if(A.sinMovimiento())ol.dataset.sinMovimiento="";
+    for(const t of A.PASOS_DE_ARMADO){
+      const li=ce("li","armado__paso"),tilde=ce("span","armado__tilde");
+      tilde.setAttribute("aria-hidden","true");
+      tilde.innerHTML=Iconos.svg("check","ico--sm");
+      li.append(tilde,ce("span","armado__paso-texto",t));
+      ol.append(li)
+    }
+    caja.append(ol)
   },
   alEntrar(){
-    const A=ArmadoInicial;
-    // Se escribe y se arma al terminar de pintar; después se pasa solo a "Tu semana está lista".
-    setTimeout(()=>{
+    const A=ArmadoInicial,quieto=A.sinMovimiento();
+    const tildar=async i=>{
+      const li=document.querySelectorAll("#armadoPasos .armado__paso")[i];
+      if(li){li.classList.add("is-hecho");li.setAttribute("data-hecho","")}
+      // Un respiro para que se vea cada tilde (menos de un segundo en total); con "reducir movimiento", ninguno.
+      await new Promise(r=>setTimeout(r,quieto?0:160))
+    };
+    (async()=>{
+      await new Promise(r=>setTimeout(r,0));
       if(!A.abierto||A.actual().id!=="armando")return;
       try{
-        A.guardar();
-        A.armarLaSemana()
+        await A.armarLaSemana(tildar)
       }catch(e){
         A.error=e.message
       }
-      A.ir(1)
-    },0)
+      if(A.abierto&&A.actual().id==="armando")A.ir(1)
+    })()
   }
 });
 ArmadoInicial.registrar({
@@ -643,17 +834,29 @@ ArmadoInicial.registrar({
   accion:A=>A.terminar("compras"),
   secundario:{texto:"Ver la semana",clase:"button--secondary",accion:A=>A.terminar("semana")},
   pintar(caja){
-    const A=ArmadoInicial,res=A.armada,pesos=n=>"$"+Math.round(n).toLocaleString("es-AR");
+    const A=ArmadoInicial,pesos=A.pesos;
     let costo=null,productos=0;
     try{
       const c=costoSemanaPlan();
       if(c){costo=Math.round(c.total);productos=(c.productos||[]).length}
     }catch(e){}
-    const tarjeta=ce("div","armado__tarjeta");
-    tarjeta.append(ce("p","armado__tarjeta-titulo",costo?"≈ "+pesos(costo)+(res&&res.presupuesto?" de "+pesos(res.presupuesto):""):"La semana está armada"));
-    if(res&&res.presupuesto&&costo)tarjeta.append(ce("p","armado__ayuda",costo<=res.presupuesto?"Te sobran "+pesos(res.presupuesto-costo):"Te pasás "+pesos(costo-res.presupuesto)));
+    const presupuesto=ArmameSemana.presupuestoSemanal();
+    // Una tarjeta con el costo, la barra y lo que sobra (o lo que te pasás).
+    const tarjeta=ce("div","armado__tarjeta armado__costo");
+    tarjeta.id="armadoCosto";
+    tarjeta.append(ce("p","armado__comida-slot","Lo que cuesta tu semana"));
+    tarjeta.append(ce("p","armado__tarjeta-titulo",costo?"≈ "+pesos(costo)+(presupuesto?" de "+pesos(presupuesto):""):"La semana está armada"));
+    if(presupuesto&&costo){
+      const barra=ce("div","armado__barra-costo"),relleno=ce("span",costo>presupuesto?"es-pasado":"");
+      barra.setAttribute("role","img");
+      barra.setAttribute("aria-label",costo<=presupuesto?"Usás el "+Math.round(costo/presupuesto*100)+" % del presupuesto":"Te pasás del presupuesto");
+      relleno.style.setProperty("--uso",Math.min(100,costo/presupuesto*100).toFixed(1)+"%");
+      barra.append(relleno);
+      tarjeta.append(barra,ce("p","armado__ayuda armado__diferencia",costo<=presupuesto?"Te sobran "+pesos(presupuesto-costo):"Te pasás "+pesos(costo-presupuesto)))
+    }
     caja.append(tarjeta);
     const lista=ce("div","armado__tarjeta");
+    lista.id="armadoLista";
     lista.append(ce("p","armado__tarjeta-titulo","Lista · "+productos+(productos===1?" producto":" productos")));
     caja.append(lista);
     if(A.limites){
@@ -667,11 +870,49 @@ ArmadoInicial.registrar({
       });
       caja.append(aviso)
     }
+    // Las comidas planificadas por día, con minutos, costo y "Cambiar" (abre el selector de siempre).
+    const plan=loadPlan(),porId=new Map(MisPlatos.loadSaved().map(x=>[x.id,x])),dias=ce("div","armado__dias");
+    dias.id="armadoDias";
+    for(const [dia,nombreDia] of DAYS){
+      const filas=[];
+      for(const [slot,nombreSlot] of SLOTS.slice().sort((a,b2)=>["desayuno","almuerzo","merienda","cena"].indexOf(a[0])-["desayuno","almuerzo","merienda","cena"].indexOf(b2[0]))){
+        const it=porId.get((plan[dia]||{})[slot]);
+        if(!it)continue;
+        const fila=ce("div","armado__comida"),texto=ce("div","armado__comida-texto");
+        let min="";
+        try{const d=detalleCortoHueco(it);if(/^\d+ min/.test(d))min=d}catch(e){}
+        let precio="";
+        try{precio=costoDeLaComida(it,undefined,dia,slot)}catch(e){}
+        texto.append(ce("span","armado__comida-slot",nombreSlot),ce("span","armado__comida-nombre",nombreCortoDeComida(it)));
+        const detalle=[min,precio].filter(Boolean).join(" · ");
+        if(detalle)texto.append(ce("span","armado__comida-detalle",detalle));
+        const cambiar=ce("button","button button--secondary armado__cambiar","Cambiar");
+        cambiar.type="button";
+        cambiar.dataset.cambiar=dia+"|"+slot;
+        cambiar.setAttribute("aria-label","Cambiar "+nombreSlot.toLowerCase()+" del "+nombreDia.toLowerCase());
+        fila.append(texto,cambiar);
+        filas.push(fila)
+      }
+      if(!filas.length)continue;
+      const g=ce("section","armado__dia");
+      g.append(ce("h3","armado__grupo-titulo",nombreDia),...filas);
+      dias.append(g)
+    }
+    caja.append(dias);
     if(A.error)caja.append(ce("p","armado__ayuda",A.error))
   },
   click(boton){
-    if(boton.dataset.aflojar===undefined)return false;
-    ArmadoInicial.aflojar(Number(boton.dataset.aflojar));
+    if(boton.dataset.aflojar!==undefined){
+      ArmadoInicial.aflojar(Number(boton.dataset.aflojar));
+      return false
+    }
+    if(boton.dataset.cambiar){
+      const [dia,slot]=boton.dataset.cambiar.split("|");
+      // El selector de siempre; al cerrarlo se actualizan el total, la lista y las comidas.
+      hoja.avisarAlCerrar(()=>{if(ArmadoInicial.abierto&&ArmadoInicial.actual().id==="listo")ArmadoInicial.pintarZona()});
+      abrirSelector(dia,slot);
+      return false
+    }
     return false
   }
 });
