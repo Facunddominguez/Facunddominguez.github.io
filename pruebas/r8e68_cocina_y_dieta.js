@@ -91,7 +91,7 @@
   ok("R8-K-04 con 'Ninguna' no se escribe ningún filtro ni palabra", localStorage.getItem(DIETA) === null && localStorage.getItem(PREF) === null);
 
   // ---- K-05: algo que no te guste ----
-  await H.abrir({ ...H.MARCA, [PREF]: JSON.stringify({ words: "pimiento", enabled: true }) }); ev("ArmadoInicial.abrir()"); await espera(150); await ir("evitar");
+  await H.abrir({}); await ir("evitar");
   const frecuentes = qa("#armadoEvitarChips [data-opcion]");
   ok("R8-K-05 '¿Algo que no te guste?' es opcional: tiene un buscador y 24 chips con los ingredientes más usados, y el botón dice 'Saltar por ahora'", !!q("#armadoBuscar") && frecuentes.length === 24 && norm(H.botonPrincipal().textContent) === "Saltar por ahora" && !visible(H.botonSecundario()) && frecuentes.every(b => b.getBoundingClientRect().height >= 47.5), frecuentes.length + " " + norm(H.botonPrincipal().textContent));
   const primeros = frecuentes.slice(0, 3).map(b => norm(b.textContent));
@@ -100,7 +100,8 @@
   ok("R8-K-05 el buscador filtra los ingredientes del recetario ('zanah' encuentra Zanahoria)", buscados.length >= 1 && buscados.every(t => /zanah/i.test(t)), buscados.join());
   await H.toque(qa("#armadoEvitarChips [data-opcion]")[0]);
   ok("R8-K-05 al elegir algo el botón pasa de 'Saltar por ahora' a 'Siguiente'", norm(H.botonPrincipal().textContent) === "Siguiente");
-  buscador.value = ""; buscador.dispatchEvent(new (H.w().Event)("input", { bubbles: true })); await espera(150);
+  await H.abrir({ ...H.MARCA, [PREF]: JSON.stringify({ words: "pimiento", enabled: true }) }); ev("ArmadoInicial.abrir()"); await espera(150); await ir("evitar");
+  await H.toque(qa("#armadoEvitarChips [data-opcion]").find(b => /Zanahoria/.test(b.textContent)));
   await H.toque(opcion("evitar:cebolla"));
   await H.completarArmado();
   const w5 = (J(PREF) || {}).words || "";

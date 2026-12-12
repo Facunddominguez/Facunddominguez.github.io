@@ -288,7 +288,7 @@ var ArmameSemana=(function(){
     // Pasadas: 1) con todo (sin repetir la semana pasada y con el tiempo), 2) repitiendo, 3) sin mirar el tiempo, 4) sin ninguna.
     const PASADA_COMPLETA={repite:false,tiempo:false},PASADAS=[PASADA_COMPLETA,{repite:true,tiempo:false},{repite:false,tiempo:true},{repite:true,tiempo:true}];
     const asignadas=new Map(),dobles=[],vecina=(dia,slot,delta)=>{const i=DAYS.findIndex(d=>d[0]===dia)+delta;return i>=0&&i<DAYS.length?(sem.comidas.get(DAYS[i][0]+"|"+slot)||{}).k:undefined};
-    const valido=(c,dia,slot,pos,pasada)=>{
+    const valido=(c,dia,slot,pos,pasada,sinTopeDeBases)=>{
       if((sem.cuenta.get(c.k)||0)>=MAX_REPETIDA)return false;
       // Etapa 49: dos o más "No" seguidos sin un "Sí" después: no se elige.
       if(Gustos.disgustada(c.k,gustos))return false;
@@ -298,7 +298,7 @@ var ArmameSemana=(function(){
         if(!pasada.tiempo&&esPoco(pos)&&esPlatoPos(pos)){const m=minutosDe(c);if(m===null||m>reglas.minutos)return false}
       }
       if(prohibido(c.ings))return false;
-      if(esPlatoPos(pos))for(const b of basesDe(c.ings))if((sem.bases.get(b)||0)>=topeDe(b))return false;
+      if(!sinTopeDeBases&&esPlatoPos(pos))for(const b of basesDe(c.ings))if((sem.bases.get(b)||0)>=topeDe(b))return false;
       if(c.tipo==="mia"&&c.item&&c.item.state&&typeof c.item.state.day==="string"&&c.item.state.day){
         const d=diaDeRutinaDe(dia);
         if(d&&c.item.state.day!==d&&slotPool(slot)==="plato")return false
@@ -362,7 +362,7 @@ var ArmameSemana=(function(){
       // cuando los dos huecos se planifican; apagado, queda el 30 % de siempre.
       if(slot==="cena"&&(cocinaDoble||r()<0.3)){
         const i=DAYS.findIndex(d=>d[0]===dia),sig=DAYS[i+1]&&DAYS[i+1][0],p2=sig&&sig+"|almuerzo";
-        if(p2&&salvo.has(p2)&&!asignadas.has(p2)&&valido(mejor,sig,"almuerzo",p2)){
+        if(p2&&salvo.has(p2)&&!asignadas.has(p2)&&valido(mejor,sig,"almuerzo",p2,undefined,cocinaDoble)){
           const d2=diaDeRutinaDe(sig),ok=!(mejor.tipo==="mia"&&mejor.item&&mejor.item.state&&mejor.item.state.day&&d2&&mejor.item.state.day!==d2);
           if(ok){
             sumar(sem,p2,mejor,1);asignadas.set(p2,mejor);gastado+=costo(mejor,sig,"almuerzo");
