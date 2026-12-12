@@ -62,7 +62,7 @@
   await abrir({});
   let llamadas = 0;
   Object.defineProperty(w.navigator, "storage", { value: { persist: () => { llamadas++; return Promise.resolve(true) } }, configurable: true });
-  ev('Bienvenida.terminarBienvenida("hoy")'); await espera(200); ev('Bienvenida.terminarBienvenida("hoy")'); ev('IdeasHoja.guardarIdea(data.menuCatalog[3], "Día libre")'); await espera(100);
+  ev('ArmadoInicial.terminar("hoy")'); await espera(200); ev('ArmadoInicial.terminar("hoy")'); ev('IdeasHoja.guardarIdea(data.menuCatalog[3], "Día libre")'); await espera(100);
   const una = llamadas;
   Object.defineProperty(w.navigator, "storage", { value: undefined, configurable: true });
   ev("RespaldoAviso._pedido = false"); let sinApi = true; try { ev("RespaldoAviso.pedirPersistencia()") } catch (e) { sinApi = false }
@@ -107,11 +107,9 @@
   // R4-32-recorrido: bienvenida, semana armada, detalle con pasos, "Supermercado", 5 productos tachados, "Terminé de comprar", compartir la semana y guardar una copia.
   await abrir(null); await espera(300);
   const pantalla = () => (doc().querySelector(".screen.is-active") || {}).id, enBienvenida = pantalla() === "bienvenida";
-  await tocar(doc().querySelector('#bienvenida [data-bienvenida-paso="1"] [data-bienvenida-siguiente]'));
-  await tocar(doc().querySelector('#bienvenida [data-bienvenida-paso="2"] [data-bienvenida-siguiente]'));
-  await tocar(doc().querySelector('#bienvenida [data-bienvenida-paso="3"] [data-bienvenida-siguiente]'));
-  for (const i of [0, 1, 2]) await tocar(doc().querySelectorAll("#bienvenidaIdeas [data-bienvenida-idea]")[i]);
-  await tocar(doc().querySelector("#bienvenida [data-bienvenida-armar]")); await espera(600);
+  // Ronda 8: el armado reemplaza a los pasos de la bienvenida: con lo marcado se llega a "Tu semana está lista" y "Ver la semana" abre la semana armada.
+  await R8_ARMADO.avanzar(w, "listo", tocar);
+  await tocar(doc().querySelector("#armadoSaltar")); await espera(600);
   const semana = JSON.parse(ev(`JSON.stringify((() => { const plan = loadPlan(); let n = 0; for (const d of Object.values(plan)) for (const id of Object.values(d)) if (id) n++; return { n, pantalla: document.querySelector(".screen.is-active").id } })())`));
   // Detalle de una comida que viene de una idea: tiene cantidades y pasos.
   const detalle = JSON.parse(ev(`JSON.stringify((() => { const saved = MisPlatos.loadSaved(), it = saved.find(x => IdeasHoja.ideaDeComida(x)); return it ? { id: it.id } : null })())`));
