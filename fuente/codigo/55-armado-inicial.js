@@ -63,11 +63,13 @@ volverALaFoto(f){
 },
 abrir(){
   ArmadoInicial.aviso="";
+  ArmadoInicial.busqueda="";
   ArmadoInicial.b=ArmadoInicial.desdeActual();
   ArmadoInicial.confirmadas=new Set();
   ArmadoInicial.previo=null;
   ArmadoInicial.armada=null;
   ArmadoInicial.error=null;
+  ArmadoInicial.limites=null;
   ArmadoInicial.i=0;
   ArmadoInicial.abierto=true;
   document.body.classList.add("armando");
@@ -166,7 +168,7 @@ pintarPie(){
     sec.hidden=false;
     sec.textContent=p.secundario.texto;
     sec.className="button "+(p.secundario.clase||"button--text")
-  }else if(p.opcional){
+  }else if(p.opcional&&!p.conPrincipalQueSalta){
     sec.hidden=false;
     sec.textContent="Saltar por ahora";
     sec.className="button button--text"
@@ -195,6 +197,7 @@ atras(){
     A.previo=null;
     A.armada=null;
     A.error=null;
+    A.limites=null;
     A.refrescar();
     A.i=A.activas().indexOf("armando")-1;
     A.pintar();
@@ -269,7 +272,7 @@ refrescar(){
 },
 // "Otros" de ingredientes a evitar (miPlatoFacil_recipePreferences_v1 = {words, enabled}): lo que ya había más lo que se eligió, sin pisar nada.
 guardarPalabras(){
-  const A=ArmadoInicial,b=A.b,nuevas=[...A.palabrasDeAlergias(b.alergias),...b.evitar];
+  const A=ArmadoInicial,b=A.b,nuevas=[...(A.confirmadas.has("alergias")?A.palabrasDeAlergias(b.alergias):[]),...(A.confirmadas.has("evitar")?b.evitar:[])];
   if(!nuevas.length)return;
   let previas=[];
   try{
@@ -291,7 +294,7 @@ PANTALLAS_DEL_PERFIL:["super","comidas","dias","cocina","estilo"],
 FILTROS_DIETA:["vegetariano","sin_carne_roja","sin_cerdo","sin_pescado"],
 FILTROS_ALERGIA:["sin_lacteos","sin_huevo"],
 // Palabras que se suman a "Otros" por cada alergia (lácteos y huevo van como filtros de dieta).
-PALABRAS_ALERGIA:{mani:["maní"],"frutos-secos":["nueces","almendras","castañas","avellanas"],gluten:["trigo","harina","pan rallado"],soja:["soja"],mariscos:["mariscos","camarones","langostinos"],pescado:["pescado","merluza","atún","salmón"],sesamo:["sésamo"]},
+PALABRAS_ALERGIA:{mani:["maní"],"frutos-secos":["frutos secos","nueces","almendras","avellanas","castañas","pistachos"],gluten:["trigo","harina","fideos","pasta","pan rallado","tostadas","galletitas","avena"],soja:["soja"],mariscos:["mariscos","camarones","langostinos","calamar","pulpo","mejillones"],pescado:["pescado","merluza","atún","salmón","caballa","sardinas"],sesamo:["sésamo","tahini"]},
 palabrasDeAlergias(ids){
   return ids.flatMap(id=>ArmadoInicial.PALABRAS_ALERGIA[id]||[])
 },
@@ -303,7 +306,63 @@ armarLaSemana(){
   }catch(e){
     res=null
   }
-  ArmadoInicial.armada=res
+  ArmadoInicial.armada=res;
+  try{ArmadoInicial.limites=ArmadoInicial.diagnosticar(res)}catch(e){ArmadoInicial.limites=null}
+},
+// K-06: si lo que evitás o la falta de un equipo dejan pocas opciones (o huecos sin llenar), dice qué limita y qué se ganaría aflojándolo.
+// Devuelve null si hay opciones de sobra; si no, {texto, ofertas:[{texto, aplicar(b), confirma}]}.
+diagnosticar(res){
+  const A=ArmadoInicial,b=A.b,hay=a=>b.comidas.some(c=>a.includes(c));
+  const platos=b.comidas.filter(c=>c==="almuerzo"||c==="cena").length*b.dias.length,otros=b.comidas.filter(c=>c==="desayuno"||c==="merienda").length*b.dias.length;
+  const sinLlenar=!!res&&res.llenos<res.huecos,ahora=ArmameSemana.opciones(),eq=Perfil.equipos();
+  // Cada comida de almuerzo o cena se puede repetir hasta 2 veces: con menos de la mitad de opciones que huecos, no alcanza sin repetir de más.
+  const pocas=(platos>0&&ahora.platos*2<platos)||(otros>0&&ahora.desayunos*2<otros);
+  if(!sinLlenar&&!pocas)return null;
+  const usaPlatos=platos>0,n=usaPlatos?ahora.platos:ahora.desayunos;
+  const causas=[],ofertas=[];
+  if(dietaFiltros().length||preferenciasEvitar().length)causas.push("lo que evitás");
+  for(const e of Perfil.EQUIPOS){
+    // La freidora de aire reemplaza al horno: si ya se ofrece el horno, no se repite.
+    if(eq.includes(e)||(e==="freidora"&&ofertas.some(o=>o.equipo==="horno")))continue;
+    const con=ArmameSemana.opciones([...eq,e]),gana=usaPlatos?con.platos-ahora.platos:con.desayunos-ahora.desayunos;
+    if(gana>0){
+      causas.push("sin "+Equipos.NOMBRES[e]);
+      ofertas.push({texto:"Probar con "+Equipos.NOMBRES[e],equipo:e,gana,aplicar:x=>{x.equipos=[...x.equipos,e]},confirma:"cocina"})
+    }
+  }
+  // Los filtros de dieta del armado (no las alergias: esas no se aflojan) se pueden sacar de a uno.
+  for(const [id,nombre] of A.DIETAS_INFO){
+    if(!b.dieta.includes(id))continue;
+    const previos=dietaFiltros();
+    let gana=0;
+    try{
+      localStorage.setItem(DIETA_KEY,JSON.stringify({filtros:previos.filter(x=>x!==id)}));
+      if(previos.filter(x=>x!==id).length===0)localStorage.removeItem(DIETA_KEY);
+      const o=ArmameSemana.opciones();
+      gana=usaPlatos?o.platos-ahora.platos:o.desayunos-ahora.desayunos
+    }finally{
+      localStorage.setItem(DIETA_KEY,JSON.stringify({filtros:previos}));
+      if(!previos.length)localStorage.removeItem(DIETA_KEY)
+    }
+    if(gana>0)ofertas.push({texto:"Dejar de evitar «"+nombre+"»",gana,aplicar:x=>{x.dieta=x.dieta.filter(d=>d!==id)},confirma:"dieta"})
+  }
+  ofertas.sort((x,y)=>y.gana-x.gana);
+  const plural=(k,uno,varios)=>k===1?uno:varios,cual=!usaPlatos?plural(n,"desayuno o merienda","desayunos y meriendas"):b.comidas.includes("almuerzo")&&b.comidas.includes("cena")?plural(n,"almuerzo o cena","almuerzos y cenas"):b.comidas.includes("cena")?plural(n,"cena","cenas"):plural(n,"almuerzo","almuerzos");
+  const con=causas.length?"Con "+(causas.length>1?causas.slice(0,-1).join(", ")+" y "+causas[causas.length-1]:causas[0])+", hay ":"Hay ";
+  return {texto:con+n+" "+cual+" "+plural(n,"posible","posibles")+(sinLlenar?". Quedaron "+(res.huecos-res.llenos)+" huecos sin llenar":""),ofertas:ofertas.slice(0,2)}
+},
+// Afloja lo que limita (con un toque): vuelve a como estaba antes de armar, cambia la respuesta y arma de nuevo.
+aflojar(i){
+  const A=ArmadoInicial,o=A.limites&&A.limites.ofertas[i];
+  if(!o)return;
+  if(A.previo)A.volverALaFoto(A.previo);
+  A.previo=null;
+  A.armada=null;
+  A.limites=null;
+  o.aplicar(A.b);
+  A.confirmadas.add(o.confirma);
+  A.i=A.activas().indexOf("armando")-1;
+  A.ir(1)
 }
 };
 // ---- Las pantallas ----
@@ -456,6 +515,109 @@ ArmadoInicial.registrar({
     return "zona"
   }
 });
+// Con qué se cocina (K-01): hornallas, horno, microondas y freidora de aire. Vienen marcados los tres primeros.
+ArmadoInicial.EQUIPOS_INFO=[["hornallas","Hornallas"],["horno","Horno"],["microondas","Microondas"],["freidora","Freidora de aire"]];
+ArmadoInicial.registrar({
+  id:"cocina",titulo:"¿Con qué cocinás?",ayuda:"Armame no te propone lo que no se puede hacer con tu cocina.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.EQUIPOS_INFO.map(([id,nombre])=>A.chip(nombre,b.equipos.includes(id),"equipo:"+id)));
+    if(!b.equipos.length)caja.append(ce("p","armado__ayuda armado__aviso","Sin ninguno, solo quedan las recetas que no se cocinan."))
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="equipo"||!A.EQUIPOS_INFO.some(e=>e[0]===v))return false;
+    b.equipos=b.equipos.includes(v)?b.equipos.filter(x=>x!==v):A.EQUIPOS_INFO.map(e=>e[0]).filter(x=>x===v||b.equipos.includes(x));
+    return "zona"
+  }
+});
+// Cómo se come (K-03): "Como de todo" o uno o más filtros de dieta (los de siempre, en `dieta_v1`).
+ArmadoInicial.DIETAS_INFO=[["vegetariano","Vegetariano"],["sin_carne_roja","Sin carne roja"],["sin_cerdo","Sin cerdo"],["sin_pescado","Sin pescado"]];
+ArmadoInicial.registrar({
+  id:"dieta",titulo:"¿Cómo comés?",ayuda:"Podés combinar. Después lo cambiás en Mi perfil.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,[A.chip("Como de todo",!b.dieta.length,"dieta:todo"),...A.DIETAS_INFO.map(([id,nombre])=>A.chip(nombre,b.dieta.includes(id),"dieta:"+id))])
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="dieta")return false;
+    if(v==="todo")b.dieta=[];
+    else if(A.DIETAS_INFO.some(d=>d[0]===v))b.dieta=b.dieta.includes(v)?b.dieta.filter(x=>x!==v):A.DIETAS_INFO.map(d=>d[0]).filter(x=>x===v||b.dieta.includes(x));
+    else return false;
+    return "zona"
+  }
+});
+// Alergias e intolerancias (K-04): lácteos y huevo son filtros de la dieta; el resto, palabras en "Otros" de ingredientes a evitar.
+ArmadoInicial.ALERGIAS_INFO=[["mani","Maní"],["frutos-secos","Frutos secos"],["lacteos","Lácteos"],["huevo","Huevo"],["gluten","Gluten (TACC)"],["soja","Soja"],["mariscos","Mariscos"],["pescado","Pescado"],["sesamo","Sésamo"]];
+ArmadoInicial.registrar({
+  id:"alergias",titulo:"¿Alergias o intolerancias?",ayuda:"Lo que marques no aparece en lo que te armo.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,[A.chip("Ninguna",!b.alergias.length,"alergia:ninguna"),...A.ALERGIAS_INFO.map(([id,nombre])=>A.chip(nombre,b.alergias.includes(id),"alergia:"+id))]);
+    const nota=ce("p","armado__ayuda armado__aviso","La app no verifica alérgenos: revisá siempre las etiquetas.");
+    caja.append(nota)
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="alergia")return false;
+    if(v==="ninguna")b.alergias=[];
+    else if(A.ALERGIAS_INFO.some(x=>x[0]===v))b.alergias=b.alergias.includes(v)?b.alergias.filter(x=>x!==v):A.ALERGIAS_INFO.map(x=>x[0]).filter(x=>x===v||b.alergias.includes(x));
+    else return false;
+    return "zona"
+  }
+});
+// Lo que no te gusta (K-05, opcional): un buscador y 24 chips con los ingredientes más usados en el recetario. Se suma a "Otros" de ingredientes a evitar.
+ArmadoInicial.ingredientesFrecuentes=function(){
+  if(ArmadoInicial._frecuentes)return ArmadoInicial._frecuentes;
+  const cuenta=new Map();
+  for(const idea of data.menuCatalog.concat(data.desayunoCatalog||[]))for(const c of Array.isArray(idea.cantidades)?idea.cantidades:[]){
+    const nombre=String(c[0]||"").trim(),k=normalizeSearchText(nombre);
+    if(!k||/^(sal|agua|pimienta|aceite)$/.test(k))continue;
+    const e=cuenta.get(k)||{nombre,n:0};
+    e.n++;
+    cuenta.set(k,e)
+  }
+  ArmadoInicial._frecuentes=[...cuenta.values()].sort((x,y)=>y.n-x.n||x.nombre.localeCompare(y.nombre,"es"));
+  return ArmadoInicial._frecuentes
+};
+ArmadoInicial.registrar({
+  id:"evitar",titulo:"¿Algo que no te guste?",ayuda:"Es opcional. Tocá lo que no quieras ver en tus comidas, o buscalo.",opcional:true,conPrincipalQueSalta:true,
+  boton:b=>b.evitar.length?"Siguiente":"Saltar por ahora",
+  accion:A=>{if(A.b.evitar.length)A.siguiente();else A.saltar()},
+  pintar(caja,b){
+    const A=ArmadoInicial,busca=ce("input","armado__buscador");
+    busca.type="search";busca.id="armadoBuscar";busca.placeholder="Buscar un ingrediente";busca.autocomplete="off";busca.value=A.busqueda||"";
+    busca.setAttribute("aria-label","Buscar un ingrediente");
+    busca.addEventListener("input",()=>{A.busqueda=busca.value;A.pintarOpcionesEvitar()});
+    caja.append(busca);
+    const f=ce("div","armado__chips");
+    f.id="armadoEvitarChips";
+    caja.append(f);
+    A.pintarOpcionesEvitar()
+  },
+  click(boton,b){
+    const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="evitar")return false;
+    const w=decodeURIComponent(v),clave=normalizeSearchText(w),i=b.evitar.findIndex(x=>normalizeSearchText(x)===clave);
+    if(i>=0)b.evitar.splice(i,1);else b.evitar.push(w.toLowerCase());
+    A.pintarOpcionesEvitar();
+    A.pintarPie();
+    const nuevo=[...document.querySelectorAll("#armadoEvitarChips [data-opcion]")].find(x=>x.dataset.opcion===boton.dataset.opcion);
+    if(nuevo)nuevo.focus({preventScroll:true});
+    return false
+  }
+});
+ArmadoInicial.pintarOpcionesEvitar=function(){
+  const A=ArmadoInicial,f=document.getElementById("armadoEvitarChips");
+  if(!f)return;
+  const q=normalizeSearchText(String(A.busqueda||"").trim()),elegidos=A.b.evitar,todos=A.ingredientesFrecuentes();
+  // Sin buscar: los 24 más usados (y lo ya elegido, aunque no esté entre ellos). Buscando: los que coinciden (hasta 24).
+  let lista=q?todos.filter(e=>normalizeSearchText(e.nombre).includes(q)).slice(0,24).map(e=>e.nombre.toLowerCase()):todos.slice(0,24).map(e=>e.nombre.toLowerCase());
+  for(const w of elegidos)if(!lista.some(x=>normalizeSearchText(x)===normalizeSearchText(w))&&(!q||normalizeSearchText(w).includes(q)))lista.push(w);
+  f.replaceChildren(...lista.map(w=>A.chip(w.charAt(0).toUpperCase()+w.slice(1),elegidos.some(x=>normalizeSearchText(x)===normalizeSearchText(w)),"evitar:"+encodeURIComponent(w))));
+  if(!lista.length)f.append(ce("p","armado__ayuda","No encuentro ese ingrediente en las recetas."))
+};
 ArmadoInicial.registrar({
   id:"armando",titulo:"Armando tu semana",ayuda:"Un momento: estoy eligiendo las comidas y calculando la lista.",sinPie:true,sinAtras:true,
   pintar(caja){
@@ -494,7 +656,23 @@ ArmadoInicial.registrar({
     const lista=ce("div","armado__tarjeta");
     lista.append(ce("p","armado__tarjeta-titulo","Lista · "+productos+(productos===1?" producto":" productos")));
     caja.append(lista);
+    if(A.limites){
+      const aviso=ce("div","armado__tarjeta armado__limites");
+      aviso.append(ce("p","armado__ayuda armado__aviso",A.limites.texto+"."));
+      A.limites.ofertas.forEach((o,i)=>{
+        const bo=ce("button","button button--secondary",o.texto);
+        bo.type="button";
+        bo.dataset.aflojar=String(i);
+        aviso.append(bo)
+      });
+      caja.append(aviso)
+    }
     if(A.error)caja.append(ce("p","armado__ayuda",A.error))
+  },
+  click(boton){
+    if(boton.dataset.aflojar===undefined)return false;
+    ArmadoInicial.aflojar(Number(boton.dataset.aflojar));
+    return false
   }
 });
 document.getElementById("bienvenida").addEventListener("click",e=>{

@@ -63,11 +63,11 @@
   ok("R5-O-02 las ideas para arrancar cumplen lo elegido (nada con carne, pollo o pescado, ni con cebolla o aceituna)", ideas.length >= 3 && ideas.every(t => !/\b(carne|pollo|pescado|merluza|at[uú]n|salm[oó]n|cebolla|aceituna)/i.test(t)) && ev(`${JSON.stringify(ideas)}.every(t => dietaPermite(textoDeIdea(IdeasHoja.ideaPorTexto(t))))`), ideas.join(" | "));
   // Lo que se toca pero no se confirma ("Saltar por ahora") no se guarda, y confirmar sin cargar nada deja todo como estaba.
   await H.abrir({});
-  ev('Object.assign(ArmadoInicial.b, { dieta: ["sin_cerdo"], evitar: ["pimiento"] })');
+  await H.avanzarHasta("evitar");
+  ev('ArmadoInicial.b.evitar = ["pimiento"]; ArmadoInicial.saltar()'); await espera(150);
   await H.avanzarHasta("listo");
   const sinGuardar = localStorage.getItem(DIETA) === null && localStorage.getItem(PREF) === null;
   await H.abrir({});
-  ev('ArmadoInicial.confirmadas.add("dieta"); ArmadoInicial.confirmadas.add("alergias"); ArmadoInicial.confirmadas.add("evitar")');
   await H.avanzarHasta("listo");
   ok("R5-O-02 lo que se toca y no se confirma no se guarda, y confirmar 'Como de todo' sin evitar nada no escribe la dieta ni 'Otros'", sinGuardar && localStorage.getItem(DIETA) === null && localStorage.getItem(PREF) === null && H.pantallaArmado() === "listo");
   return H.terminar();

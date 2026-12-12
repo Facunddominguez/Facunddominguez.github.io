@@ -79,32 +79,35 @@ var ArmameSemana=(function(){
   // ¿El día del plan es de entrenamiento? "Día de entrenamiento", "Día libre" o "" si no hay rutina.
   const diaDeRutinaDe=dia=>diaDeRutina(fechaDelDiaDelPlan(dia));
   // Candidatas de cada tipo de comida. cand: {k, nombre, tipo:"idea"|"mia"|"combo", ings:[claves], item?, idea?, estado?}
-  function candidatosPlato(){
+  // `eq` son los equipos de la cocina (por omisión, los del perfil): el diagnóstico de "Tu semana está lista" los cambia para ver qué ganaría la persona.
+  function candidatosPlato(eq){
+    eq=eq||Perfil.equipos();
     const por=new Map(),ver=(txt,ings)=>textoPermitido(txt+" "+ings.join(" "));
     for(const it of MisPlatos.loadSaved()){
       if(!it||it.type!=="plato")continue;
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const nombre=mealName(it);
-      if(!ings.length||!ver(nombre,ings))continue;
+      if(!ings.length||!ver(nombre,ings)||!Equipos.puedeComida(it,eq))continue;
       const k=clave(nombre);
       if(!por.has(k))por.set(k,{k,nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey)})
     }
     for(const idea of data.menuCatalog){
       const ings=ideaIngredientes(idea),k=clave(idea.text);
-      if(!ings.length||por.has(k)||!ver(textoDeIdea(idea),ings))continue;
+      if(!ings.length||por.has(k)||!ver(textoDeIdea(idea),ings)||!Equipos.puedeIdea(idea,eq))continue;
       por.set(k,{k,nombre:idea.text,tipo:"idea",idea,ings:ings.map(ingredientKey)})
     }
     return [...por.values()]
   }
-  function candidatosDesayuno(sem){
+  function candidatosDesayuno(sem,eq){
+    eq=eq||Perfil.equipos();
     const out=[],vistas=new Set(),r=azar(semilla("combos|"+sem));
     for(const it of MisPlatos.loadSaved()){
       if(!it||it.type!=="desayuno")continue;
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const nombre=mealName(it);
-      if(!ings.length||!textoPermitido(nombre+" "+ings.join(" "))||vistas.has(clave(nombre)))continue;
+      if(!ings.length||!textoPermitido(nombre+" "+ings.join(" "))||!Equipos.puedeComida(it,eq)||vistas.has(clave(nombre)))continue;
       vistas.add(clave(nombre));
       out.push({k:clave(nombre),nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey)})
     }
@@ -113,7 +116,7 @@ var ArmameSemana=(function(){
     const deIdeas=[];
     for(const idea of data.desayunoCatalog||[]){
       const k=clave(idea.text);
-      if(vistas.has(k)||!textoPermitido(textoDeIdea(idea)))continue;
+      if(vistas.has(k)||!textoPermitido(textoDeIdea(idea))||!Equipos.puedeIdea(idea,eq))continue;
       vistas.add(k);
       deIdeas.push({k,nombre:idea.text,tipo:"idea",idea,estado:IdeasHoja.ideaComoComida(idea),ings:IdeasHoja.nombresDeIdea(idea).map(ingredientKey)})
     }
@@ -718,5 +721,9 @@ var ArmameSemana=(function(){
     return MisPlatos.persistSaved(a)
   }
   try{marcarDeLaSemana()}catch(e){}
-  return {armar,aplicar,resumen,avisoDe,avisoDetalle,filasDe,abrir,correr,cambiarHueco,sePasa,ajustarPresupuesto,presupuestoSemanal,huecosVacios,marcarDeLaSemana,guardarEnMisComidas}
+  // Cuántas comidas distintas puede elegir Armame con los filtros de ahora (K-06): {platos, desayunos}. `eq` cambia los equipos para ver qué se ganaría.
+  function opciones(eq){
+    return {platos:candidatosPlato(eq).length,desayunos:candidatosDesayuno("opciones",eq).length}
+  }
+  return {opciones,armar,aplicar,resumen,avisoDe,avisoDetalle,filasDe,abrir,correr,cambiarHueco,sePasa,ajustarPresupuesto,presupuestoSemanal,huecosVacios,marcarDeLaSemana,guardarEnMisComidas}
 })();

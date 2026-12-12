@@ -9,7 +9,7 @@ function preferenciasEvitar(){
   try{
     const p=JSON.parse(localStorage.getItem("miPlatoFacil_recipePreferences_v1")||"{}")||{};
     if(p.enabled!==true||typeof p.words!=="string")return [];
-    return [...new Set(p.words.split(",").map(x=>normalizeSearchText(x)).filter(x=>x.length>=2))].slice(0,30)
+    return [...new Set(p.words.split(",").map(x=>normalizeSearchText(x)).filter(x=>x.length>=2))].slice(0,60)
   }catch(e){
     return []
   }
@@ -28,7 +28,9 @@ function estadoConGrupos(st){
 }
 // Candidatas de almuerzo o cena: {tipo:"idea", idea} o {tipo:"mia", item}, cada una con su peso.
 // dia: "Día de entrenamiento" o "Día libre" si la rutina lo sabe (tus comidas del otro tipo de día no salen).
-function sugerenciasPara(comida,dia){
+// opciones.conImposibles: el selector también quiere lo que no se puede hacer con tu cocina (se ve apagado, con el motivo); Sugerime y Armame no.
+function sugerenciasPara(comida,dia,opciones){
+  const conImposibles=!!(opciones&&opciones.conImposibles),eq=Perfil.equipos();
   const evitar=preferenciasEvitar(),tengo=MarcasDespensa.pantryMarkedMatcher(),stock=Object.values(loadStockQuantities()).filter(s=>s.quantity>0).map(s=>ingredientKey(s.name));
   const enDespensa=n=>tengo.has(n)||stock.includes(ingredientKey(n));
   const evitada=texto=>!textoPermitido(texto);
@@ -37,7 +39,7 @@ function sugerenciasPara(comida,dia){
   if(comida==="desayuno"||comida==="merienda"){
     const ya=new Set();
     for(const idea of data.desayunoCatalog||[]){
-      if(!idea||!idea.text||ya.has(normalizeSearchText(idea.text))||evitada(textoDeIdea(idea)))continue;
+      if(!idea||!idea.text||ya.has(normalizeSearchText(idea.text))||evitada(textoDeIdea(idea))||(!conImposibles&&!Equipos.puedeIdea(idea,eq)))continue;
       ya.add(normalizeSearchText(idea.text));
       out.push({tipo:"idea",idea,peso:1})
     }
@@ -45,7 +47,7 @@ function sugerenciasPara(comida,dia){
       if(!item||item.type!=="desayuno"||item.recipeSourceId||ya.has(normalizeSearchText(mealName(item))))continue;
       let ings=[];
       try{ings=Semana.extractIngredients(item)}catch(e){}
-      if(evitada(mealName(item)+" "+ings.join(" ")))continue;
+      if(evitada(mealName(item)+" "+ings.join(" "))||(!conImposibles&&!Equipos.puedeComida(item,eq)))continue;
       out.push({tipo:"mia",item,peso:1})
     }
     return out
@@ -53,7 +55,7 @@ function sugerenciasPara(comida,dia){
   if(comida!=="almuerzo"&&comida!=="cena"&&comida!=="plato")return out;
   for(const idea of data.menuCatalog){
     const ings=ideaIngredientes(idea);
-    if(!ings.length||evitada(textoDeIdea(idea)))continue;
+    if(!ings.length||evitada(textoDeIdea(idea))||(!conImposibles&&!Equipos.puedeIdea(idea,eq)))continue;
     out.push({
       tipo:"idea",idea,peso:1+ings.filter(enDespensa).length
     })
@@ -66,7 +68,7 @@ function sugerenciasPara(comida,dia){
       ings=Semana.extractIngredients(item)
     }catch(e){
     }
-    if(evitada(mealName(item)+" "+ings.join(" ")))continue;
+    if(evitada(mealName(item)+" "+ings.join(" "))||(!conImposibles&&!Equipos.puedeComida(item,eq)))continue;
     out.push({
       tipo:"mia",item,peso:1+ings.filter(enDespensa).length
     })
