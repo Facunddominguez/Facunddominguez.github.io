@@ -21,27 +21,26 @@
   const cambiar = async (el, v) => { el.value = v; el.dispatchEvent(new w.Event("input", { bubbles: true })); el.dispatchEvent(new w.Event("change", { bubbles: true })); await espera(60) };
   const HOGAR = "miPlatoFacil_hogar_v1", PRES = "miPlatoFacil_shoppingBudget_v1", REG = "miPlatoFacil_region_v1", MARCA = "miPlatoFacil_bienvenida_v1";
 
-  // Recorre la bienvenida hasta armar la semana con 3 ideas; "cargar" es lo que se completa en el paso de personas y presupuesto.
+  // Ronda 8: recorre el armado hasta "Tu semana está lista" y toca "Me sirve". "cargar" son las respuestas de las pantallas de quiénes comen, dónde comprás y cuánto gastás
+  // (se ponen en las respuestas del armado y se confirman, como si se hubieran tocado; las pantallas se prueban en r8e66 y r8e69).
   const recorrer = async cargar => {
     localStorage.clear(); await abrir();
-    const empezo = ev("stack.at(-1)") === "bienvenida";
-    await tocar(q('#bienvenida [data-bienvenida-paso="1"] [data-bienvenida-siguiente]'));
-    await tocar(q('#bienvenida [data-bienvenida-paso="2"] [data-bienvenida-siguiente]'));
-    const paso = $("bienvenidaPaso").textContent;
+    const empezo = ev("stack.at(-1)") === "bienvenida" && R8_ARMADO.pantalla(w) === "hola";
     let error = "";
     if (cargar) {
-      if (cargar.personas) await cambiar($("bienvenidaPersonas"), String(cargar.personas));
-      if (cargar.presupuesto) await cambiar($("bienvenidaPresupuesto"), cargar.presupuesto);
-      if (cargar.region) await cambiar($("bienvenidaRegion"), cargar.region);
-      await tocar(q("#bienvenida [data-bienvenida-hogar]"));
-      error = $("bienvenidaHogarEstado").textContent;
-    } else await tocar(q('#bienvenida [data-bienvenida-paso="3"] [data-bienvenida-siguiente]'));
-    const enIdeas = ev("bienvenidaPaso") === 4 && $("bienvenidaPaso").textContent === "Paso 4 de 4";
-    if (enIdeas) {
-      for (let i = 1; i <= 3; i++) await tocar(q("#bienvenidaIdeas [data-bienvenida-idea]:nth-child(" + i + ")"));
-      await tocar(q("#bienvenida [data-bienvenida-armar]"));
+      const b = {};
+      if (cargar.personas) { b.adultos = cargar.personas; ev('ArmadoInicial.confirmadas.add("quienes")') }
+      if (cargar.presupuesto) { { const n = Number(String(cargar.presupuesto).replace(/\./g, "").replace(",", ".")); b.presupuesto = Number.isFinite(n) ? n : String(cargar.presupuesto) } ev('ArmadoInicial.confirmadas.add("gastar")') }
+      if (cargar.region) { b.region = cargar.region; ev('ArmadoInicial.confirmadas.add("donde")') }
+      ev("Object.assign(ArmadoInicial.b, " + JSON.stringify(b) + ")");
+      // Un monto que no es un número mayor que 0 no se guarda: el armado avisa y no escribe nada.
+      try { ev("ArmadoInicial.guardar()"); ev("ArmadoInicial.volverALaFoto(ArmadoInicial.previo)") } catch (e) { error = e.message }
+      if (error) return { empezo, paso: "", enIdeas: false, error, enSemana: false };
     }
-    return { empezo, paso, enIdeas, error, enSemana: ev("stack.at(-1)") === "plan" };
+    await R8_ARMADO.avanzar(w, "listo", tocar);
+    const enIdeas = R8_ARMADO.pantalla(w) === "listo";
+    if (enIdeas) await tocar(q("#armadoSiguiente")); // "Me sirve"
+    return { empezo, paso: "listo", enIdeas, error, enSemana: ev("stack.at(-1)") === "compras" };
   };
 
   // C14-1 Completar o saltar la bienvenida funciona con 0, 1 o 3 datos cargados, y solo se guarda lo cargado.
@@ -54,7 +53,7 @@
   const rMalo = await recorrer({ presupuesto: "abc" });
   const clavesMalo = [HOGAR, PRES, REG, MARCA].map(k => localStorage.getItem(k));
   ok("C14-1 completar o saltar la bienvenida funciona con 0, 1 o 3 datos y solo guarda lo cargado",
-    r0.empezo && r0.paso === "Paso 3 de 4" && r0.enIdeas && r0.enSemana && claves0.every(x => x === null) &&
+    r0.empezo && r0.paso === "listo" && r0.enIdeas && r0.enSemana && claves0.every(x => x === null) &&
     r1.enIdeas && r1.enSemana && claves1[0] === '{"personas":3}' && claves1[1] === null && claves1[2] === null &&
     r3.enIdeas && r3.enSemana && claves3[0] === '{"personas":2}' && JSON.parse(claves3[1]).limit === 45000 && JSON.parse(claves3[1]).period === "semana" && claves3[2] === '{"region":"Pampeana"}' &&
     !rMalo.enIdeas && /mayor que 0/.test(rMalo.error) && clavesMalo.every(x => x === null),

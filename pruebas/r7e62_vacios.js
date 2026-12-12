@@ -1,24 +1,25 @@
 // R7 · Etapa 62 (Bienvenida y pantallas vacías): ítems O-01 y O-02 de docs/ronda-7-lista.md. Lunes 26/10/2026 12:00 (sin datos). Miran la pantalla.
 (async () => {
-  const H = R7H(), { ok, espera } = H, P = R7PALETA;
+  const H = R8H(), { ok, espera } = H, P = R7PALETA;
   const ev = x => H.ev(x), doc = () => H.doc(), $ = id => doc().getElementById(id), qa = s => [...doc().querySelectorAll(s)], norm = H.norm, visible = H.visible, css = H.css;
   const llenos = raiz => qa(raiz + " .button--primary, " + raiz + " .button--danger").filter(visible).filter(b => b.getBoundingClientRect().height > 0);
   const rect = e => e.getBoundingClientRect();
   try {
     // ---- O-01 ----
+    // Ronda 8 (Etapa 65, M-01): la bienvenida es el armado; las mismas comprobaciones de estética sobre su primera pantalla y sus preguntas.
     for (const [tema, pal] of [["claro", P.claro], ["oscuro", P.oscuro]]) {
-      await H.abrirTema(tema, {}); H.sinAnimar();
-      ev("Bienvenida.abrirBienvenida()"); await espera(500);
-      const t = doc().querySelector("#bienvenida .bienvenida__tarjeta:not([hidden])"), h3 = t.querySelector("h3"), boton = t.querySelector(".ilu__boton");
-      ok(`R7-O-01 (${tema}) la tarjeta de la bienvenida es de papel, con radio 22 y sin borde, y su título va en Fraunces`, css(t, "background-color") === H.rgb(pal.papel) && css(t, "border-top-left-radius") === "22px" && css(t, "border-top-width") === "0px" && /Fraunces/.test(css(h3, "font-family")) && css(h3, "font-size") === "21px", css(t, "background-color") + " " + css(t, "border-top-left-radius"));
-      ok(`R7-O-01 (${tema}) el título 'Mi plato fácil' va en Fraunces de 34 px y la ilustración no imita un botón lleno`, /Fraunces/.test(css(doc().querySelector("#bienvenida .screen__title"), "font-family")) && css(doc().querySelector("#bienvenida .screen__title"), "font-size") === "34px" && css(boton, "fill") !== H.rgb(pal.accion), css(boton, "fill"));
+      await H.abrir({ miPlatoFacil_theme: tema === "oscuro" ? "dark" : "light" }); H.sinAnimar();
+      await espera(300);
+      const lema = $("armadoPregunta"), marca = doc().querySelector("#bienvenida .armado__marca");
+      ok(`R7-O-01 (${tema}) la pantalla de bienvenida es del color del papel de la app, sin marcos, y la marca y el lema van en Fraunces`, css(doc().body, "background-color") === H.rgb(pal.papel) && /Fraunces/.test(css(lema, "font-family")) && /Fraunces/.test(css(marca, "font-family")) && css(doc().querySelector("#bienvenida .armado"), "border-top-width") === "0px", css(doc().body, "background-color"));
+      ok(`R7-O-01 (${tema}) el lema 'Comé bien, gastá menos' va en Fraunces de 38 px y no hay ilustraciones que imiten botones`, /Fraunces/.test(css(lema, "font-family")) && css(lema, "font-size") === "38px" && !qa("#bienvenida svg").length && /Comé bien, gastá menos/.test(lema.textContent), css(lema, "font-size"));
       const bs = qa("#bienvenida button").filter(visible);
-      ok(`R7-O-01 (${tema}) en las 3 tarjetas hay un solo botón lleno (Siguiente, en tomate) y Saltar presentación va con borde; todos de 44 px o más`, llenos("#bienvenida").length === 1 && /Siguiente/.test(norm(llenos("#bienvenida")[0].textContent)) && css(llenos("#bienvenida")[0], "background-color") === H.rgb(pal.accion) && bs.every(b => rect(b).height >= 43.5) && bs.some(b => /Saltar/.test(norm(b.textContent)) && parseFloat(css(b, "border-top-width")) >= 1 && css(b, "background-color") !== H.rgb(pal.accion)), llenos("#bienvenida").length + "");
-      ok(`R7-O-01 (${tema}) las tarjetas siguen: tres, con su ilustración y 'N de 3'`, qa("#bienvenida [data-bienvenida-tarjeta]").length === 3 && /^1 de 3$/.test(norm($("bienvenidaTarjetaPos").textContent)) && css($("bienvenidaTarjetaPos"), "color") === H.rgb(pal.secundario), norm($("bienvenidaTarjetaPos").textContent));
+      ok(`R7-O-01 (${tema}) en la primera pantalla hay un solo botón lleno (Empezar, en tomate) y 'Ya la usaba: restaurar una copia' va como texto; todos de 44 px o más`, llenos("#bienvenida").length === 1 && /Empezar/.test(norm(llenos("#bienvenida")[0].textContent)) && css(llenos("#bienvenida")[0], "background-color") === H.rgb(pal.accion) && bs.every(b => rect(b).height >= 43.5) && bs.some(b => /restaurar una copia/.test(norm(b.textContent)) && css(b, "background-color") === "rgba(0, 0, 0, 0)" && parseFloat(css(b, "border-top-width")) === 0), llenos("#bienvenida").length + "");
+      ok(`R7-O-01 (${tema}) la barra de avance de arriba es de tomate sobre una línea fina`, css(doc().querySelector("#armadoBarra span"), "background-color") === H.rgb(pal.accion) && rect($("armadoBarra")).height <= 6 && css($("armadoBarra"), "background-color") === H.rgb(pal.linea), css(doc().querySelector("#armadoBarra span"), "background-color"));
     }
-    await H.abrirTema("claro", {}); H.sinAnimar();
-    ev('Bienvenida.abrirBienvenida(); if (typeof bienvenidaIntro !== "undefined") bienvenidaIntro = false; bienvenidaPaso = 1; Bienvenida.pintarBienvenida()'); await espera(400);
-    ok("R7-O-01 los pasos ('Paso 1 de 4') usan el título en Fraunces y también tienen un solo botón lleno", /Paso 1 de 4/.test(norm($("bienvenidaPaso").textContent)) && /Fraunces/.test(css(doc().querySelector("#bienvenida .bienvenida__paso:not([hidden]) .screen__title"), "font-family")) && llenos("#bienvenida").length === 1, llenos("#bienvenida").length + "");
+    await H.abrir({}); H.sinAnimar();
+    await H.completarArmado(); await espera(200);
+    ok("R7-O-01 las pantallas del armado ('Tu semana está lista') usan el título en Fraunces de 28 px y también tienen un solo botón lleno", /Fraunces/.test(css($("armadoPregunta"), "font-family")) && css($("armadoPregunta"), "font-size") === "28px" && llenos("#bienvenida").length === 1, llenos("#bienvenida").length + "");
 
     // ---- O-02 ----
     for (const [tema, pal] of [["claro", P.claro], ["oscuro", P.oscuro]]) {

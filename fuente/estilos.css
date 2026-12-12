@@ -4189,3 +4189,29 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .bienvenida__arriba .screen__kicker{margin:0}
 .bienvenida__atras{padding:0 4px;margin-left:-4px;text-decoration:none}
 .bienvenida__atras[hidden]{display:none}
+
+/* Ronda 8 · Etapa 65: el armado inicial (docs/diseno-ronda-8.md). Pantalla completa: sin encabezado ni pestañas, barra de avance arriba y el botón principal fijo abajo. */
+body.armando .app-header,body.armando .section-nav,body.armando .bottom-nav{display:none!important}
+body.armando .app-shell{padding-top:0;padding-bottom:0}
+.armado{display:flex;flex-direction:column;box-sizing:border-box;min-height:100dvh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.armado__barra{position:sticky;top:0;z-index:30;height:4px;margin-top:10px;border-radius:2px;overflow:hidden;background:var(--linea)}
+.armado__barra span{display:block;height:100%;width:var(--avance,0%);background:var(--accion);transition:width 240ms ease}
+.armado__arriba{display:flex;align-items:center;min-height:52px;padding-top:6px}
+.armado__atras{padding:0 4px;margin-left:-4px;text-decoration:none;color:var(--tinta)}
+.armado__atras[hidden]{display:none}
+.armado__cuerpo{flex:1}
+.armado__pregunta{margin:6px 0 8px;font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.12;letter-spacing:-.4px;color:var(--tinta)}
+.armado__pregunta:focus,.armado__lema:focus{outline:none}
+.armado__ayuda{margin:0 0 16px;color:var(--secundario);font-size:16px;line-height:1.4}
+.armado__zona{display:grid;gap:12px}
+.armado__marca{margin:28px 0 0;font-family:var(--serif);font-weight:700;font-size:22px;color:var(--tinta)}
+.armado__lema{margin:12px 0 10px;font-family:var(--serif);font-weight:700;font-size:38px;line-height:1.05;letter-spacing:-.8px;color:var(--tinta)}
+.armado__tarjeta{padding:18px;border-radius:22px;background:var(--superficie);box-shadow:0 2px 14px var(--sombra)}
+.armado__tarjeta .armado__ayuda{margin:6px 0 0}
+.armado__tarjeta-titulo{margin:0;font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.15;color:var(--tinta)}
+.armado__estado{min-height:20px;margin:0;text-align:center}
+.armado__pie{position:fixed;left:0;right:0;bottom:0;z-index:46;display:grid;gap:4px;padding:12px max(14px,calc((100vw - 560px)/2 + 14px)) calc(12px + env(safe-area-inset-bottom));background:var(--papel-vidrio);border-top:1px solid var(--linea)}
+.armado__pie[hidden],.armado__pie .button[hidden]{display:none}
+.armado__pie .button{width:100%;min-height:52px}
+.armado__pie .button--primary{min-height:54px;font-size:17px}
+@media(prefers-reduced-motion:reduce){.armado__barra span{transition:none}}

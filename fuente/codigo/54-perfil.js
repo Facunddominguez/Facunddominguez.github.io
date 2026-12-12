@@ -1,0 +1,75 @@
+// Mi Plato Fácil · Perfil (Ronda 8, Etapa 65): lo que la persona contó en el armado y no tiene otra clave donde vivir.
+// miPlatoFacil_perfil_v1 = {"v":1,"comidas":["desayuno","almuerzo","merienda","cena"],"dias":["lunes",…,"domingo"],"dobles":false,
+//   "equipos":["hornallas","horno","microondas"],"estilo":"equilibrada","cadena":null}
+// comidas y dias: qué comidas y qué días se planifican (lo demás se ve "Sin planificar"); dobles: "cociná una vez, comé dos días";
+// equipos: con qué se cocina (hornallas, horno, microondas, freidora); estilo: equilibrada, con-gustos o casera; cadena: el súper (o null).
+// Se valida al leer: si no se entiende, vale como si no existiera. Es opcional en el respaldo. Sin ella la app hace lo de siempre:
+// las 4 comidas, los 7 días, todos los equipos y solo recetas equilibradas.
+// Parte 55: los archivos se unen en orden según su número, que define el orden de arranque.
+var PERFIL_KEY="miPlatoFacil_perfil_v1";
+var Perfil={
+COMIDAS:["desayuno","almuerzo","merienda","cena"],
+DIAS:["lunes","martes","miercoles","jueves","viernes","sabado","domingo"],
+EQUIPOS:["hornallas","horno","microondas","freidora"],
+ESTILOS:["equilibrada","con-gustos","casera"],
+// Lo que viene marcado en el armado de un usuario nuevo.
+porOmision(){
+  return {v:1,comidas:Perfil.COMIDAS.slice(),dias:Perfil.DIAS.slice(),dobles:false,equipos:["hornallas","horno","microondas"],estilo:"equilibrada",cadena:null}
+},
+validPerfil(o){
+  if(!o||typeof o!=="object"||Array.isArray(o)||o.v!==1)return false;
+  if(Object.keys(o).some(k=>!["v","comidas","dias","dobles","equipos","estilo","cadena"].includes(k)))return false;
+  const conjunto=(a,validos,min)=>Array.isArray(a)&&a.length>=min&&a.length<=validos.length&&a.every((x,i)=>validos.includes(x)&&a.indexOf(x)===i);
+  if(o.comidas!==undefined&&!conjunto(o.comidas,Perfil.COMIDAS,1))return false;
+  if(o.dias!==undefined&&!conjunto(o.dias,Perfil.DIAS,1))return false;
+  if(o.equipos!==undefined&&!conjunto(o.equipos,Perfil.EQUIPOS,0))return false;
+  if(o.dobles!==undefined&&typeof o.dobles!=="boolean")return false;
+  if(o.estilo!==undefined&&!Perfil.ESTILOS.includes(o.estilo))return false;
+  if(o.cadena!==undefined&&o.cadena!==null&&!(typeof o.cadena==="string"&&/^[a-z0-9-]{1,30}$/.test(o.cadena)))return false;
+  return true
+},
+// Lo guardado, completo y en el orden de siempre, o null si no hay nada o no se entiende.
+leer(){
+  try{
+    const raw=localStorage.getItem(PERFIL_KEY);
+    if(raw===null)return null;
+    const o=JSON.parse(raw);
+    if(!Perfil.validPerfil(o))return null;
+    const p=Perfil.porOmision(),orden=(a,todos)=>todos.filter(x=>a.includes(x));
+    if(o.comidas)p.comidas=orden(o.comidas,Perfil.COMIDAS);
+    if(o.dias)p.dias=orden(o.dias,Perfil.DIAS);
+    if(o.equipos)p.equipos=orden(o.equipos,Perfil.EQUIPOS);
+    if(o.dobles!==undefined)p.dobles=o.dobles;
+    if(o.estilo)p.estilo=o.estilo;
+    if(o.cadena!==undefined)p.cadena=o.cadena;
+    return p
+  }catch(e){
+    return null
+  }
+},
+guardar(p){
+  const o={v:1,comidas:Perfil.COMIDAS.filter(x=>p.comidas.includes(x)),dias:Perfil.DIAS.filter(x=>p.dias.includes(x)),dobles:!!p.dobles,
+    equipos:Perfil.EQUIPOS.filter(x=>p.equipos.includes(x)),estilo:p.estilo,cadena:p.cadena||null};
+  if(!Perfil.validPerfil(o))throw new Error("No se pudo guardar tu perfil.");
+  localStorage.setItem(PERFIL_KEY,JSON.stringify(o))
+},
+// ¿Esta comida de este día se planifica? Sin perfil, todas.
+planifica(dia,slot){
+  const p=Perfil.leer();
+  return !p||(p.comidas.includes(slot)&&p.dias.includes(dia))
+},
+// Los equipos de la cocina: sin perfil, todos.
+equipos(){
+  const p=Perfil.leer();
+  return p?p.equipos:Perfil.EQUIPOS.slice()
+},
+// "equilibrada", "con-gustos" o "casera". Sin perfil, equilibrada.
+estilo(){
+  const p=Perfil.leer();
+  return p?p.estilo:"equilibrada"
+},
+cadena(){
+  const p=Perfil.leer();
+  return p?p.cadena:null
+}
+};
