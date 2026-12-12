@@ -58,7 +58,7 @@
   await H.toque(H.atrasArmado(), 250);
   const volvio = H.claves();
   ok("R8-M-02 '← Atrás' desde 'Tu semana está lista' devuelve el almacenamiento a como estaba antes de armar (no queda nada escrito) y conserva lo elegido",
-    H.pantallaArmado() === orden2[ant] && volvio.length === 0 && ev("ArmadoInicial.b.estilo") === "equilibrada" && ev("ArmadoInicial.confirmadas.size") >= 1, volvio.join() + " · " + H.pantallaArmado());
+    H.pantallaArmado() === orden2[ant] && volvio.length === 0 && ev("ArmadoInicial.b.estilo") === "con-gustos" && ev("ArmadoInicial.confirmadas.size") >= 1, volvio.join() + " · " + H.pantallaArmado());
   await H.completarArmado();
   ok("R8-M-02 volver a avanzar escribe de nuevo todo junto", H.claves().includes(PERFIL) && H.claves().includes("miPlatoFacil_plan"));
 

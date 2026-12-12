@@ -4270,3 +4270,15 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__comida-nombre{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.2;color:var(--tinta)}
 .armado__comida-detalle{color:var(--secundario);font-size:14px}
 .armado__cambiar{min-height:44px;padding:8px 14px}
+/* Etapa 71: Mi perfil. */
+.perfil-secciones{display:grid;gap:12px;margin:8px 0 12px}
+.perfil-seccion{padding:14px 16px;border-radius:18px;background:var(--superficie);box-shadow:0 2px 14px var(--sombra)}
+.perfil-seccion.is-editando{border:1.5px solid var(--accion)}
+.perfil-seccion__cabeza{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.perfil-seccion__titulo{margin:0;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;color:var(--tinta)}
+.perfil-seccion__resumen{margin:2px 0 0;color:var(--secundario);font-size:15px;line-height:1.35}
+.perfil-seccion__cambiar{min-height:44px;padding:8px 14px}
+.perfil-editor{display:grid;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linea)}
+.perfil-editor__titulo{margin:0 0 6px;font-weight:700;font-size:16px;color:var(--tinta)}
+.perfil-editor__acciones{display:grid;gap:4px}
+.perfil-enlace{margin:0 0 8px}

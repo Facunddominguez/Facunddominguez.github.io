@@ -7,7 +7,7 @@
 // Se abre sola al cargar solo para un usuario nuevo (Bienvenida.esUsuarioNuevo) y, a pedido, desde Más → Cómo funciona.
 // Cada etapa de la Ronda 8 suma sus pantallas con ArmadoInicial.registrar({...}); el orden lo fija ORDEN.
 var ArmadoInicial={
-ORDEN:["hola","donde","super","quienes","comidas","dias","entreno","cocina","dieta","estilo","alergias","evitar","casa","gastar","armando","listo"],
+ORDEN:["hola","donde","super","quienes","comidas","dias","entreno","cocina","dieta","estilo","alergias","evitar","casa","gastar","semana","armando","listo"],
 mapa:{},
 abierto:false,
 i:0,
@@ -19,8 +19,10 @@ armada:null,
 registrar(p){
   ArmadoInicial.mapa[p.id]=p
 },
+// Las pantallas que existen y que corresponden ahora (una puede tener `cuando(A)`: "¿Completar los huecos o rehacer la semana?" solo si se rehace y hay semana).
 activas(){
-  return ArmadoInicial.ORDEN.filter(id=>ArmadoInicial.mapa[id])
+  const A=ArmadoInicial;
+  return A.ORDEN.filter(id=>A.mapa[id]&&(!A.mapa[id].cuando||A.mapa[id].cuando(A)))
 },
 actual(){
   return ArmadoInicial.mapa[ArmadoInicial.activas()[ArmadoInicial.i]]
@@ -28,14 +30,14 @@ actual(){
 // Las respuestas que vienen marcadas: lo que hay hoy en la app (un usuario que rehace el armado) o, si no hay nada, lo de siempre.
 desdeActual(){
   const p=Perfil.leer()||Perfil.porOmision(),c=Comensales.leer(),conHogar=localStorage.getItem(HOGAR_KEY)!==null,rutina=Rutina.loadTrainingWeek(),presu=shoppingBudgetRead();
-  const filtros=dietaFiltros();
+  const filtros=dietaFiltros(),perfilGuardado=Perfil.leer()!==null,palabras=ArmadoInicial.palabrasActuales();
   return {
     region:regionPrecios(),verduras:dondeCompro(),cadena:p.cadena,
     adultos:c?c.adultos:conHogar?Math.min(8,personasHogar()):2,chicos:c?Math.min(8,c.chicos):0,
     comidas:p.comidas.slice(),dias:p.dias.slice(),dobles:p.dobles,entreno:rutina?rutina.days.slice():[],
     equipos:p.equipos.slice(),dieta:filtros.filter(f=>ArmadoInicial.FILTROS_DIETA.includes(f)),
-    alergias:[...(filtros.includes("sin_lacteos")?["lacteos"]:[]),...(filtros.includes("sin_huevo")?["huevo"]:[])],
-    evitar:[],despensa:ArmadoInicial.despensaActual(),estilo:p.estilo,
+    alergias:[...(filtros.includes("sin_lacteos")?["lacteos"]:[]),...(filtros.includes("sin_huevo")?["huevo"]:[]),...palabras.alergias],
+    evitar:palabras.libres,despensa:ArmadoInicial.despensaActual(),estilo:perfilGuardado?p.estilo:"con-gustos",modoSemana:null,
     presupuesto:presu&&presu.currency==="ARS"&&presu.limit>0?(presu.period==="mes"?Math.round(presu.limit*7/30):presu.limit):null,presupuestoAuto:false
   }
 },
@@ -67,7 +69,11 @@ volverALaFoto(f){
   // Solo se vuelve a escribir lo que cambió: lo que quedó igual no se toca.
   for(const [k,v] of Object.entries(f))if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)
 },
-abrir(){
+// opciones.rehacer: la persona vuelve a recorrer el armado (Más → Cómo funciona o Mi perfil): si ya tiene comidas en la semana, al final se le pregunta qué hacer con ellas.
+abrir(opciones){
+  ArmadoInicial.rehacer=!!(opciones&&opciones.rehacer);
+  // Se mira al abrir (no después): el armado escribe la semana y la lista de pantallas no puede cambiar a mitad de camino.
+  ArmadoInicial.semanaConComidas=ArmadoInicial.rehacer&&ArmadoInicial.semanaTieneComidas();
   ArmadoInicial.aviso="";
   ArmadoInicial.busqueda="";
   ArmadoInicial.b=ArmadoInicial.desdeActual();
@@ -77,6 +83,7 @@ abrir(){
   ArmadoInicial.error=null;
   ArmadoInicial.limites=null;
   ArmadoInicial.modoSemana="vacios";
+  ArmadoInicial.b.modoSemana=null;
   ArmadoInicial.i=0;
   ArmadoInicial.abierto=true;
   document.body.classList.add("armando");
@@ -128,6 +135,7 @@ pintar(){
 },
 // Repinta solo las opciones y los botones de abajo (un contador, un chip): sin mover el foco a la pregunta ni subir la pantalla. Si el botón tocado tiene data-foco, el foco vuelve a su gemelo.
 pintarZona(foco){
+  if(!ArmadoInicial.abierto)return;
   const A=ArmadoInicial,p=A.actual(),zona=document.querySelector("#armadoCuerpo .armado__zona");
   if(!zona)return;
   zona.replaceChildren();
@@ -137,6 +145,11 @@ pintarZona(foco){
     const b=zona.querySelector('[data-foco="'+foco+'"]');
     if(b&&!b.disabled)b.focus({preventScroll:true})
   }
+},
+// Vuelve a pintar las opciones de la pantalla `id` donde estén: en el armado, la zona; en Mi perfil, el editor de esa sección.
+repintarAqui(id){
+  if(ArmadoInicial.abierto)ArmadoInicial.pintarZona();
+  else if(typeof MiPerfil!=="undefined")MiPerfil.repintarEditor(id)
 },
 // Un chip de 48 px que se toca (elegido: tinte suave y borde de tomate). `dato` queda en data-opcion para el clic de la pantalla.
 chip(texto,on,dato,extra){
@@ -167,6 +180,7 @@ grupo(caja,titulo,hijos,clase){
 },
 // Solo los botones de abajo (cuando algo cambia en la pantalla, por ejemplo un contador).
 pintarPie(){
+  if(!ArmadoInicial.abierto)return;
   const A=ArmadoInicial,p=A.actual(),pie=document.getElementById("armadoPie"),sig=document.getElementById("armadoSiguiente"),sec=document.getElementById("armadoSaltar");
   pie.hidden=!!p.sinPie;
   sig.textContent=typeof p.boton==="function"?p.boton(A.b):(p.boton||"Siguiente");
@@ -283,25 +297,35 @@ refrescar(){
     if(ocultar)ocultar.checked=!!(o&&o.enabled)
   }catch(e){}
 },
-// "Otros" de ingredientes a evitar (miPlatoFacil_recipePreferences_v1 = {words, enabled}): lo que ya había más lo que se eligió, sin pisar nada.
-guardarPalabras(){
-  const A=ArmadoInicial,b=A.b,nuevas=[...(A.confirmadas.has("alergias")?A.palabrasDeAlergias(b.alergias):[]),...(A.confirmadas.has("evitar")?b.evitar:[])];
-  if(!nuevas.length)return;
+// Lo que hay hoy en "Otros" de ingredientes a evitar, repartido: las alergias cuyas palabras están todas (maní, gluten…) y las demás palabras (lo que no te gusta).
+palabrasActuales(){
   let previas=[];
   try{
     const o=JSON.parse(localStorage.getItem(RECIPE_PREF_KEY)||"null");
     if(o&&typeof o.words==="string")previas=o.words.split(",").map(x=>x.trim()).filter(Boolean)
   }catch(e){}
-  const vistas=new Set(),todas=[];
-  for(const w of [...previas,...nuevas]){
-    const k=normalizeSearchText(w);
-    if(k&&!vistas.has(k)){vistas.add(k);todas.push(w)}
-  }
+  const A=ArmadoInicial,claves=new Set(previas.map(x=>normalizeSearchText(x))),alergias=[],propias=new Set();
+  for(const [id,lista] of Object.entries(A.PALABRAS_ALERGIA))if(lista.every(w=>claves.has(normalizeSearchText(w)))){alergias.push(id);for(const w of lista)propias.add(normalizeSearchText(w))}
+  return {previas,alergias,libres:previas.filter(x=>!propias.has(normalizeSearchText(x))).map(x=>x.toLowerCase())}
+},
+// "Otros" de ingredientes a evitar (miPlatoFacil_recipePreferences_v1 = {words, enabled}). Lo que no se confirmó queda como estaba; lo que sí, se reemplaza por lo marcado
+// (las alergias que se desmarcan sacan sus palabras; lo que no te gusta, lo que se destildó). Lo que ya había y sigue marcado no se toca.
+guardarPalabras(){
+  const A=ArmadoInicial,b=A.b,act=A.palabrasActuales();
+  const marcadasAlergias=A.confirmadas.has("alergias")?b.alergias:act.alergias,libres=A.confirmadas.has("evitar")?b.evitar:act.libres;
+  const todas=[],vistas=new Set(),sumar=w=>{const k=normalizeSearchText(w);if(k&&!vistas.has(k)){vistas.add(k);todas.push(w)}};
+  // Primero lo que ya había y sigue valiendo (en su orden), después lo nuevo.
+  const quedan=new Set([...marcadasAlergias.flatMap(id=>A.PALABRAS_ALERGIA[id]||[]),...libres].map(w=>normalizeSearchText(w)));
+  for(const w of act.previas)if(quedan.has(normalizeSearchText(w)))sumar(w);
+  for(const id of marcadasAlergias)for(const w of A.PALABRAS_ALERGIA[id]||[])sumar(w);
+  for(const w of libres)sumar(w);
+  if(!todas.length&&!act.previas.length)return;
   const texto=todas.join(", ").slice(0,400);
-  localStorage.setItem(RECIPE_PREF_KEY,JSON.stringify({words:texto,enabled:true}));
+  if(!texto&&localStorage.getItem(RECIPE_PREF_KEY)===null)return;
+  localStorage.setItem(RECIPE_PREF_KEY,JSON.stringify({words:texto,enabled:texto?true:false}));
   const campo=document.getElementById("recipeAvoidWords"),ocultar=document.getElementById("recipeApplyAvoid");
   if(campo)campo.value=texto;
-  if(ocultar)ocultar.checked=true
+  if(ocultar)ocultar.checked=!!texto
 },
 PANTALLAS_DEL_PERFIL:["super","comidas","dias","cocina","estilo"],
 FILTROS_DIETA:["vegetariano","sin_carne_roja","sin_cerdo","sin_pescado"],
@@ -319,7 +343,7 @@ sinMovimiento(){
 },
 // Escribe todo, arma la semana (completa los huecos vacíos o rehace la semana; lo que ya había no se toca salvo que se pida) y avisa cada paso con `tildar(i)`.
 async armarLaSemana(tildar){
-  const A=ArmadoInicial,modo=A.modoSemana==="todo"?"todo":"vacios";
+  const A=ArmadoInicial,modo=A.b.modoSemana==="todo"?"todo":"vacios";
   let res=null;
   // 1. Lo de estación entra en las preferencias de Armame (v20.11): acá solo se mira qué temporada es.
   try{if(typeof Estacion!=="undefined")Estacion.temporada()}catch(e){}
@@ -426,7 +450,7 @@ ArmadoInicial.registrar({
   }
 });
 // Los súper (D-02): nombres en texto, sin logos. Lo que se guarda en el perfil es el código (sin tildes ni espacios).
-ArmadoInicial.CADENAS=[["coto","Coto"],["carrefour","Carrefour"],["dia","Día"],["jumbo","Jumbo"],["disco","Disco"],["vea","Vea"],["changomas","ChangoMás"],["la-anonima","La Anónima"],["otro","Otro o varios"]];
+ArmadoInicial.CADENAS=[...CADENAS_DATOS.cadenas.map(c=>[c.id,c.nombre]),["otro","Otro o varios"]];
 ArmadoInicial.registrar({
   id:"super",titulo:"¿En qué súper?",ayuda:"Es opcional. Si lo sabés, uso sus precios cuando los tenga.",opcional:true,
   pintar(caja,b){
@@ -624,7 +648,7 @@ ArmadoInicial.registrar({
     const f=ce("div","armado__chips");
     f.id="armadoEvitarChips";
     caja.append(f);
-    A.pintarOpcionesEvitar()
+    A.pintarOpcionesEvitar(f)
   },
   click(boton,b){
     const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
@@ -638,8 +662,8 @@ ArmadoInicial.registrar({
     return false
   }
 });
-ArmadoInicial.pintarOpcionesEvitar=function(){
-  const A=ArmadoInicial,f=document.getElementById("armadoEvitarChips");
+ArmadoInicial.pintarOpcionesEvitar=function(contenedor){
+  const A=ArmadoInicial,f=contenedor||document.getElementById("armadoEvitarChips");
   if(!f)return;
   const q=normalizeSearchText(String(A.busqueda||"").trim()),elegidos=A.b.evitar,todos=A.ingredientesFrecuentes();
   // Sin buscar: los 24 más usados (y lo ya elegido, aunque no esté entre ellos). Buscando: los que coinciden (hasta 24).
@@ -760,7 +784,7 @@ ArmadoInicial.registrar({
       const n=Number(campo.value.replace(/\./g,"").replace(",","."));
       b.presupuesto=campo.value.trim()===""?null:n;
       b.presupuestoAuto=false;
-      A.pintarZona()
+      A.repintarAqui("gastar")
     };
     campo.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();aceptar()}});
     campo.addEventListener("blur",aceptar);
@@ -794,6 +818,43 @@ ArmadoInicial.pintarResultado=function(){
     nota.textContent=dias!==null&&dias>14?"Precios de hace "+dias+" días: el total puede variar.":""
   }
 };
+// Qué tipo de comida (B-04): "Equilibrada", "Equilibrada con gustos" (viene marcada) o "Comida de casa". Se guarda en el perfil (equilibrada, con-gustos o casera).
+ArmadoInicial.ESTILOS_INFO=[["equilibrada","Equilibrada","La mitad del plato, verduras. Lo de siempre de la app."],["con-gustos","Equilibrada con gustos","Casi todo equilibrado y hasta 2 clásicos de casa por semana: milanesas, pizza, empanadas."],["casera","Comida de casa","Equilibrada y clásicos de casa, sin límite."]];
+ArmadoInicial.registrar({
+  id:"estilo",titulo:"¿Qué tipo de comida?",ayuda:"Podés cambiarlo cuando quieras en Más → Mi perfil.",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,A.ESTILOS_INFO.map(([id,nombre,ayuda])=>A.tarjetaOpcion(nombre,ayuda,b.estilo===id,"estilo:"+id)),"armado__opciones")
+  },
+  click(boton,b){
+    const [k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="estilo"||!ArmadoInicial.ESTILOS_INFO.some(e=>e[0]===v))return false;
+    b.estilo=v;
+    return "zona"
+  }
+});
+// ¿Completar los huecos o rehacer la semana? (Y-02): solo si se rehace el armado y la semana ya tiene comidas. No se borra nada sin esta respuesta.
+ArmadoInicial.semanaTieneComidas=function(){
+  try{
+    const plan=loadPlan(),ids=new Set(MisPlatos.loadSaved().map(x=>x.id));
+    return DAYS.some(([d])=>SLOTS.some(([s])=>ids.has((plan[d]||{})[s])))
+  }catch(e){return false}
+};
+ArmadoInicial.registrar({
+  id:"semana",titulo:"¿Completar los huecos o rehacer la semana?",ayuda:"No borro nada hasta que elijas.",
+  cuando:A=>A.rehacer&&A.semanaConComidas,
+  puede:b=>b.modoSemana==="vacios"||b.modoSemana==="todo",
+  pintar(caja,b){
+    const A=ArmadoInicial;
+    A.grupo(caja,null,[A.tarjetaOpcion("Completar los huecos","Lo que ya armaste queda como está.",b.modoSemana==="vacios","semana:vacios"),A.tarjetaOpcion("Rehacer la semana","Armo todo de nuevo con lo que contaste. Después lo podés deshacer.",b.modoSemana==="todo","semana:todo")],"armado__opciones")
+  },
+  click(boton,b){
+    const [k,v]=String(boton.dataset.opcion||"").split(":");
+    if(k!=="semana"||!["vacios","todo"].includes(v))return false;
+    b.modoSemana=v;
+    return "zona"
+  }
+});
 ArmadoInicial.registrar({
   id:"armando",titulo:"Armando tu semana",ayuda:"Un momento: estoy eligiendo las comidas y calculando la lista.",sinPie:true,sinAtras:true,
   pintar(caja){

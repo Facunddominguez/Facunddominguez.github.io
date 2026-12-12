@@ -11,7 +11,8 @@
 // Las escenas del armado se escriben igual para el "antes" y el "después": con el código de antes (la bienvenida de tarjetas) `ArmadoInicial` no existe y se ve lo que había.
 import { HOY } from './r6-escenas.mjs';
 export { HOY };
-export const SALIDAS = {};
+// Los ítems de herramientas (sin pantalla) muestran la salida del comando como <nombre>-antes.txt y <nombre>-despues.txt en docs/capturas-ronda-8/.
+export const SALIDAS = { 'Q-01': ['cadenas-q01'], 'Q-03': ['cadenas-q03'] };
 export const ANCHOS = {};
 const esperar = 'await new Promise(r => setTimeout(r, 250)); ';
 const armarSemana = 'openTab("semana"); await ArmameSemana.correr("todo"); ' + esperar;
@@ -59,4 +60,8 @@ export const ESCENAS = [
   { id: 'lista-tras-armado', items: ['L-03'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('listo') + 'if (typeof ArmadoInicial !== "undefined") { document.getElementById("armadoSiguiente").click() } ' + esperarMas },
   { id: 'semana-tras-armado', items: ['L-03'], estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('listo') + 'if (typeof ArmadoInicial !== "undefined") { document.getElementById("armadoSaltar").click() } ' + esperarMas },
   { id: 'selector-ideas', items: ['L-04'], oscuro: true, ir: HOY('2026-10-26') + 'openTab("semana"); abrirSelector("martes", "cena"); ' + esperarMas, medir: '.hoja' },
+  // Etapa 72 · Precios por cadena
+  { id: 'armado-super-elegido', items: ['Q-02'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('super') + 'if (typeof ArmadoInicial !== "undefined") { const b = document.querySelector("[data-opcion=\\"cadena:coto\\"]"); if (b) b.click() } ' + esperar },
+  { id: 'lista-precio-cadena', items: ['Q-02'], oscuro: true, ir: HOY('2026-11-12') + ponerPerfil({ cadena: 'coto' }) + 'openTab("semana"); await ArmameSemana.correr("todo"); ' + esperar + 'if (typeof Perfil !== "undefined") { const d = preciosDataset(); d.meta.cadenas = { Arroz: { coto: { GBA: [1111, 20, 5] } }, Fideos: { coto: { GBA: [1200, 20, 5] } }, Pollo: { coto: { GBA: [4000, 15, 4] } }, Huevo: { coto: { GBA: [150, 30, 5] } } }; d.res = new Map() } openTab("compras"); renderCompras(); ' + esperarMas },
+  { id: 'lista-sin-precio-cadena', items: ['Q-02'], oscuro: true, ir: HOY('2026-11-12') + ponerPerfil({ cadena: 'jumbo' }) + 'openTab("semana"); await ArmameSemana.correr("todo"); ' + esperar + 'openTab("compras"); renderCompras(); ' + esperarMas },
 ];

@@ -258,6 +258,13 @@ function precioAuto(nombre){
   const it=Precios.itemDe(nombre,d);
   if(!it)return null;
   const r=regionPrecios();
+  // Ronda 8 (Q-02): con un súper elegido en el armado y un precio de esa cadena en tu región, se usa ese (después de Mi precio, que gana siempre).
+  // (Las frutas y verduras que comprás en la verdulería no pasan por el súper.)
+  const cad=typeof Perfil!=="undefined"?Perfil.cadena():null,enVerduleria=(it.k==="frutas"||it.k==="verduras")&&dondeCompro()==="verduleria";
+  if(cad&&cad!=="otro"&&!enVerduleria){
+    const x=d.meta.cadenas&&d.meta.cadenas[it.n]&&d.meta.cadenas[it.n][cad]&&d.meta.cadenas[it.n][cad][r];
+    if(Array.isArray(x)&&x[0]>0&&Number.isFinite(x[0]))return {it,precio:x[0],region:r,fuente:"cadena",cadena:cad,rango:null,aprox:false}
+  }
   // Etapa 30: con "Verdulería" (por defecto), las frutas y verduras con precio de INDEC (de tu región o, si falta, de GBA) usan INDEC antes que SEPA (el supermercado es más caro).
   const verduleria=(it.k==="frutas"||it.k==="verduras")&&dondeCompro()==="verduleria";
   for(const [f,reg] of (verduleria?[["indec",r],["indec","GBA"],["sepa",r],["sepa","GBA"]]:[["sepa",r],["indec",r],["sepa","GBA"],["indec","GBA"]])){
@@ -345,7 +352,7 @@ function precioDe(nombre,q,unit){
   },nombre,q,unit);
   if(base===null)return null;
   return {
-    costo:base*p.precio,propio:false,fuente:fuentePrecios(p.region,p.fuente),origen:p.fuente,aprox:p.aprox,region:p.region,rangoCosto:p.rango?[base*p.rango[0],base*p.rango[1]]:null
+    costo:base*p.precio,propio:false,fuente:p.fuente==="cadena"?"precio en "+Perfil.nombreCadena(p.cadena)+" · "+p.region+" · "+fechaCortaPrecios((datosSepaPrecios(preciosDataset())||{}).fecha):fuentePrecios(p.region,p.fuente),origen:p.fuente,aprox:p.aprox,region:p.region,rangoCosto:p.rango?[base*p.rango[0],base*p.rango[1]]:null
   }
 }
 // Rango de precios de un ingrediente por unidad (para Comparar alternativas): lo más barato y lo típico (mediana) de Mi
@@ -1207,6 +1214,18 @@ function pintarPreciosCompras(p){
     f.textContent=p&&p.conPrecio>0?[fuentePrecios(undefined,"sepa").replace(" · mediana",""),antiguedadPrecios()].filter(Boolean).join(" · "):"";
     f.hidden=!f.textContent
   }
+  // Ronda 8 (Q-02): con un súper elegido y sin precios suyos en tu región, la Lista lo dice una sola vez.
+  const sc=document.getElementById("comprasSinCadena");
+  if(sc){
+    const cad=typeof Perfil!=="undefined"?Perfil.cadena():null,d=preciosDataset();
+    let hay=true;
+    if(cad&&cad!=="otro"&&d){
+      const r=regionPrecios(),todas=d.meta.cadenas||{};
+      hay=Object.values(todas).some(x=>x&&x[cad]&&Array.isArray(x[cad][r]))
+    }
+    sc.textContent=preciosActivos()&&cad&&cad!=="otro"&&!hay?"Todavía no hay precios de "+Perfil.nombreCadena(cad)+": usamos el promedio de tu zona.":"";
+    sc.hidden=!sc.textContent
+  }
   const v=document.getElementById("comprasPreciosViejos");
   if(v){
     v.textContent=preciosActivos()&&p&&p.conPrecio>0?avisoPreciosViejos():"";
@@ -1291,7 +1310,11 @@ function atribucionPrecios(){
     v.id="comprasPreciosViejos";
     v.setAttribute("role","status");
     v.hidden=true;
-    lista.after(f,v,a)
+    const sc=ce("p","screen__hint");
+    sc.id="comprasSinCadena";
+    sc.setAttribute("role","status");
+    sc.hidden=true;
+    lista.after(f,v,sc,a)
   }
   document.addEventListener("click",e=>{
     if(e.target.closest&&e.target.closest("[data-precios-aviso]"))go("preferencias")
