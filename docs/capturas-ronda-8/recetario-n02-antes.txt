@@ -1,0 +1,1 @@
+Con 100 recetas no había una validación al construir (ver B-01 en la Etapa 74).

@@ -185,6 +185,8 @@ sinNombrar(cantidades,pasos){
 },
 // ¿El paso usa horno, sartén, olla, microondas o freidora? (donde empieza la Cocción).
 usaCoccion(paso){
+  // Prender o precalentar el horno o la freidora es preparación: la Cocción empieza en el paso que cocina de verdad.
+  if(/^\s*(prend[eé]|precalent[aá]|calent[aá]|encend[eé])(?=\s)[^.]*\b(horno|freidora)\b[^.]*\.?\s*$/i.test(String(paso).split(/[.;]/)[0]+"."))return false;
   const m=Equipos.metodos(paso);
   return m.has("horno")||m.has("sarten")||m.has("olla")||/microondas|freidora|hornalla|fuego/.test(normalizeSearchText(paso))
 },

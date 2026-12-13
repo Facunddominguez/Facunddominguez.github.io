@@ -20945,6 +20945,7 @@ sinNombrar(cantidades,pasos){
   return cantidades.map((f,i)=>vistos.has(i)?null:f[0]).filter(Boolean)
 },
 usaCoccion(paso){
+  if(/^\s*(prend[eé]|precalent[aá]|calent[aá]|encend[eé])(?=\s)[^.]*\b(horno|freidora)\b[^.]*\.?\s*$/i.test(String(paso).split(/[.;]/)[0]+"."))return false;
   const m=Equipos.metodos(paso);
   return m.has("horno")||m.has("sarten")||m.has("olla")||/microondas|freidora|hornalla|fuego/.test(normalizeSearchText(paso))
 },
