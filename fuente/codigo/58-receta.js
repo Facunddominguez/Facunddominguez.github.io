@@ -173,10 +173,10 @@ lineaTiempos(idea,forma){
   if(d&&partes.length)partes.push(d);
   return partes.join(" · ")
 },
-// "Por porción: ≈ 520 kcal · 32 g de proteína (orientativo)", solo si todos los ingredientes tienen dato de nutrición y se pueden pasar a gramos; si no, "".
+// "Por porción: ≈ 520 kcal · 32 g de proteína (orientativo)", solo si todos los ingredientes tienen dato de nutrición y se pueden pasar a gramos (los básicos de alacena, como la sal o el comino, no cuentan); si no, "".
 lineaNutricion(cantidades){
   try{
-    const rows=cantidades.filter(f=>Array.isArray(f)&&f[0]).map(([name,quantity,unit])=>({name,quantity,unit}));
+    const rows=cantidades.filter(f=>Array.isArray(f)&&f[0]&&!(typeof esBasicoDeAlacena==="function"&&esBasicoDeAlacena(f[0]))).map(([name,quantity,unit])=>({name,quantity,unit}));
     if(!rows.length)return "";
     const r=recipeNutrition({rows,yield:1});
     if(r.missing.length||r.used.length!==rows.length)return "";

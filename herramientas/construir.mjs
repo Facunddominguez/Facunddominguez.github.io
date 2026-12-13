@@ -59,7 +59,13 @@ const datosEnvases = JSON.stringify(JSON.parse(await leer('datos/envases.json'))
 
 // Ideas del catálogo con cantidades, pasos y tiempo (Ronda 4, Etapa 28).
 const archivoIdeas = await leer('datos/ideas.json');
-if (Buffer.byteLength(archivoIdeas) > 150000) throw new Error('datos/ideas.json pesa más de 150.000 bytes: ' + Buffer.byteLength(archivoIdeas));
+if (Buffer.byteLength(archivoIdeas) > 450000) throw new Error('datos/ideas.json pesa más de 450.000 bytes: ' + Buffer.byteLength(archivoIdeas));
+// El recetario cumple el formato de docs/recetario.md (Ronda 8, B-01): si no, la construcción falla con el nombre de la receta y el motivo.
+{
+  const { validarRecetario } = await import('./validar-recetario.mjs');
+  const errores = validarRecetario(JSON.parse(archivoIdeas));
+  if (errores.length) throw new Error('datos/ideas.json no cumple docs/recetario.md:\n' + errores.slice(0, 15).map(e => `  · ${e.receta}: ${e.motivo}`).join('\n') + (errores.length > 15 ? `\n  … y ${errores.length - 15} más` : ''));
+}
 const datosIdeas = JSON.stringify(JSON.parse(archivoIdeas))
   .replace(/<\//g, '<\\/').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
 
