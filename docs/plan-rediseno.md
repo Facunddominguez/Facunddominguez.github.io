@@ -4065,3 +4065,5 @@ Las Etapas 66 a 70 se habían hecho en una cadena de ramas (`rediseno-8-etapa-66
 **Pruebas nuevas.** `r8e73_la_receta.js`: `R8-R-01` a `R8-R-05` (28 comprobaciones: chips por paso con la cantidad del hogar y sin confundir ingredientes parecidos, grupos Preparación y Cocción con su numeración, línea de nutrición con y sin datos, título corto y largo, línea de tiempos, chips de formas con la primera posible marcada, cambio de pasos, minutos y cantidades, la clave exacta, la forma elegida en la Lista, validación, respaldo con y sin la clave y restauración). Como las 100 ideas de hoy todavía no tienen `prep`, `coccion` ni `variantes` (los trae la Etapa 74), la prueba se los pone a una idea del catálogo en la página.
 
 **Capturas.** `receta-ficha`, `receta-variantes` (cocina sin horno) y `receta-variante-elegida`, en claro y oscuro.
+
+**Cierre de la Etapa 73.** Compuerta de la Etapa 73: 452 controles en verde. Batería completa con DejaVu: 1465/1465. Integrada en `rediseno-8` con `merge --no-ff`.
