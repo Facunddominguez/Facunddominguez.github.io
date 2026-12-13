@@ -28,14 +28,14 @@
     for (const i of ideas) {
       const c = i.cantidades;
       if (!i.corto || i.corto.length > 40 || i.corto.includes("+")) malas.push(i.text.slice(0, 40) + ": corto");
-      if (!Array.isArray(i.pasos) || i.pasos.length < 2 || i.pasos.length > 12 || i.pasos.some(p => typeof p !== "string" || p.length > 220 || !p)) malas.push(i.text.slice(0, 40) + ": pasos");
+      if (!Array.isArray(i.pasos) || i.pasos.length < (i.desayuno ? 2 : 4) || i.pasos.length > (i.desayuno ? 6 : 12) || i.pasos.some(p => typeof p !== "string" || p.length > 220 || !p)) malas.push(i.text.slice(0, 40) + ": pasos");
       if (!Number.isFinite(i.minutos) || i.minutos < 5 || i.minutos > 90) malas.push(i.text.slice(0, 40) + ": minutos");
       if (!Array.isArray(c) || c.length < 3 || c.some(f => !Array.isArray(f) || f.length !== 3 || typeof f[0] !== "string" || !(f[1] > 0) || !["g", "unidad", "ml", "cucharada", "cucharadita"].includes(f[2]))) { malas.push(i.text.slice(0, 40) + ": cantidades"); continue }
       let kcal = 0, prot = 0;
       for (const [n, q, u] of c) {
         const nut = nutritionFor(n), item = Precios.itemDe(n);
+        if (BASICOS(n)) continue; // Ronda 8: los básicos de alacena (comino, vinagre, especias…) están en las cantidades por los pasos, pero no entran en la Lista ni suman energía
         if (!nut && !item) sinNombre.push(i.text.slice(0, 30) + " → " + n);
-        if (BASICOS(n)) sinNombre.push(i.text.slice(0, 30) + " → " + n + " (básico de alacena)");
         const g = gramosDe(n, q, u);
         if (nut && g !== null) { kcal += nut.v[0] * g / 100; prot += nut.v[1] * g / 100 } else sinNombre.push(i.text.slice(0, 30) + " → " + n + " (sin gramos)");
       }

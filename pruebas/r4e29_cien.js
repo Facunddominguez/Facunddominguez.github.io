@@ -115,7 +115,7 @@
   ev(`Comidas.abrirComida("plato", ${JSON.stringify(idItem)})`); await espera(300);
   const pasosVisibles = doc().querySelectorAll("#comidaPasosLista li").length, ingredientes = doc().querySelectorAll("#comidaComponentes .comida-ingrediente").length;
   ok("R4-29-selector al elegir desayuno aparecen las ideas de desayuno; al elegir una queda en el plan como idea y su detalle muestra cantidades y de 2 a 4 pasos",
-    botones.length >= 1 && item.hay && item.esIdea && item.texto === textoIdea && pasosVisibles >= 2 && pasosVisibles <= 12 && ingredientes >= 3, JSON.stringify({ botones: botones.length, item, pasosVisibles, ingredientes }));
+    botones.length >= 1 && item.hay && item.esIdea && item.texto === textoIdea && pasosVisibles >= 2 && pasosVisibles <= 6 && ingredientes >= 3, JSON.stringify({ botones: botones.length, item, pasosVisibles, ingredientes }));
 
   if (marco) marco.remove();
   localStorage.clear();
