@@ -4354,3 +4354,9 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 /* Ronda 8 · Etapa 78: tarjetas de Mis comidas (U-09): nombre corto, minutos y costo, y el platito; 150 px de alto como máximo a 390 px */
 .comida-card{max-height:150px;overflow:hidden}
 .comida-card__nombre{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* Ronda 8 · Etapa 78: Recetas (U-08): una fila con el buscador y Filtrar; el orden va en ⋯ */
+.guardadas-oculto{display:none}
+#misplatos .menu-search{display:flex;gap:8px;align-items:center}
+#misplatos .menu-search input{flex:1 1 auto;min-width:0;min-height:44px}
+#misplatos .menu-search .button{flex:0 0 auto;margin:0;min-height:44px}
+#misplatos [data-clear-search][hidden]{display:none}

@@ -414,6 +414,9 @@ function renderSaved(){
       comidas.push(...orphansF.map(it=>comidaDesdeCopia(it,"Copia del plan: la receta original se borró.")))
     }
   }
+  // Ronda 8 (U-08): los filtros de la hoja (tiempo, equipo, tipo, momento, dificultad y despensa) valen también acá.
+  if(typeof Explorar!=="undefined"&&Explorar.activos()){const sin=comidas.length;const ok=comidas.filter(Explorar.cumpleComida);comidas.length=0;comidas.push(...ok);if(!ok.length&&sin&&hint)hint.textContent="Ninguna comida cumple los filtros. Tocá Filtrar → Borrar filtros."}
+  if(typeof Explorar!=="undefined")Explorar.pintarGuardadas();
   const nodes=[];
   if(storeError&&savedKind!=="platos")nodes.push(ce("p","screen__hint",storeError));
   if(comidas.length)nodes.push(...ordenarComidas(comidas).map(tarjetaComida));
