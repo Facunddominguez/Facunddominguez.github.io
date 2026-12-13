@@ -12,7 +12,7 @@
 import { HOY } from './r6-escenas.mjs';
 export { HOY };
 // Los ítems de herramientas (sin pantalla) muestran la salida del comando como <nombre>-antes.txt y <nombre>-despues.txt en docs/capturas-ronda-8/.
-export const SALIDAS = { 'Q-01': ['cadenas-q01'], 'Q-03': ['cadenas-q03'], 'B-01': ['recetario-b01'] };
+export const SALIDAS = { 'Q-01': ['cadenas-q01'], 'Q-03': ['cadenas-q03'], 'B-01': ['recetario-b01'], 'N-01': ['recetario-n01'], 'N-02': ['recetario-n02'] };
 export const ANCHOS = {};
 const esperar = 'await new Promise(r => setTimeout(r, 250)); ';
 const armarSemana = 'openTab("semana"); await ArmameSemana.correr("todo"); ' + esperar;
@@ -79,4 +79,8 @@ export const ESCENAS = [
   { id: 'recetario-casero-ficha', items: ['B-03'], oscuro: true, ir: HOY('2026-10-26') + 'data.menuCatalog.find(i => i.text.startsWith("Milanesa de pollo al horno")).estilo = "casero"; const _id = IdeasHoja.guardarIdea(data.menuCatalog.find(i => i.text.startsWith("Milanesa de pollo al horno")), "Día libre").item.id; openTab("miscomidas"); await new Promise(r => setTimeout(r, 250)); Comidas.abrirComida("plato", _id); ' + esperarMas },
   { id: 'armado-estilo', items: ['B-04'], oscuro: true, estado: 'vacio', ir: 'Bienvenida.abrirBienvenida(); ' + esperar + viejoPaso(3) + armadoHasta('estilo') },
   { id: 'semana-clasicos', items: ['B-05'], oscuro: true, ir: HOY('2026-10-26') + ponerPerfil({ estilo: 'con-gustos' }) + 'data.menuCatalog.forEach((i, k) => { if (k >= 20 && ideaIngredientes(i).length) i.estilo = "casero" }); ' + armarSemana },
+  // Etapa 75 · Recetario: platos nuevos
+  { id: 'receta-nueva', items: ['N-01', 'N-02', 'N-03'], oscuro: true, ir: HOY('2026-10-26') + 'const _i = data.menuCatalog.find(i => i.text.startsWith("Pollo al horno con calabaza y chauchas")); if (!_i) { openTab("miscomidas"); } else { const _id = IdeasHoja.guardarIdea(_i, "Día libre").item.id; openTab("miscomidas"); await new Promise(r => setTimeout(r, 250)); Comidas.abrirComida("plato", _id) } ' + esperarMas },
+  { id: 'receta-nueva-casera', items: ['N-01', 'N-03'], oscuro: true, ir: HOY('2026-10-26') + 'const _i = data.menuCatalog.find(i => i.text.startsWith("Milanesas de carne con puré de papas")); if (!_i) { openTab("miscomidas"); } else { const _id = IdeasHoja.guardarIdea(_i, "Día libre").item.id; openTab("miscomidas"); await new Promise(r => setTimeout(r, 250)); Comidas.abrirComida("plato", _id) } ' + esperarMas },
+  { id: 'selector-estacion', items: ['N-04'], oscuro: true, ir: HOY('2026-11-23') + 'openTab("semana"); abrirSelector("martes", "cena"); ' + esperarMas, medir: '.hoja' },
 ];
