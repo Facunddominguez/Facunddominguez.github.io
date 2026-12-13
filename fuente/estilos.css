@@ -4282,3 +4282,15 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .perfil-editor__titulo{margin:0 0 6px;font-weight:700;font-size:16px;color:var(--tinta)}
 .perfil-editor__acciones{display:grid;gap:4px}
 .perfil-enlace{margin:0 0 8px}
+/* Ronda 8 · Etapa 73: la receta (título largo, tiempos, formas de preparación, pasos en grupos con chips de ingredientes, nutrición) */
+.ficha-largo{margin:-6px 0 10px;color:var(--secundario);font-size:14px;line-height:1.4}
+.ficha-forma{margin:0 0 12px}
+.chips-forma{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chips-forma .chip-forma{min-height:44px}
+.chip-forma.is-apagado{opacity:.72}
+.ficha-nutricion{margin:8px 0 12px;color:var(--secundario);font-size:14px}
+#comida .comida-pasos-grupos .comida-pasos{margin:6px 0 12px}
+.ficha-subgrupo{margin:14px 0 2px;font-size:15px;font-weight:700;color:var(--tinta)}
+.paso-texto{display:block}
+.paso-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.paso-chip{display:inline-block;padding:3px 10px;border:1px solid var(--linea);border-radius:999px;background:var(--superficie);color:var(--tinta);font-size:13px;line-height:1.35}

@@ -154,7 +154,7 @@ var ArmameSemana=(function(){
   function filasDe(c,dia){
     let a=null;
     if(c.item)a=cantidadesDeComida("plato",c.item.id);
-    else if(c.idea&&Array.isArray(c.idea.cantidades))a={yield:1,rows:c.idea.cantidades.map(([name,quantity,unit])=>({name,quantity,unit}))};
+    else if(c.idea&&Array.isArray(c.idea.cantidades))a={yield:1,rows:Receta.cantidades(c.idea).map(([name,quantity,unit])=>({name,quantity,unit}))};
     else{
       const st=c.estado||IdeasHoja.ideaComoComida(c.idea,diaDeRutinaDe(dia)||"Día libre"),cant=cantidadesDePlatoArmado({state:st});
       if(cant.length)a={yield:1,rows:cant.map(x=>({name:x.name,quantity:x.q,unit:x.unit}))}

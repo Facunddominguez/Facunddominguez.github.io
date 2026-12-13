@@ -103,6 +103,9 @@ var IDEAS_DATOS=__DATOS_IDEAS__;
 // Etapa 29: las ideas de tipo "plato" que no están en el catálogo se agregan al final; las de tipo "desayuno" van a data.desayunoCatalog.
 data.desayunoCatalog=[];
 try{
+  // Ronda 8: campos opcionales del recetario (prep, coccion, porciones, equipos, dificultad, etiquetas, variantes, estilo, forma y fuente): una idea sin ellos anda como siempre.
+  const OPCIONALES=["prep","coccion","porciones","equipos","dificultad","etiquetas","variantes","estilo","forma","fuente"];
+  const conOpcionales=(destino,x)=>{for(const k of OPCIONALES)if(x[k]!==undefined)destino[k]=x[k];return destino};
   const porTexto=new Map(data.menuCatalog.map(x=>[x.text,x]));
   for(const x of (IDEAS_DATOS&&Array.isArray(IDEAS_DATOS.ideas)?IDEAS_DATOS.ideas:[])){
     if(!x||typeof x.text!=="string"||!Array.isArray(x.cantidades)||!Array.isArray(x.pasos))continue;
@@ -111,13 +114,15 @@ try{
       idea.corto=typeof x.corto==="string"?x.corto:idea.text;
       idea.cantidades=x.cantidades;
       idea.pasos=x.pasos;
-      idea.minutos=x.minutos
+      idea.minutos=x.minutos;
+      conOpcionales(idea,x)
     }else if(x.tipo==="plato"&&x.ingredientes&&typeof x.ingredientes==="object"){
       const nueva={text:x.text,tags:Array.isArray(x.tags)?x.tags:[],ingredientes:x.ingredientes,corto:typeof x.corto==="string"?x.corto:x.text,cantidades:x.cantidades,pasos:x.pasos,minutos:x.minutos};
+      conOpcionales(nueva,x);
       data.menuCatalog.push(nueva);
       porTexto.set(nueva.text,nueva)
     }else if(x.tipo==="desayuno"&&x.desayuno&&typeof x.desayuno==="object"){
-      data.desayunoCatalog.push({text:x.text,tipo:"desayuno",tags:Array.isArray(x.tags)?x.tags:[],desayuno:x.desayuno,corto:typeof x.corto==="string"?x.corto:x.text,cantidades:x.cantidades,pasos:x.pasos,minutos:x.minutos})
+      data.desayunoCatalog.push(conOpcionales({text:x.text,tipo:"desayuno",tags:Array.isArray(x.tags)?x.tags:[],desayuno:x.desayuno,corto:typeof x.corto==="string"?x.corto:x.text,cantidades:x.cantidades,pasos:x.pasos,minutos:x.minutos},x))
     }
   }
 }catch(e){
