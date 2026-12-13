@@ -26,8 +26,13 @@ if (!navegador) { console.error('No se encontró Chrome, Chromium ni Edge. Indic
 // La app se construye en una carpeta temporal con los precios congelados (pruebas/fixtures/precios-congelados.json):
 // así las pruebas no dependen de lo que traiga datos/precios.json el día que se corren (Etapa 25, Ronda 4).
 const PRECIOS_CONGELADOS = join(RAIZ, 'pruebas', 'fixtures', 'precios-congelados.json');
-const carpetaApp = await mkdtemp(join(tmpdir(), 'mpf-app-'));
-execFileSync(process.execPath, [join(RAIZ, 'herramientas', 'construir.mjs'), '--salida', carpetaApp, '--precios', PRECIOS_CONGELADOS], { stdio: 'pipe' });
+// Ronda 8 (Etapa 75): las pruebas viejas corren con el recetario de la v21.7.1 congelado (pruebas/fixtures/ideas-v21.7.1.json): con 300 recetas cambia lo que
+// eligen Armame y el selector con semilla fija o por posición. /index.html es esa app; /recetario.html es la app con el recetario de hoy, para las baterías nuevas
+// del recetario (opciones.recetario en R5H.abrir). En /datos/ideas.json se sirve el recetario congelado, que es lo que leen las pruebas viejas.
+const IDEAS_CONGELADAS = join(RAIZ, 'pruebas', 'fixtures', 'ideas-v21.7.1.json');
+const carpetaApp = await mkdtemp(join(tmpdir(), 'mpf-app-')), carpetaReal = await mkdtemp(join(tmpdir(), 'mpf-app-real-'));
+execFileSync(process.execPath, [join(RAIZ, 'herramientas', 'construir.mjs'), '--salida', carpetaApp, '--precios', PRECIOS_CONGELADOS, '--ideas', IDEAS_CONGELADAS, '--congelado'], { stdio: 'pipe' });
+execFileSync(process.execPath, [join(RAIZ, 'herramientas', 'construir.mjs'), '--salida', carpetaReal, '--precios', PRECIOS_CONGELADOS], { stdio: 'pipe' });
 
 // Servidor local: la app construida, los precios congelados, el resto del repositorio y las pruebas en /tests/.
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
@@ -36,7 +41,9 @@ const servidor = createServer((req, res) => {
   if (ruta.startsWith('/tests/')) ruta = '/pruebas/' + ruta.slice(7);
   let archivo = resolve(RAIZ, '.' + ruta);
   if (ruta === '/index.html' || ruta === '/' || ruta === '/sw.js') archivo = join(carpetaApp, ruta === '/sw.js' ? 'sw.js' : 'index.html');
+  else if (ruta === '/recetario.html') archivo = join(carpetaReal, 'index.html');
   else if (ruta === '/datos/precios.json') archivo = PRECIOS_CONGELADOS;
+  else if (ruta === '/datos/ideas.json') archivo = IDEAS_CONGELADAS;
   else if (archivo !== RAIZ && !archivo.startsWith(RAIZ + sep)) { res.writeHead(403); return res.end() }
   if (existsSync(archivo) && statSync(archivo).isDirectory()) archivo = join(archivo, 'index.html');
   if (!existsSync(archivo)) { res.writeHead(404); return res.end() }
@@ -57,7 +64,7 @@ const enviar = (method, params = {}, sessionId) => new Promise((res, rej) => { c
 
 let codigo = 1;
 const limite = setTimeout(() => { console.error('Las pruebas tardaron más de 45 minutos.'); terminar(3) }, 45 * 60 * 1000);
-async function terminar(c) { clearTimeout(limite); await rm(carpetaApp, { recursive: true, force: true }).catch(() => { }); try { await enviar('Browser.close') } catch (e) { } await espera(500); try { nav.kill() } catch (e) { } servidor.close(); await rm(perfil, { recursive: true, force: true }).catch(() => { }); process.exit(c) }
+async function terminar(c) { clearTimeout(limite); await rm(carpetaApp, { recursive: true, force: true }).catch(() => { }); await rm(carpetaReal, { recursive: true, force: true }).catch(() => { }); try { await enviar('Browser.close') } catch (e) { } await espera(500); try { nav.kill() } catch (e) { } servidor.close(); await rm(perfil, { recursive: true, force: true }).catch(() => { }); process.exit(c) }
 try {
   const { targetId } = await enviar('Target.createTarget', { url: 'about:blank' });
   const { sessionId: S } = await enviar('Target.attachToTarget', { targetId, flatten: true });
