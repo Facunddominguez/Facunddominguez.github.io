@@ -857,7 +857,20 @@ function abrirDiaSemana(dia){
   const prox=Semana.viendoProxima(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),porciones=Semana.loadPlanPortions(),lunes=prox?Semana.lunesSiguiente():Semana.semanaActual(),i=DAYS.findIndex(d=>d[0]===dia),f=new Date(lunes+"T12:00:00");
   f.setDate(f.getDate()+i);
   const caja=ce("div","semana-huecos semana-huecos--hoja");
-  caja.append(...["desayuno","almuerzo","merienda","cena"].map(slot=>{const id=plan[dia]&&plan[dia][slot];return crearHueco(dia,slot,id?byId.get(id):null,porciones)}));
+  // Ronda 8 (U-03): cada comida del día trae sus acciones a un toque: Cambiar, Lo comí (hoy) y Ver receta.
+  const esHoyDia=!prox&&dia===todayPlanDay();
+  caja.append(...["desayuno","almuerzo","merienda","cena"].map(slot=>{
+    const id=plan[dia]&&plan[dia][slot],it=id?byId.get(id):null,hueco=crearHueco(dia,slot,it,porciones);
+    if(!it)return hueco;
+    const grupo=ce("div","hueco-dia");
+    const acc=ce("div","hueco-dia__acciones"),pk=dia+"|"+slot;
+    const mk=(texto,clave,valor)=>{const b=ce("button","button button--secondary",texto);b.type="button";b.dataset[clave]=valor;b.setAttribute("aria-label",texto+": "+Semana.nombreDelHueco(dia,slot).toLowerCase());return b};
+    acc.append(mk("Cambiar","huecoCambiar",pk));
+    if(esHoyDia)acc.append(mk("Lo comí","planEaten",pk));
+    acc.append(mk("Ver receta","huecoReceta",it.id));
+    grupo.append(hueco,acc);
+    return grupo
+  }));
   hoja.abrir({titulo:Semana.planDayName(dia)+" "+f.getDate()+(!prox&&dia===todayPlanDay()?" · hoy":""),contenido:[caja],botones:[],foco:false})
 }
 // La semana del plan es la de su último cambio (el historial guarda la hora en UTC; se pasa a la fecha local).
@@ -888,8 +901,10 @@ function renderPlan(){
     const circulo=ce("span","semana-fila__dia");
     circulo.append(ce("span","semana-dia-chip__letra",label.charAt(0)),ce("span","semana-dia-chip__num",String(f.getDate())));
     const textos=ce("span","semana-fila__comidas"),grupos=new Set(),resumen=[];
-    for(const slot of ["almuerzo","cena"]){
+    // Ronda 8 (U-01): cada comida planificada lleva su nombre (Desayuno, Almuerzo, Merienda, Cena) en una línea chica antes del plato. El almuerzo y la cena se ven siempre.
+    for(const slot of ["desayuno","almuerzo","merienda","cena"]){
       const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
+      if(!it&&slot!=="almuerzo"&&slot!=="cena")continue;
       let txt="",clase="semana-fila__"+slot;
       if(it)txt=nombreCortoDeComida(it);
       else{
@@ -898,8 +913,8 @@ function renderPlan(){
         if(afuera){txt=afuera;clase+=" is-afuera"}
         else{txt=(typeof Comensales!=="undefined"&&Comensales.nadieEn(key,slot))?"Nadie come en casa":(typeof Perfil!=="undefined"&&Perfil.sinPlanificar(key,slot))?"Sin planificar":"Sin elegir";clase+=" is-vacio"+(txt==="Sin planificar"?" is-sinplan":"")}
       }
-      const l=ce("span",clase,txt);
-      textos.append(l);
+      const l=ce("span",clase,txt),momento=ce("span","semana-fila__momento",Semana.planSlotName(slot));
+      textos.append(momento,l);
       if(it){
         let sobra="";
         try{sobra=SemanaAjustes.textoSobra(key,slot,plan)}catch(e){}
@@ -911,9 +926,14 @@ function renderPlan(){
       const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
       if(it)try{const w=Platito.pesos(it);for(const [g] of Platito.GRUPOS)if(w[g]>0)grupos.add(g)}catch(e){}
     }
-    const puntos=ce("span","semana-fila__puntos");
-    puntos.setAttribute("aria-hidden","true");
-    for(const [g] of Platito.GRUPOS)if(grupos.has(g))puntos.append(ce("span","punto-g punto-g--"+g));
+    // Ronda 8 (U-01): los puntos de colores se reemplazan por el platito chico del día, con su texto para lectores de pantalla.
+    const puntos=ce("span","semana-fila__puntos"),pesosDia={verdura:0,proteina:0,almidon:0,fruta:0};
+    for(const slot of SLOTS.map(x=>x[0])){
+      const id=plan[key]&&plan[key][slot],it=id?byId.get(id):null;
+      if(it)try{const w=Platito.pesos(it);for(const g in pesosDia)pesosDia[g]+=w[g]||0}catch(e){}
+    }
+    const sumaDia=Object.values(pesosDia).reduce((t,x)=>t+x,0);
+    if(sumaDia>0){for(const g in pesosDia)pesosDia[g]/=sumaDia;try{const t=document.createElement("template");t.innerHTML=Platito.svg(null,32,pesosDia);puntos.append(t.content.firstChild)}catch(e){}}
     b.setAttribute("aria-label",label+" "+f.getDate()+(key===hoy?" (hoy)":"")+". "+resumen.join(". ")+". Tocá para ver el día: "+n+" de 4 comidas");
     b.append(circulo,textos,puntos);
     // Un hueco marcado "Afuera" también cuenta como resuelto para el día completo (la cuenta "N de 4" sigue siendo de comidas).

@@ -48,12 +48,12 @@
     cargar({ ...MARCA, ...PRES(90000) }); await abrir(ancho); await armarYIr();
     doc().querySelectorAll("#comprasList details").forEach(d => d.open = true); await espera(150);
     const f = [...doc().querySelectorAll("#comprasList .shop-item")].filter(r => r.getClientRects().length);
-    const chicas = f.filter(r => { const c = r.querySelector("input").getBoundingClientRect(); return Math.abs(c.width - 26) > 0.5 || Math.abs(c.height - 26) > 0.5 });
+    const chicas = f.filter(r => { const c = r.querySelector("input").getBoundingClientRect(); return Math.abs(c.width - 44) > 0.5 || Math.abs(c.height - 44) > 0.5 });
     const bajas = f.filter(r => r.getBoundingClientRect().height < 47.5);
-    const botones = f.filter(r => { const b = r.querySelector(".shop-item__ficha"); if (!b) return false; const x = b.getBoundingClientRect(); return x.width < 43.5 || x.height < 43.5 });
+    const botones = f.filter(r => { const b = r.querySelector(".shop-item__ficha"); if (!b) return true; const x = b.getBoundingClientRect(); return x.width < 20 || x.height < 18 });
     medidas[ancho] = { filas: f.length, chicas: chicas.length, bajas: bajas.length, botones: botones.length };
   }
-  ok("R4-26-casilla a 390 y a 320 px todas las casillas miden 26×26 px (R7-L-03), todas las filas 48 px o más y los botones ⓘ 44×44",
+  ok("R4-26-casilla a 390 y a 320 px todas las casillas miden 44×44 px (Ronda 8, U-04: antes 26×26; el casillero tiene 26 px de caja y 9 px de margen tocable), todas las filas 48 px o más y cada nombre (que abre la ficha, sin ⓘ) está a la vista",
     Object.values(medidas).every(m => m.filas >= 15 && !m.chicas && !m.bajas && !m.botones), JSON.stringify(medidas));
 
   // R4-26-cantidades: los quesos en gramos (nada en "unidades") y las tortillas por paquete.

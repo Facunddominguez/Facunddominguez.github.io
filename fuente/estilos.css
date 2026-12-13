@@ -4317,3 +4317,20 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .explorar-dia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .explorar-dia__nombre{flex:0 0 92px;font-weight:700}
 .explorar-dia .filter-chip,.explorar-filtros .filter-chip{min-height:44px}
+/* Ronda 8 · Etapa 77: Semana (U-01) */
+.semana-fila__momento{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:var(--secundario);letter-spacing:.02em}
+.semana-fila__comidas .semana-fila__momento:first-child{margin-top:0}
+.semana-fila__puntos{width:36px;justify-content:center}
+.semana-fila__puntos .platito{display:block}
+/* Ronda 8 · Etapa 77: el día de la Semana con sus acciones (U-03) */
+.hueco-dia{display:grid;gap:6px;margin:0 0 10px}
+.hueco-dia__acciones{display:flex;flex-wrap:wrap;gap:8px}
+.hueco-dia__acciones .button{flex:1 1 0;min-width:0;margin:0;min-height:44px}
+/* Ronda 8 · Etapa 77: Lista (U-04): el nombre abre la ficha (sin ⓘ) y el casillero marca con 44 px */
+#comprasList .shop-item__ficha.shop-item__titulo{flex:none;width:auto;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:none;justify-self:start;text-align:left;font:inherit;font-weight:600;font-size:16px;line-height:1.25;color:var(--tinta);cursor:pointer;overflow-wrap:anywhere}
+#comprasList .is-done .shop-item__ficha.shop-item__titulo{text-decoration:line-through;color:var(--secundario)}
+#comprasList .shop-item input[type="checkbox"]{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer}
+#comprasList .shop-item input[type="checkbox"]::before{content:"";position:absolute;inset:9px;border:2px solid var(--tinta);border-radius:6px;background:var(--superficie)}
+#comprasList .shop-item input[type="checkbox"]:checked::before{background:var(--accion);border-color:var(--accion)}
+#comprasList .shop-item input[type="checkbox"]:checked::after{content:"";position:absolute;left:17px;top:11px;width:8px;height:15px;border:solid var(--on-accion);border-width:0 3px 3px 0;transform:rotate(45deg)}
+#comprasList .shop-item input[type="checkbox"]:focus-visible{outline:3px solid var(--foco);outline-offset:-3px;border-radius:8px}

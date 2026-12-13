@@ -313,7 +313,16 @@ shoppingRow(x,i,checked,detail){
   const extra=x.precioTxt?(imp?imp[1]:x.precioTxt):"",cant=[k>0?base.slice(k+2):"",extra.replace(/[\s·]+$/,"")].filter(Boolean).join(" · ");
   // Los separadores (": " y " · ") van en spans ocultos para la vista pero presentes en el texto: lo que se copia, se lee con un lector de pantalla
   // y miran las pruebas sigue siendo "Papa: 1,2 kg · ≈ $1.555".
-  lab.append(ce("span","shop-item__titulo",k>0?base.slice(0,k):base));
+  // Ronda 8 (U-04): sale el ⓘ de cada renglón; tocar el nombre abre la misma información (nutrientes, fuente y precio). El casillero sigue marcando.
+  const titulo=ce("button","shop-item__ficha shop-item__titulo",k>0?base.slice(0,k):base);
+  titulo.type="button";
+  titulo.dataset.fichaIngrediente=x.name;
+  titulo.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
+  titulo.addEventListener("click",ev=>{
+    ev.preventDefault();ev.stopPropagation();
+    Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
+  });
+  lab.append(titulo);
   if(k>0)lab.append(ce("span","sr-only",": "));
   if(cant)lab.append(ce("span","shop-item__cantidad",cant));
   if(x.precioTxt&&k>0)lab.append(ce("span","sr-only",extra.replace(/[\s·]+$/,"")?" ":" · "));
@@ -326,20 +335,12 @@ shoppingRow(x,i,checked,detail){
   cb.dataset.shopKey=x.key;
   cb.id="shopItem_"+i;
   lab.htmlFor=cb.id;
-  const info=ce("button","shop-item__ficha","ⓘ");
-  info.type="button";
-  info.dataset.fichaIngrediente=x.name;
-  info.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
-  info.addEventListener("click",ev=>{
-    ev.preventDefault();ev.stopPropagation();
-    Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
-  });
   // El texto ya tacha por su label; el espacio libre de la fila (márgenes y huecos) lo hace este toque.
   row.addEventListener("click",ev=>{
     if(ev.target===cb||ev.target.closest("label,button,a"))return;
     cb.click()
   });
-  row.append(cb,lab,info);
+  row.append(cb,lab);
   if(detail)row.append(ce("span","shop-item__detail",Ingredientes.textoLegible(detail)));
   return row
 },
@@ -606,7 +607,7 @@ function renderCompras(){
       volver.setAttribute("aria-label","Volver a la lista: "+nombre);
       volver.title="Volver a la lista";
       if(x.suggestion)fila.title=x.suggestion.text;
-      fila.insertBefore(volver,fila.querySelector(".shop-item__ficha"));
+      fila.append(volver);
       g.append(fila)
     }
     nodes.push(g)
