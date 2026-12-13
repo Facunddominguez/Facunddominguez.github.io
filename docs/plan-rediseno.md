@@ -4028,6 +4028,10 @@ Arranque: rama `rediseno-8` desde `main` (v21.7.1), plan y lista de control agre
 
 **Pruebas nuevas.** `r8e71_mi_perfil.js`: `R8-Y-01` a `R8-Y-03` (18 comprobaciones).
 
+**Cierre (compuerta de la 72, que cubre la 71).** Capturas del antes y del después de Y-01 a Y-03 (`perfil-lista`, `perfil-editando`, `perfil-rehacer`, `preferencias-enlace`, en claro y oscuro). La primera pasada de la compuerta falló en 3 controles por cambios deliberados de las Etapas 71 y 72, que se adaptan sin bajar ninguna cantidad de pruebas: `r6e53_orden.js` (R6-O-04: Más pasa de 8 a 9 botones por "Mi perfil"; no se quitó ninguno), `r7e57_navegacion.js` (R7-N-02: las entradas de Más son 9 y la tercera es "Mi perfil") y `tamano-construccion.mjs` (R4-25-tamano: el tope de `precios.json` pasa de 80.000 a 100.000 bytes, el que ya puso la Etapa 72 en `construir.mjs`; el de `index.html` no cambia en esta etapa).
+
+**Pendiente para Facundo.** El tope de `precios.json` de 100.000 bytes es una decisión de la Etapa 72 que las reglas de la Ronda 8 no nombran (solo nombran el de `index.html`). Opción 2: dejar `precios.json` en 80.000 y guardar los precios por cadena en un archivo aparte (`datos/precios-cadenas.json`).
+
 ### Etapa 72 · Precios por cadena (v22.7.0, rama `rediseno-8-etapa-71-mi-perfil`, validada con la 71)
 
 **Plan corto.** Archivos: `datos/cadenas.json` (los 8 súper y cómo se llaman sus banderas, sin logos), `herramientas/actualizar-precios.mjs` (`leerSepa` y `leerPreciosClaros` suman la mediana por cadena; `componer` la guarda en el campo opcional `cadenas`; `validar` la controla; tope del archivo de 60.000 a 90.000 bytes), `herramientas/construir.mjs` (incrusta y valida `cadenas.json`; tope de `precios.json` de 80.000 a 100.000 bytes), `fuente/codigo/54-perfil.js` (`CADENAS_DATOS`, `Perfil.nombreCadena`), `fuente/codigo/43-precios.js` (`precioAuto` usa el precio de la cadena y la Lista avisa si no hay), `pruebas/r8e72_cadenas.mjs` (Node, sin red, con ZIP de SEPA simulados) y `pruebas/r8e72_cadenas.js`. Sin claves nuevas.

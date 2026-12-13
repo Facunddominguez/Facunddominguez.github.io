@@ -1,4 +1,4 @@
-// Etapa 25 (Ronda 4), R4-25-tamano: la construcción falla si index.html pasa 1.200.000 bytes o 340.000 con gzip, y si precios.json pasa 80.000.
+// Etapa 25 (Ronda 4), R4-25-tamano: la construcción falla si index.html pasa 1.200.000 bytes o 340.000 con gzip, y si precios.json pasa 100.000 (80.000 hasta la Etapa 71; la Etapa 72 suma los precios por cadena).
 // Sin red. Uso: node pruebas/tamano-construccion.mjs (lo corre la compuerta como control R4-25-tamano).
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync, statSync } from 'node:fs';
@@ -20,11 +20,11 @@ try {
   ok('R4-25-tamano falla si index.html pesa más que el tope con gzip', gz.status !== 0 && /con gzip/.test(gz.stderr), (gz.stderr || '').split('\n').find(l => /Error/.test(l)) || '');
   const subir = construir(['--tope-html', '99999999', '--tope-gzip', '99999999']);
   const fuente = readFileSync(join(RAIZ, 'herramientas/construir.mjs'), 'utf8');
-  ok('R4-25-tamano los topes de las pruebas solo pueden bajar, no subir, y los de la herramienta son los del plan', subir.status === 0 && /Math\.min\(1200000/.test(fuente) && /Math\.min\(340000/.test(fuente) && /> 80000/.test(fuente));
+  ok('R4-25-tamano los topes de las pruebas solo pueden bajar, no subir, y los de la herramienta son los del plan', subir.status === 0 && /Math\.min\(1200000/.test(fuente) && /Math\.min\(340000/.test(fuente) && /> 100000/.test(fuente));
   const grande = join(dir, 'precios-grande.json'), real = JSON.parse(readFileSync(join(RAIZ, 'datos/precios.json'), 'utf8'));
-  real.relleno = 'x'.repeat(81000); writeFileSync(grande, JSON.stringify(real));
+  real.relleno = 'x'.repeat(101000); writeFileSync(grande, JSON.stringify(real));
   const g = construir(['--precios', grande]);
-  ok('R4-25-tamano falla si precios.json pasa 80.000 bytes', g.status !== 0 && /precios\.json pesa más de 80\.000/.test(g.stderr), (g.stderr || '').split('\n').find(l => /Error/.test(l)) || '');
-  ok('R4-25-tamano datos/precios.json de hoy está por debajo de 80.000 bytes', statSync(join(RAIZ, 'datos/precios.json')).size < 80000);
+  ok('R4-25-tamano falla si precios.json pasa 100.000 bytes', g.status !== 0 && /precios\.json pesa más de 100\.000/.test(g.stderr), (g.stderr || '').split('\n').find(l => /Error/.test(l)) || '');
+  ok('R4-25-tamano datos/precios.json de hoy está por debajo de 100.000 bytes', statSync(join(RAIZ, 'datos/precios.json')).size < 100000);
 } finally { rmSync(dir, { recursive: true, force: true }) }
 process.exit(fallas ? 1 : 0);
