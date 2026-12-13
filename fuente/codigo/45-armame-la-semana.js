@@ -519,7 +519,7 @@ var ArmameSemana=(function(){
   const listaY=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
   // Primera línea: "Listo: 28 comidas armadas · ≈ $X la semana." y, si hay presupuesto, si entra o cuánto se pasa y qué pesa más.
   function lineaDe(res){
-    const clasicos=Receta.textoClasicos(res.asignadas.filter(a=>a.cand&&a.cand.casero).length);
+    const clasicos=Receta.textoClasicos((res.asignadas||[]).filter(a=>a.cand&&a.cand.casero).length);
     let t="Listo: "+res.llenos+(res.llenos===1?" comida armada":" comidas armadas")+(res.costo?" · "+(res.sinEstimar?"al menos ":"")+"≈ "+pesosAviso(res.costo)+" la semana":"")+(clasicos?" · "+clasicos:"")+".";
     if(res.presupuesto&&res.costo){
       if(res.pasado){

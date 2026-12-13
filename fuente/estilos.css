@@ -4294,3 +4294,4 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .paso-texto{display:block}
 .paso-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .paso-chip{display:inline-block;padding:3px 10px;border:1px solid var(--linea);border-radius:999px;background:var(--superficie);color:var(--tinta);font-size:13px;line-height:1.35}
+.ficha-forma[hidden],.chips-forma[hidden],.ficha-largo[hidden],.ficha-nutricion[hidden]{display:none}
