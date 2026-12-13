@@ -410,9 +410,11 @@ function comidaTipoDeComida(type){
   [type]||"Comida"
 }
 function comidaDesdePlato(item){
+  let minutosIdea=0;
+  try{const idea=IdeasHoja.ideaDeComida(item);if(idea)minutosIdea=Receta.minutos(idea)||0}catch(e){}
   const c=item.cooked||0,componentes=[...new Set(Semana.extractIngredients(item).map(x=>String(x).trim()).filter(Boolean))];
   return {
-    tipo:"plato",origen:"plato",id:item.id,nombre:nombreCortoDeComida(item),minutos:0,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):"",Receta.esCasero(Receta.ideaDe(item))?"Clásico de casa":""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
+    tipo:"plato",origen:"plato",id:item.id,nombre:nombreCortoDeComida(item),minutos:minutosIdea,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):"",Receta.esCasero(Receta.ideaDe(item))?"Clásico de casa":""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
   }
 }
 // Una copia del plan (plato con recipeSourceId) cuya receta ya no está: se muestra como receta, con aviso.
