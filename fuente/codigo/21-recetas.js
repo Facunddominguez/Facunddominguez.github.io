@@ -396,7 +396,7 @@ function recipePantryScore(entry,own,amounts,pantry,stock){
 }
 // Una idea del catálogo cuenta como disponible lo que tenés marcado en la despensa o con cantidad suficiente en las existencias.
 function ideaPantryScore(entry,pantry,stock){
-  const filas=((entry.item&&entry.item.cantidades)||[]).filter(f=>Array.isArray(f)&&f[0]);
+  const filas=((entry.item&&entry.item.cantidades)||[]).filter(f=>Array.isArray(f)&&f[0]&&!esBasicoDeAlacena(f[0]));
   if(!filas.length)return {known:false,have:0,total:0,complete:false,missing:[],unknown:[]};
   let have=0;
   const faltan=[];
@@ -552,6 +552,7 @@ function renderRecipeCatalog(){
     if(entry.minutes)partes.push(""+entry.minutes+" min");
     if(precio)partes.push("≈ $"+Math.round(precio).toLocaleString("es-AR"));
     if(entry.kind==="propia")partes.push("Mi receta");
+    if(entry.kind==="idea"&&Receta.esCasero(entry.item))partes.push("Clásico de casa");
     if(recommend){
       const score=scores.get(entry.kind+":"+entry.key);
       partes.push(score&&score.known?(score.complete?"✓ Tenés todo":score.have+" de "+score.total+" ingredientes"):"Sin ingredientes para comparar");
