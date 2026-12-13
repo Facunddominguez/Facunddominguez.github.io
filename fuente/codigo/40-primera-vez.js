@@ -73,5 +73,5 @@ abrirBienvenida(){
 };
 var BIENVENIDA_KEY="miPlatoFacil_bienvenida_v1";
 document.addEventListener("click",e=>{
-  if(e.target.closest&&e.target.closest("[data-ver-bienvenida]"))Bienvenida.abrirBienvenida()
+  if(e.target.closest&&e.target.closest("[data-ver-bienvenida]"))ArmadoInicial.abrir({rehacer:true})
 });

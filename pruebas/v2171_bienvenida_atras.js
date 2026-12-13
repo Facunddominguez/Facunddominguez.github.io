@@ -11,7 +11,7 @@
   const b = atras().getBoundingClientRect();
   ok("V2171-atras en 'Tu semana está lista' aparece '← Atrás', arriba a la izquierda y de 44 px de alto", H.visible(atras()) && norm(atras().textContent) === "← Atrás" && b.height >= 44 && b.left < 120 && b.top < 120, JSON.stringify([b.left, b.top, b.height]));
   const orden = H.ordenArmado(), previa = orden[orden.indexOf("armando") - 1];
-  ev('ArmadoInicial.b.estilo = "casera"');
+  ev('ArmadoInicial.b.estilo = "casera"; ArmadoInicial.confirmadas.add("estilo")');
   await tocar(atras(), 250);
   ok("V2171-atras 'Atrás' vuelve a la última pregunta (la anterior a 'Armando tu semana')", H.pantallaArmado() === previa, H.pantallaArmado() + " ≠ " + previa);
   ok("V2171-atras 'Atrás' desde el final deja el almacenamiento como estaba antes de armar (nada escrito)", H.claves().length === 0, H.claves().join());

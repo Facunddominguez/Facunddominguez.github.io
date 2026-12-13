@@ -40,7 +40,11 @@ pantryMarkedMatcher(){
       for(const alias of PANTRY_ALIASES[id]||[])names.add(ingredientKey(alias))
     }else{
       const k=ingredientKey(id);
-      if(k)names.add(k)
+      if(k){
+        names.add(k);
+        // Ronda 8 (P-01): lo que se marca en el armado ("Leche", "Harina"…) también vale para sus variantes en las recetas ("Leche descremada", "Harina de trigo").
+        for(const a of BASICOS_ALIAS[k]||[])names.add(ingredientKey(a))
+      }
     }
   }
   return {
@@ -105,6 +109,8 @@ function loadPantry(){
 function pantryById(id){
   return PANTRY.find(p=>p[0]===id)
 }
+// Ronda 8 (P-01): variantes de los básicos que se marcan en el armado y no están en "Lo básico" (la clave es ingredientKey del nombre marcado).
+const BASICOS_ALIAS={leche:["leche descremada","leche entera","leche en polvo"],harina:["harina de trigo","harina de trigo integral","harina 000","harina 0000"],aceite:["aceite de oliva","aceite de girasol"],"atun en lata":["atun","atún en lata"],cebolla:["cebolla morada"],limon:["limón","jugo de limón"],manteca:["margarina"],azucar:["azúcar"]};
 // Limpia las marcas de "Lo básico". Los ingredientes agregados a mano se quitan desde su propia lista.
 const PANTRY_ALIASES={
   pollo:["pollo"],carne:["carne"],pescado:["pescado","atun","merluza","salmon","sardina","caballa"],huevo:["huevo","huevos"],queso:["queso","quesos"],yogur:["yogur"],lentejas:["lenteja","lentejas"],garbanzos:["garbanzo","garbanzos"],porotos:["poroto","porotos"],arvejas:["arveja","arvejas"],arroz:["arroz"],fideos:["fideo","fideos","pasta","pastas"],papa:["papa","papas"],batata:["batata","batatas"],pan:["pan"],maiz:["maiz"],quinoa:["quinoa"],tomate:["tomate","tomates"],hojas:["lechuga","rucula","espinaca","hojas verdes"],zanahoria:["zanahoria","zanahorias"],calabaza:["calabaza","zapallo"],brocoli:["brocoli"],palta:["palta"],zapallito:["zapallito","zapallitos"]

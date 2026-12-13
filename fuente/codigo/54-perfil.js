@@ -7,6 +7,8 @@
 // las 4 comidas, los 7 días, todos los equipos y solo recetas equilibradas.
 // Parte 55: los archivos se unen en orden según su número, que define el orden de arranque.
 var PERFIL_KEY="miPlatoFacil_perfil_v1";
+// Los súper del armado (datos/cadenas.json, incrustado al construir): [{id, nombre}]. Sin logos.
+var CADENAS_DATOS=__DATOS_CADENAS__;
 var Perfil={
 COMIDAS:["desayuno","almuerzo","merienda","cena"],
 DIAS:["lunes","martes","miercoles","jueves","viernes","sabado","domingo"],
@@ -58,6 +60,19 @@ planifica(dia,slot){
   const p=Perfil.leer();
   return !p||(p.comidas.includes(slot)&&p.dias.includes(dia))
 },
+// ¿Un hueco vacío está "Sin planificar" (su comida o su día no se planifican)? Se puede llenar a mano igual.
+sinPlanificar(dia,slot){
+  return !Perfil.planifica(dia,slot)
+},
+// Cuántas comidas se planifican por semana (28 sin perfil).
+cuantasPlanifica(){
+  const p=Perfil.leer();
+  return p?p.comidas.length*p.dias.length:28
+},
+dobles(){
+  const p=Perfil.leer();
+  return !!p&&p.dobles
+},
 // Los equipos de la cocina: sin perfil, todos.
 equipos(){
   const p=Perfil.leer();
@@ -71,5 +86,11 @@ estilo(){
 cadena(){
   const p=Perfil.leer();
   return p?p.cadena:null
+},
+// El nombre visible de un súper ("coto" → "Coto"); "otro" → "Otro o varios"; null si no se conoce.
+nombreCadena(id){
+  if(id==="otro")return "Otro o varios";
+  const c=CADENAS_DATOS.cadenas.find(x=>x.id===id);
+  return c?c.nombre:null
 }
 };

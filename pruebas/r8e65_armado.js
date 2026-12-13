@@ -30,7 +30,8 @@
     if (css(pie, "position") !== "fixed" || Math.abs(pie.getBoundingClientRect().bottom - doc().documentElement.clientHeight) > 1) hallazgos.push(id + ": el botón de abajo no está fijo");
     if (!(pr.width >= vw * 0.85) || pr.height < 48) hallazgos.push(id + ": el botón principal no es ancho (" + Math.round(pr.width) + "x" + Math.round(pr.height) + ")");
     const sec = H.botonSecundario(), opcional = ev(`!!ArmadoInicial.mapa[${JSON.stringify(id)}].opcional`);
-    if (opcional && !(visible(sec) && norm(sec.textContent) === "Saltar por ahora")) hallazgos.push(id + ": opcional sin 'Saltar por ahora'");
+    const principalSalta = ev(`!!ArmadoInicial.mapa[${JSON.stringify(id)}].conPrincipalQueSalta`);
+    if (opcional && !(principalSalta ? norm(sig.textContent) === "Saltar por ahora" : visible(sec) && norm(sec.textContent) === "Saltar por ahora")) hallazgos.push(id + ": opcional sin 'Saltar por ahora'");
     if (!opcional && id !== "hola" && visible(sec) && /Saltar/.test(sec.textContent)) hallazgos.push(id + ": obligatoria con 'Saltar'");
     const chicos = qa("#armadoCuerpo .armado__zona button").filter(visible).filter(b => b.getBoundingClientRect().height < 47.5);
     if (chicos.length) hallazgos.push(id + ": opciones de menos de 48 px (" + chicos.length + ")");
@@ -57,7 +58,7 @@
   await H.toque(H.atrasArmado(), 250);
   const volvio = H.claves();
   ok("R8-M-02 '← Atrás' desde 'Tu semana está lista' devuelve el almacenamiento a como estaba antes de armar (no queda nada escrito) y conserva lo elegido",
-    H.pantallaArmado() === orden2[ant] && volvio.length === 0 && ev("ArmadoInicial.b.estilo") === "equilibrada" && ev("ArmadoInicial.confirmadas.size") >= 1, volvio.join() + " · " + H.pantallaArmado());
+    H.pantallaArmado() === orden2[ant] && volvio.length === 0 && ev("ArmadoInicial.b.estilo") === "con-gustos" && ev("ArmadoInicial.confirmadas.size") >= 1, volvio.join() + " · " + H.pantallaArmado());
   await H.completarArmado();
   ok("R8-M-02 volver a avanzar escribe de nuevo todo junto", H.claves().includes(PERFIL) && H.claves().includes("miPlatoFacil_plan"));
 

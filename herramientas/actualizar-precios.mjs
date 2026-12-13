@@ -8,7 +8,7 @@
 //   deja datos/precios.json como estaba: se conserva el último archivo.
 // - Sin dependencias: requiere Node 18 o superior. El lector del .xls es mínimo y solo sirve para este archivo.
 import { readFile, writeFile, rename, mkdtemp, mkdir, rm } from 'node:fs/promises';
-import { existsSync, createReadStream, createWriteStream, openSync, closeSync, readSync, fstatSync } from 'node:fs';
+import { existsSync, readFileSync, createReadStream, createWriteStream, openSync, closeSync, readSync, fstatSync } from 'node:fs';
 import { createInflateRaw } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { Readable, Transform } from 'node:stream';
@@ -208,6 +208,27 @@ export function validar(d, { catalogo, mapa = null, hoy = new Date().toISOString
       if (it.p && it.p[r] > 0 && (v / it.p[r] > 2 || v / it.p[r] < 0.5)) e.push(`"${n}": SEPA en ${r} fuera de 0,5 a 2 veces INDEC`);
     }
   }
+  // Precio por cadena (opcional): un archivo sin este campo sigue siendo válido.
+  if (d.cadenas !== undefined) {
+    const ids = new Set(cadenasConocidas().map(c => c.id)), porN = new Map(d.items.map(i => [i.n, i]));
+    if (!d.cadenas || typeof d.cadenas !== 'object' || Array.isArray(d.cadenas)) e.push('cadenas debe ser un objeto');
+    else for (const [n, porCad] of Object.entries(d.cadenas)) {
+      const it = porN.get(n);
+      if (!it) { e.push(`cadenas: "${n}" no es un ingrediente del archivo`); continue }
+      if (!porCad || typeof porCad !== 'object' || Array.isArray(porCad) || !Object.keys(porCad).length) { e.push(`cadenas: "${n}" sin cadenas`); continue }
+      for (const [cad, regs] of Object.entries(porCad)) {
+        if (!ids.has(cad)) { e.push(`cadenas: "${n}" tiene una cadena desconocida (${cad})`); continue }
+        if (!regs || typeof regs !== 'object' || Array.isArray(regs) || !Object.keys(regs).length) { e.push(`cadenas: "${n}" · ${cad} sin regiones`); continue }
+        for (const [r, x] of Object.entries(regs)) {
+          if (!REGIONES.includes(r) || !d.regiones.includes(r)) { e.push(`cadenas: "${n}" · ${cad} tiene una región inválida (${r})`); continue }
+          if (!Array.isArray(x) || x.length !== 3 || !x.every(Number.isFinite) || !(x[0] > 0) || x[0] >= 1e7) { e.push(`cadenas: "${n}" · ${cad} · ${r} tiene que ser [precio, observaciones, sucursales]`); continue }
+          if (!(x[1] >= CADENA_MIN_OBS) || !(x[2] >= CADENA_MIN_SUCURSALES)) e.push(`cadenas: "${n}" · ${cad} · ${r} con menos de ${CADENA_MIN_OBS} observaciones o ${CADENA_MIN_SUCURSALES} sucursales`);
+          const ref = (it.s && it.s[r]) || (it.p && it.p[r]);
+          if (ref > 0 && (x[0] / ref > 2.5 || x[0] / ref < 0.4)) e.push(`cadenas: "${n}" · ${cad} · ${r} fuera de 0,4 a 2,5 veces el precio de la región`);
+        }
+      }
+    }
+  }
   if (d.items.some(i => i.s)) {
     const s = d.sepa || {};
     if (!txt(s.nombre, 300) || !txt(s.atribucion, 400) || !txt(s.nota, 600) || s.licencia !== 'CC BY 4.0') e.push('sepa sin nombre, atribución, nota o licencia CC BY 4.0');
@@ -257,7 +278,9 @@ const SEPA_LICENCIA = 'https://creativecommons.org/licenses/by/4.0/deed.es';
 const SEPA_MAX_ZIP = 600 * 1024 * 1024;
 const SEPA_MAX_CSV = 3 * 1024 * 1024 * 1024;
 const SEPA_MAX_OBS = 200000;
-export const SEPA_MIN_OBS = 10, SEPA_MIN_COMERCIOS = 3, MAX_BYTES_JSON = 60000;
+export const SEPA_MIN_OBS = 10, SEPA_MIN_COMERCIOS = 3, MAX_BYTES_JSON = 90000;
+// Precio por cadena (Ronda 8, Etapa 72): por región, una cadena entra con al menos 10 observaciones en 3 sucursales o más.
+export const CADENA_MIN_OBS = 10, CADENA_MIN_SUCURSALES = 3;
 const MASA = { kg: 1, kgm: 1, kgr: 1, 'kg.': 1, kgs: 1, g: 0.001, gr: 0.001, grm: 0.001, 'gr.': 0.001, grs: 0.001, gs: 0.001 };
 const VOLUMEN = { l: 1, lt: 1, ltr: 1, 'lt.': 1, lts: 1, 'l.': 1, ml: 0.001, 'ml.': 0.001, cm3: 0.001, cc: 0.001, 'cc.': 0.001 };
 const CUENTA = new Set(['uni', 'ud', 'un', 'un.', 'uni.', 'unidad', 'ea', 'u', 'unid', 'unid.', 'ud.', 'cu']);
@@ -410,6 +433,58 @@ function estadistica(v) {
   const q = f => { const i = (v.length - 1) * f, lo = Math.floor(i), hi = Math.ceil(i); return v[lo] + (v[hi] - v[lo]) * (i - lo) };
   return { med: q(0.5), p25: q(0.25), p75: q(0.75) };
 }
+// ---------- Cadenas (Ronda 8, Etapa 72) ----------
+// datos/cadenas.json traduce las banderas de SEPA (o de Precios Claros) a los nombres de los súper del armado.
+export function leerCadenas(texto) {
+  const d = JSON.parse(texto);
+  if (!d || d.version !== 1 || !Array.isArray(d.cadenas) || !d.cadenas.length) throw new Error('datos/cadenas.json no tiene la forma esperada');
+  const ids = new Set();
+  for (const c of d.cadenas) {
+    if (!c || !/^[a-z0-9-]{1,30}$/.test(c.id || '') || ids.has(c.id) || typeof c.nombre !== 'string' || !c.nombre.trim() || !Array.isArray(c.banderas) || !c.banderas.length || c.banderas.some(b => typeof b !== 'string' || !b.trim() || b !== sinTildes(b).toLowerCase())) throw new Error('datos/cadenas.json: cadena inválida ' + JSON.stringify(c && c.id));
+    ids.add(c.id);
+  }
+  return d.cadenas;
+}
+let CADENAS_CACHE = null;
+export function cadenasConocidas() {
+  if (!CADENAS_CACHE) CADENAS_CACHE = leerCadenas(readFileSync(fileURLToPath(new URL('datos/cadenas.json', RAIZ)), 'utf8'));
+  return CADENAS_CACHE;
+}
+// El id de la cadena a la que corresponde el nombre de una bandera ("COTO CICSA" → "coto"), o null. Las frases se buscan como palabras enteras.
+export function cadenaDeBandera(nombre, cadenas = cadenasConocidas()) {
+  const t = ' ' + sinTildes(String(nombre || '')).toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim() + ' ';
+  if (t.trim() === '') return null;
+  let mejor = null, largo = 0;
+  for (const c of cadenas) for (const b of c.banderas) if (t.includes(' ' + b + ' ') && b.length > largo) { mejor = c.id; largo = b.length }
+  return mejor;
+}
+// Junta lo observado de una cadena en una región: { med, n, suc } o null si no llega a 10 observaciones en 3 sucursales.
+function resumenCadena(a, medRegion) {
+  const v = a.v.filter(x => x >= medRegion / 3 && x <= medRegion * 3);
+  if (v.length < CADENA_MIN_OBS || a.suc.size < CADENA_MIN_SUCURSALES) return null;
+  return { med: estadistica(v.slice()).med, n: a.vistos, suc: a.suc.size };
+}
+function sumarCadena(mapa, n, reg, cadena, valor, sucursal) {
+  let porReg = mapa.get(n); if (!porReg) mapa.set(n, porReg = new Map());
+  let porCad = porReg.get(reg); if (!porCad) porReg.set(reg, porCad = new Map());
+  let a = porCad.get(cadena); if (!a) porCad.set(cadena, a = { v: [], vistos: 0, suc: new Set() });
+  a.vistos++; a.suc.add(sucursal);
+  if (a.v.length < 20000) a.v.push(valor);
+}
+// De lo acumulado por ingrediente, región y cadena a Map(ingrediente → Map(cadena → Map(región → {med, n, suc}))), con el piso de observaciones y sucursales.
+function cadenasDeAcumulado(acum, medRegionDe) {
+  const out = new Map();
+  for (const [n, porReg] of acum) for (const [reg, porCad] of porReg) {
+    const medReg = medRegionDe(n, reg); if (!(medReg > 0)) continue;
+    for (const [cad, a] of porCad) {
+      const r = resumenCadena(a, medReg); if (!r) continue;
+      let m = out.get(n); if (!m) out.set(n, m = new Map());
+      let mc = m.get(cad); if (!mc) m.set(cad, mc = new Map());
+      mc.set(reg, r);
+    }
+  }
+  return out;
+}
 // Lee el ZIP de SEPA (zip de zips) y devuelve { fecha, items: Map(nombre → Map(región → {med, p25, p75, n, com})), cuentas }.
 export async function leerSepa(archivo, mapa) {
   const fd = openSync(archivo, 'r'), tam = fstatSync(fd).size;
@@ -426,6 +501,7 @@ export async function leerSepa(archivo, mapa) {
     if (externo.length > 200) throw new Error('El ZIP de SEPA trae demasiados comercios');
     const { reglas, indice } = compilarReglas(mapa);
     const acum = new Map(reglas.map(r => [r.n, new Map()]));
+    const acumCad = new Map(); // ingrediente → región → cadena → observaciones (Etapa 72)
     const cuentas = { filas: 0, validas: 0, sinCampos: 0, sinPrecio: 0, tamano: 0, sinRegion: 0, comercios: 0, sucursales: 0, zips: 0, pocos: [] };
     for (const ez of externo) {
       const dir = directorioZip((o, l) => leer(ez.datos + o, l), ez.csize);
@@ -433,6 +509,12 @@ export async function leerSepa(archivo, mapa) {
       const suc = csv('sucursales.csv'), prod = csv('productos.csv');
       if (!suc || !prod) continue;
       cuentas.zips++; cuentas.comercios++;
+      // La bandera de cada sucursal: comercio.csv trae el nombre de cada bandera (id_comercio|id_bandera|…|comercio_bandera_nombre|…).
+      const banderas = new Map(), com = csv('comercio.csv');
+      if (com) for await (const l of lineasCsv(flujoEntrada(archivo, ez.datos, com))) {
+        const c = l.split('|');
+        if (c.length >= 5 && /^\d/.test(c[0])) banderas.set(c[0].trim() + '|' + c[1].trim(), c[4].trim());
+      }
       const regionDeSuc = new Map();
       for await (const l of lineasCsv(flujoEntrada(archivo, ez.datos, suc))) {
         const c = l.split('|');
@@ -460,6 +542,8 @@ export async function leerSepa(archivo, mapa) {
           const m = acum.get(r.n);
           let a = m.get(reg); if (!a) m.set(reg, a = { v: [], vistos: 0, sem: 12345, com: new Set() });
           a.com.add(c[0].trim() + '|' + c[1].trim()); a.vistos++; cuentas.validas++;
+          const cadena = cadenaDeBandera(banderas.get(c[0].trim() + '|' + c[1].trim()));
+          if (cadena) sumarCadena(acumCad, r.n, reg, cadena, p, c[0].trim() + '|' + c[1].trim() + '|' + c[2].trim());
           if (a.v.length < SEPA_MAX_OBS) a.v.push(p);
           else { a.sem = (a.sem * 1103515245 + 12345) & 0x7fffffff; const j = a.sem % a.vistos; if (j < SEPA_MAX_OBS) a.v[j] = p }
         }
@@ -478,7 +562,9 @@ export async function leerSepa(archivo, mapa) {
       }
       if (out.size) items.set(n, out);
     }
-    return { fecha, items, cuentas };
+    // Lo mismo por cadena, contra la mediana de la región (sin las observaciones fuera de 1/3 a 3 veces).
+    const cadenas = cadenasDeAcumulado(acumCad, (n, reg) => { const a = acum.get(n) && acum.get(n).get(reg); return a && a.v.length ? estadistica(a.v.slice()).med : 0 });
+    return { fecha, items, cadenas, cuentas };
   } finally { closeSync(fd) }
 }
 // Pedidos al portal de datos (Etapa 45, R6-P-02): el 17/11 y el 24/11 el paquete respondió "HTTP 403" desde los servidores de GitHub.
@@ -587,7 +673,7 @@ export async function sucursalesPorRegion(opciones = {}) {
         const prov = String(s.provincia || '').trim();
         const regProv = reg === 'GBA' ? (PC_PROVINCIAS_GBA.has(prov) ? 'GBA' : null) : (prov === 'AR-B' ? 'Pampeana' : PROVINCIA_REGION[prov] || null);
         if (prov && regProv !== reg) continue;
-        vistas.set(id, { id, comercio: id.split('-')[0] });
+        vistas.set(id, { id, comercio: id.split('-')[0], bandera: String(s.banderaDescripcion || s.bandera || s.banderaNombre || '') });
         if (vistas.size >= PC_MAX_SUC) break;
       }
       await (opciones.pausa || pcPausa)(PC_PAUSA);
@@ -609,6 +695,8 @@ export async function leerPreciosClaros(mapa, { hoy, fetchFn = fetch, pausa = pc
   cuentas.comercios = comerciosTodos.size;
   const { reglas } = compilarReglas(mapa);
   const acum = new Map(reglas.map(r => [r.n, new Map()]));
+  const acumCad = new Map(), banderaDe = new Map();
+  for (const r of regs) for (const s of suc[r]) if (s.bandera) banderaDe.set(s.id, s.bandera);
   const tareas = [];
   for (const r of reglas) for (const reg of regs) tareas.push([r, reg]);
   let hechas = 0;
@@ -645,6 +733,8 @@ export async function leerPreciosClaros(mapa, { hoy, fetchFn = fetch, pausa = pc
         const v = precio / c.tam;
         const m = acum.get(r.n); let a = m.get(reg); if (!a) m.set(reg, a = { v: [], vistos: 0, com: new Set() });
         a.v.push(v); a.vistos++; a.com.add(com); cuentas.validas++;
+        const cadena = cadenaDeBandera(banderaDe.get(id));
+        if (cadena) sumarCadena(acumCad, r.n, reg, cadena, v, id);
       }
     }
     hechas++;
@@ -669,7 +759,8 @@ export async function leerPreciosClaros(mapa, { hoy, fetchFn = fetch, pausa = pc
     if (out.size) items.set(n, out);
   }
   if (!cuentas.validas) throw new Error(`Precios Claros: ningún precio válido (${cuentas.pedidos} pedidos, errores ${JSON.stringify(cuentas.errores)})`);
-  return { fecha: hoy || new Date().toISOString().slice(0, 10), items, cuentas, recurso: 'Precios Claros (consulta por producto)' };
+  const cadenas = cadenasDeAcumulado(acumCad, (n, reg) => { const a = acum.get(n) && acum.get(n).get(reg); return a && a.v.length ? estadistica(a.v.slice()).med : 0 });
+  return { fecha: hoy || new Date().toISOString().slice(0, 10), items, cadenas, cuentas, recurso: 'Precios Claros (consulta por producto)' };
 }
 
 // ---------- Composición ----------
@@ -742,6 +833,23 @@ export function componer({ previo, indec, sepa, mapa, hoy, excepciones = [] }) {
     avisos.push(`Descartado por plausibilidad: ${x.n} ${x.reg} ${x.precio}`);
   }
   for (const o of todos) if ((o.p && o.p.GBA > 0) || (o.s && o.s.GBA > 0)) items.push(o);
+  // Precio por cadena (Etapa 72): { ingrediente: { cadena: { región: [precio, observaciones, sucursales] } } }. Solo de ingredientes y regiones que se publican,
+  // y a menos de 0,4 a 2,5 veces el precio de la región (si no, es un dato raro de esa cadena y no se publica).
+  const cadenas = {};
+  const deSepa = sepa && sepa.cadenas ? sepa.cadenas : null;
+  const previoCad = !sepa && previo && previo.cadenas ? previo.cadenas : null;
+  for (const o of items) {
+    const m = mapa.items.find(x => x.n === o.n), porCad = {};
+    if (deSepa && deSepa.get(o.n)) {
+      for (const [cad, regs] of deSepa.get(o.n)) for (const [reg, e] of regs) {
+        const ref = (o.s && o.s[reg]) || (o.p && o.p[reg]);
+        const v = redondeoPrecio(e.med, m.b);
+        if (!(ref > 0) || !(v > 0) || v / ref > 2.5 || v / ref < 0.4) continue;
+        (porCad[cad] || (porCad[cad] = {}))[reg] = [v, e.n, e.suc];
+      }
+    } else if (previoCad && previoCad[o.n]) Object.assign(porCad, previoCad[o.n]);
+    if (Object.keys(porCad).length) cadenas[o.n] = porCad;
+  }
   if (conSepaAntes >= 8 && saltos / conSepaAntes > 0.25) throw new Error(`Más de un cuarto de los precios de SEPA saltó contra la semana anterior (${saltos} de ${conSepaAntes}): probablemente cambió el formato`);
   const datos = { version: 1, revisado: hoy, mes: base.mes, fuente: base.fuente, regiones: REGIONES };
   const sp = sepa ? { fecha: sepa.fecha, recurso: sepa.recurso, productos: sepa.cuentas.filas, sucursales: sepa.cuentas.sucursales, comercios: sepa.cuentas.comercios } : (previo && previo.sepa);
@@ -753,8 +861,27 @@ export function componer({ previo, indec, sepa, mapa, hoy, excepciones = [] }) {
     fecha: sp.fecha, recurso: sp.recurso, productos: sp.productos, sucursales: sp.sucursales, comercios: sp.comercios,
   };
   datos.items = items;
+  if (Object.keys(cadenas).length) datos.cadenas = cadenas;
   // Categoría y unidad base de los ingredientes del mapa SIN precio (los que tienen precio la traen en 'k'): la app estima los que no tienen precio con la mediana de su categoría (Etapa 20).
   datos.categorias = Object.fromEntries(mapa.items.filter(m => m.cat && !items.some(i => i.n === m.n)).map(m => [m.n, [m.cat, m.b]]));
+  // Si con las cadenas el archivo pasa el tope de tamaño, se sacan primero las que tienen menos observaciones.
+  if (datos.cadenas) {
+    const bytes = () => Buffer.byteLength(JSON.stringify(datos));
+    if (bytes() > MAX_BYTES_JSON - 1000) {
+      const todas = [];
+      for (const [n, porCad] of Object.entries(datos.cadenas)) for (const [c, regs] of Object.entries(porCad)) for (const [r, x] of Object.entries(regs)) todas.push([x[1], n, c, r]);
+      todas.sort((a, b) => a[0] - b[0]);
+      let quitadas = 0;
+      for (const [, n, c, r] of todas) {
+        if (bytes() <= MAX_BYTES_JSON - 1000) break;
+        delete datos.cadenas[n][c][r]; quitadas++;
+        if (!Object.keys(datos.cadenas[n][c]).length) delete datos.cadenas[n][c];
+        if (!Object.keys(datos.cadenas[n]).length) delete datos.cadenas[n];
+      }
+      if (!Object.keys(datos.cadenas).length) delete datos.cadenas;
+      avisos.push(`Precios por cadena: se sacaron ${quitadas} para que el archivo no pase de ${MAX_BYTES_JSON} bytes`);
+    }
+  }
   return { datos, avisos };
 }
 export function coberturaAmbito(d, mapa) {

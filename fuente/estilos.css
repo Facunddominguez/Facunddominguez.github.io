@@ -4192,6 +4192,7 @@ body,[data-theme="dark"] body{background:var(--papel)}
 
 /* Ronda 8 · Etapa 65: el armado inicial (docs/diseno-ronda-8.md). Pantalla completa: sin encabezado ni pestañas, barra de avance arriba y el botón principal fijo abajo. */
 body.armando .app-header,body.armando .section-nav,body.armando .bottom-nav{display:none!important}
+body.armando{padding-bottom:0}
 body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado{display:flex;flex-direction:column;box-sizing:border-box;min-height:100dvh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .armado__barra{position:sticky;top:0;z-index:30;height:4px;margin-top:10px;border-radius:2px;overflow:hidden;background:var(--linea)}
@@ -4215,3 +4216,69 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__pie .button{width:100%;min-height:52px}
 .armado__pie .button--primary{min-height:54px;font-size:17px}
 @media(prefers-reduced-motion:reduce){.armado__barra span{transition:none}}
+/* Etapa 66: opciones del armado (chips, tarjetas y contadores). Lo elegido va con tinte suave y borde de tomate, nunca lleno. */
+.armado__grupo{display:grid;gap:10px}
+.armado__grupo-titulo{margin:6px 0 0;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;color:var(--tinta)}
+.armado__chips{display:flex;flex-wrap:wrap;gap:10px}
+.armado__chip{min-height:48px;padding:10px 18px;border:1.5px solid var(--linea);border-radius:24px;background:var(--superficie);color:var(--tinta);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+.armado__chip[aria-pressed="true"],.armado__opcion[aria-pressed="true"],.armado__opcion[aria-checked="true"]{border-color:var(--accion);background:var(--accion-suave);color:var(--tinta)}
+.armado__opciones{display:grid;gap:10px}
+.armado__opcion{display:grid;gap:2px;min-height:64px;padding:12px 16px;border:1.5px solid var(--linea);border-radius:18px;background:var(--superficie);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.armado__opcion-titulo{font-size:17px;font-weight:700}
+.armado__opcion-ayuda{color:var(--secundario);font-size:14px;line-height:1.35}
+.armado__contador{display:grid;grid-template-columns:1fr auto 44px auto;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--superficie);box-shadow:0 2px 14px var(--sombra)}
+.armado__contador-nombre{font-size:18px;font-weight:700;color:var(--tinta)}
+.armado__contador-n{min-width:44px;text-align:center;font-family:var(--serif);font-weight:700;font-size:28px;color:var(--tinta)}
+.armado__paso-boton{width:48px;height:48px;border:1.5px solid var(--tinta);border-radius:50%;background:transparent;color:var(--tinta);font:inherit;font-size:26px;line-height:1;cursor:pointer}
+.armado__paso-boton:disabled{opacity:.4;cursor:default}
+.armado__porciones{margin:4px 0 0;font-family:var(--serif);font-weight:700;font-size:21px;color:var(--tinta)}
+/* Etapa 67: aviso de la pantalla y comidas sin planificar (se ven en gris y se pueden llenar a mano). */
+.armado__aviso{margin:0;color:var(--on-nota)}
+.hueco__plato.is-sinplan,.semana-fila__comidas .is-sinplan,.today-row__plate.is-sinplan{color:var(--secundario);font-style:italic}
+/* Etapa 68: buscador de ingredientes del armado. */
+.armado__buscador{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--linea);border-radius:14px;background:var(--superficie);color:var(--tinta);font:inherit;font-size:16px;box-sizing:border-box}
+.armado__buscador:focus{outline:2px solid var(--foco);outline-offset:2px}
+.recipe-catalog-card.is-apagado{opacity:.72}
+/* Etapa 69: lo que hay en casa y cuánto querés gastar. */
+.armado__filtros{margin-bottom:2px}
+.armado__monto-caja{display:grid;justify-items:center;gap:2px;padding:6px 0 2px}
+.armado__monto{min-height:64px;padding:4px 18px;border:0;border-bottom:2px dashed var(--linea);background:transparent;color:var(--tinta);font-family:var(--serif);font-weight:700;font-size:52px;line-height:1.05;letter-spacing:-1px;cursor:pointer}
+.armado__monto-campo{width:100%;min-height:64px;padding:4px 12px;border:1.5px solid var(--accion);border-radius:14px;background:var(--superficie);color:var(--tinta);font-family:var(--serif);font-weight:700;font-size:40px;text-align:center;box-sizing:border-box}
+.armado__por-semana{margin:0}
+.armado__deslizador{width:100%;min-height:48px;margin-top:8px;accent-color:var(--accion)}
+.armado__resultado{display:grid;gap:4px}
+.armado__resultado-linea{margin:0;font-size:17px;color:var(--tinta)}
+/* Etapa 70: Armando tu semana (renglones que se tildan) y Tu semana está lista (costo, barra y comidas por día). */
+.armado__pasos{display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.armado__paso{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--secundario);font-size:18px}
+.armado__tilde{display:grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--linea);border-radius:50%;color:transparent}
+.armado__tilde .ico{width:16px;height:16px}
+.armado__paso.is-hecho{color:var(--tinta)}
+.armado__paso.is-hecho .armado__tilde{border-color:var(--accion);color:var(--accion-texto);background:var(--accion-suave);animation:armadoTildar 220ms ease-out}
+@keyframes armadoTildar{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.armado__paso.is-hecho .armado__tilde{animation:none}}
+.armado__costo{display:grid;gap:8px}
+.armado__barra-costo{height:10px;border-radius:5px;background:var(--hundido);overflow:hidden}
+.armado__barra-costo span{display:block;height:100%;width:var(--uso,0%);border-radius:5px;background:var(--accion)}
+.armado__barra-costo span.es-pasado{background:var(--peligro)}
+.armado__diferencia{margin:0;color:var(--tinta);font-weight:650}
+.armado__dias{display:grid;gap:6px}
+.armado__dia{display:grid;gap:2px}
+.armado__comida{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--linea)}
+.armado__comida-texto{display:grid;gap:1px;min-width:0}
+.armado__comida-slot{color:var(--secundario);font-size:13px;font-weight:650;letter-spacing:.3px;text-transform:uppercase}
+.armado__comida-nombre{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.2;color:var(--tinta)}
+.armado__comida-detalle{color:var(--secundario);font-size:14px}
+.armado__cambiar{min-height:44px;padding:8px 14px}
+/* Etapa 71: Mi perfil. */
+.perfil-secciones{display:grid;gap:12px;margin:8px 0 12px}
+.perfil-seccion{padding:14px 16px;border-radius:18px;background:var(--superficie);box-shadow:0 2px 14px var(--sombra)}
+.perfil-seccion.is-editando{border:1.5px solid var(--accion)}
+.perfil-seccion__cabeza{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.perfil-seccion__titulo{margin:0;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;color:var(--tinta)}
+.perfil-seccion__resumen{margin:2px 0 0;color:var(--secundario);font-size:15px;line-height:1.35}
+.perfil-seccion__cambiar{min-height:44px;padding:8px 14px}
+.perfil-editor{display:grid;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linea)}
+.perfil-editor__titulo{margin:0 0 6px;font-weight:700;font-size:16px;color:var(--tinta)}
+.perfil-editor__acciones{display:grid;gap:4px}
+.perfil-enlace{margin:0 0 8px}

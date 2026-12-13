@@ -176,11 +176,15 @@ const hoja=(()=>{
   caja.append(titulo,cuerpo,acciones,estado);
   fondo.append(caja);
   document.body.append(fondo);
-  let volver=null;
+  let volver=null,alCerrar=null;
   function cerrar(){
     if(fondo.hidden)return;
     fondo.hidden=true;
     document.body.classList.remove("con-hoja");
+    // Ronda 8: quien abrió la hoja puede pedir que le avisen al cerrarla (por ejemplo, "Tu semana está lista" actualiza el total después de "Cambiar").
+    const aviso=alCerrar;
+    alCerrar=null;
+    if(aviso)try{aviso()}catch(e){}
     if(volver&&volver.focus&&document.contains(volver))volver.focus({
       preventScroll:true
     });
@@ -225,7 +229,7 @@ const hoja=(()=>{
     if(e.key==="Escape"&&!fondo.hidden)cerrar()
   });
   return {
-    abrir,cerrar,abierta:()=>!fondo.hidden,elemento:caja,estado
+    abrir,cerrar,abierta:()=>!fondo.hidden,elemento:caja,estado,avisarAlCerrar:f=>{alCerrar=f}
   }
 })();
 // Guardar con nombre: la hoja sugiere uno ("Merluza con papa y tomate", o el de la idea) que se puede cambiar.

@@ -252,7 +252,7 @@ function recipeCatalogEntries(menu,own,query,mineOnly){
 }
 const RECIPE_PREF_KEY="miPlatoFacil_recipePreferences_v1";
 function recipeAvoidTerms(){
-  return [...new Set(document.getElementById("recipeAvoidWords").value.split(",").map(x=>normalizeSearchText(x)).filter(x=>x.length>=2))].slice(0,30)
+  return [...new Set(document.getElementById("recipeAvoidWords").value.split(",").map(x=>normalizeSearchText(x)).filter(x=>x.length>=2))].slice(0,60)
 }
 function recipeAvoidMatch(entry,own,amounts,terms){
   let text=entry.title;
@@ -459,6 +459,10 @@ function metodosDeEntrada(entry,own){
     const r=own[entry.key];
     if(r)text+=" "+r.steps.join(" ")+" "+(r.tags||[]).join(" ")+" "+(r.notes||"")
   }
+  return metodosDeTexto(text)
+}
+// Los métodos de cocción que aparecen en un texto: "horno", "sarten", "olla" o "sin-coccion" (Ronda 8: también lo usa Equipos para saber qué necesita una receta).
+function metodosDeTexto(text){
   const t=normalizeSearchText(text),m=new Set();
   if(/\bhorn(o|e)|gratin/.test(t))m.add("horno");
   if(/sarten|plancha|saltea|\bdora|\bfrei|\bfrit|freir|rehog|grill/.test(t))m.add("sarten");
@@ -553,6 +557,10 @@ function renderRecipeCatalog(){
       partes.push(score&&score.known?(score.complete?"✓ Tenés todo":score.have+" de "+score.total+" ingredientes"):"Sin ingredientes para comparar");
       if(score&&score.faltan&&score.faltan.length&&score.faltan.length<=3)partes.push("Te falta: "+score.faltan.join(", "))
     }
+    // Ronda 8 (K-02): una idea que no se puede hacer con tu cocina se ve apagada y dice qué necesita.
+    let faltaEquipo="";
+    if(entry.kind==="idea"&&entry.item&&typeof Equipos!=="undefined")try{faltaEquipo=Equipos.motivoIdea(entry.item)}catch(e){}
+    if(faltaEquipo){partes.push(faltaEquipo);card.classList.add("is-apagado")}
     if(partes.length)info.append(ce("span","recipe-catalog-card__meta",partes.join(" · ")));
     const b=ce("button","button button--soft",entry.kind==="idea"?"Usar":"Ver");
     b.type="button";

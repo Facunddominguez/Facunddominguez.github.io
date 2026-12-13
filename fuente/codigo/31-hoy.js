@@ -79,6 +79,10 @@ tituloDelDia(){
   return t===true?"Hoy entrenás.":t===false?"Día de descanso.":"¿Entrenás hoy?"
 },
 // Ronda 7 (H-02): la comida de "Ahora" según la hora: desayuno hasta las 10:30, almuerzo hasta las 15, merienda hasta las 19 y después la cena.
+// Ronda 8 (C-02): "Sin planificar" donde la comida o el día no se planifican; "Sin elegir" en el resto.
+textoVacio(day,slot){
+  return typeof Perfil!=="undefined"&&Perfil.sinPlanificar(day,slot)?"Sin planificar":"Sin elegir"
+},
 slotPorHora(fecha){
   const m=fecha.getHours()*60+fecha.getMinutes();
   return m<630?"desayuno":m<900?"almuerzo":m<1140?"merienda":"cena"
@@ -88,7 +92,7 @@ slotAhora(day,plan,byId,fecha){
   const orden=["desayuno","almuerzo","merienda","cena"],ini=orden.indexOf(Hoy.slotPorHora(fecha));
   const pendiente=s=>{
     const it=plan[day]&&plan[day][s]?byId.get(plan[day][s]):null;
-    if(!it)return true;
+    if(!it)return !(typeof Perfil!=="undefined"&&Perfil.sinPlanificar(day,s));
     return !eatenToday(it,s)&&!(typeof Comensales!=="undefined"&&Comensales.nadieEn(day,s))
   };
   for(let k=0;k<orden.length;k++){
@@ -162,7 +166,7 @@ function filaHoyAntes(day,slot,plan,byId,esHoy,primera,principal){
   if(!it)try{textoAfuera=SemanaAjustes.textoAfuera(day,slot)}catch(e){}
   // Etapa 51: donde nadie come en casa (miPlatoFacil_comensales_v1) se lee "Nadie come en casa".
   const nadie=typeof Comensales!=="undefined"&&Comensales.nadieEn(day,slot);
-  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty"),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty"),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":Hoy.textoVacio(day,slot))));
   // El botón de acción va primero (es el principal de la fila); el nombre, al lado, abre las opciones del hueco.
   let action=null;
   if(!it){
@@ -205,7 +209,7 @@ function filaHoy(day,slot,plan,byId,esHoy,primera,principal){
   const circulo=ce("span","today-row__circulo"+(comido?" is-hecho":""));
   circulo.setAttribute("aria-hidden","true");
   if(comido)circulo.innerHTML=Iconos.svg("check","ico--sm");
-  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty")+(comido?" is-tachado":""),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+  const plato=ce("span","today-row__plate"+(it||textoAfuera||nadie?"":" is-empty")+(comido?" is-tachado":""),it?nombreCortoDeComida(it)+(nadie?" · Nadie come en casa":""):(textoAfuera||(nadie?"Nadie come en casa":Hoy.textoVacio(day,slot))));
   const texto=ce("span","today-row__texto");
   texto.append(ce("span","today-row__slot",label),plato);
   if(it){
@@ -236,7 +240,7 @@ function tarjetaAhora(day,slot,plan,byId,principalSiempre){
   let textoAfuera="";
   if(!it)try{textoAfuera=SemanaAjustes.textoAfuera(day,slot)}catch(e){}
   if(!it){
-    card.append(ce("p","nombre-comida ahora__nombre"+(textoAfuera||nadie?"":" is-empty"),textoAfuera||(nadie?"Nadie come en casa":"Sin elegir")));
+    card.append(ce("p","nombre-comida ahora__nombre"+(textoAfuera||nadie?"":" is-empty"),textoAfuera||(nadie?"Nadie come en casa":Hoy.textoVacio(day,slot))));
     const ac=ce("div","ahora__acciones");
     if(!nadie){
       const el=ce("button","button button--primary","Elegir");

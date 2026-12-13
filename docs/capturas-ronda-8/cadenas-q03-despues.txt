@@ -1,0 +1,3 @@
+PASA R8-Q-03 datos/cadenas.json traduce las banderas de SEPA a los nombres visibles del armado (Coto, Carrefour, Día, Jumbo, Disco, Vea, ChangoMás y La Anónima), sin logos · Coto,Carrefour,Día,Jumbo,Disco,Vea,ChangoMás,La Anónima
+PASA R8-Q-03 cada bandera se reconoce por palabras enteras ("COTO CICSA" es Coto, "Día %" es Día; "Diarco" o "Disconti" no son de ninguna)
+PASA R8-Q-03 un datos/cadenas.json con una cadena rota, repetida o con banderas con tildes o mayúsculas se rechaza
