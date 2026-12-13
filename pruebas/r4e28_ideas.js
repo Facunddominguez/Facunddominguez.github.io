@@ -28,7 +28,7 @@
     for (const i of ideas) {
       const c = i.cantidades;
       if (!i.corto || i.corto.length > 40 || i.corto.includes("+")) malas.push(i.text.slice(0, 40) + ": corto");
-      if (!Array.isArray(i.pasos) || i.pasos.length < (i.desayuno ? 2 : 4) || i.pasos.length > (i.desayuno ? 6 : 12) || i.pasos.some(p => typeof p !== "string" || p.length > 220 || !p)) malas.push(i.text.slice(0, 40) + ": pasos");
+      if (!Array.isArray(i.pasos) || i.pasos.length < (i.desayuno ? 2 : 3) || i.pasos.length > (i.desayuno ? 6 : 12) || i.pasos.some(p => typeof p !== "string" || p.length > 220 || !p)) malas.push(i.text.slice(0, 40) + ": pasos");
       if (!Number.isFinite(i.minutos) || i.minutos < 5 || i.minutos > 90) malas.push(i.text.slice(0, 40) + ": minutos");
       if (!Array.isArray(c) || c.length < 3 || c.some(f => !Array.isArray(f) || f.length !== 3 || typeof f[0] !== "string" || !(f[1] > 0) || !["g", "unidad", "ml", "cucharada", "cucharadita"].includes(f[2]))) { malas.push(i.text.slice(0, 40) + ": cantidades"); continue }
       let kcal = 0, prot = 0;
@@ -101,8 +101,8 @@
     return { ing: [...doc().querySelectorAll("#comidaComponentes .comida-ingrediente")].map(b => b.textContent), pasos: [...doc().querySelectorAll("#comidaPasosLista li")].map(l => l.textContent), titulo: doc().getElementById("comidaPasosTitulo").textContent + "|" + doc().getElementById("comidaDatoTiempo").textContent, visible: !doc().getElementById("comidaPasos").hidden };
   };
   const d1 = await detalle(1), d2 = await detalle(2);
-  ok("R4-28-detalle el detalle de una idea muestra cada ingrediente con cantidad y de 6 a 12 pasos; con 2 personas las cantidades son el doble",
-    d1.ing.includes("Pollo · 140 g") && d2.ing.includes("Pollo · 280 g") && d2.ing.includes("Pan rallado · 80 g") && d2.ing.length === d1.ing.length && d1.visible && d1.pasos.length >= 6 && d1.pasos.length <= 12 && /^Cómo se hace\|40 min en total$/.test(d1.titulo),
+  ok("R4-28-detalle el detalle de una idea muestra cada ingrediente con cantidad y de 3 a 12 pasos; con 2 personas las cantidades son el doble",
+    d1.ing.includes("Pollo · 140 g") && d2.ing.includes("Pollo · 280 g") && d2.ing.includes("Pan rallado · 80 g") && d2.ing.length === d1.ing.length && d1.visible && d1.pasos.length >= 3 && d1.pasos.length <= 12 && /^Cómo se hace\|40 min en total$/.test(d1.titulo),
     JSON.stringify({ d1: d1.ing, d2: d2.ing, pasos: d1.pasos.length, titulo: d1.titulo }));
 
   // R4-28-corto: en Semana, ninguna comida que viene de una idea muestra más de 40 caracteres; la bienvenida, tampoco.

@@ -31,3 +31,5 @@ Especificación de `datos/ideas.json`, la fuente del recetario. La valida `herra
 - `forma` (opcional) es el nombre de la forma principal ("Al horno"); si falta se deduce de `equipos`. Las `variantes` traen su `nombre`, `equipos`, `prep`, `coccion`, `pasos` y solo las `cantidades` que cambian (reemplazan a la fila del mismo ingrediente).
 - Las recetas nuevas de tipo `plato` traen `ingredientes` (`verduras`, `almidones`, `proteinas`, `legCarb`, `legProt`, con los nombres del catálogo de la app) para el platito; las de tipo `desayuno` traen `desayuno` (`fruta`, `prot`, `cereal`).
 - Un paso nombra a un ingrediente por su nombre entero o, si tiene varias palabras, por la primera (`Receta.ingredientesDelPaso`, sin importar tildes ni plural simple).
+- Una variante nombra en sus pasos solo lo que ella misma cambia o suma en `cantidades` (los demás ingredientes los hereda de la receta principal y no hace falta repetirlos).
+- Prender o precalentar el horno o la freidora cuenta como preparación: la Cocción empieza en el primer paso que cocina de verdad.

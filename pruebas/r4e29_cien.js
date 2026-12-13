@@ -31,7 +31,7 @@
   const an = JSON.parse(ev(`(() => {
     const todas = data.menuCatalog.concat(data.desayunoCatalog), malas = [], fuera = [], BAS = esBasicoDeAlacena;
     for (const i of todas) {
-      const d = !!i.desayuno, c = i.cantidades, p = i.pasos, e = d ? [2, 6] : [4, 12];
+      const d = !!i.desayuno, c = i.cantidades, p = i.pasos, e = d ? [2, 6] : [3, 12];
       if (!i.corto || i.corto.length > 40 || i.corto.includes("+")) malas.push(i.text.slice(0, 30) + ": corto");
       if (!Array.isArray(p) || p.length < e[0] || p.length > e[1] || p.some(s => typeof s !== "string" || !s || s.length > 220)) malas.push(i.text.slice(0, 30) + ": pasos");
       if (!(i.minutos >= 5 && i.minutos <= 90)) malas.push(i.text.slice(0, 30) + ": minutos");

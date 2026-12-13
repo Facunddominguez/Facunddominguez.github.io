@@ -42,9 +42,9 @@
   const antes = qa("#comidaPasosLista h4 + ol")[0];
   ok("R8-R-02 con prep y coccion los pasos se agrupan en 'Preparación' y 'Cocción', y la Cocción empieza en el primer paso que usa horno, sartén u olla", primerCoccion > 0 ? titulos.join("|") === "Preparación|Cocción" && qa("#comidaPasosLista h4 + ol")[0].querySelectorAll("li").length === primerCoccion : titulos.join("|") === "Cocción", titulos.join("|") + " / " + primerCoccion);
   ok("R8-R-02 la numeración sigue entre grupos (el primer paso de la Cocción lleva el número que sigue)", (() => { const ol = qa("#comidaPasosLista ol")[primerCoccion > 0 ? 1 : 0]; return ol.start === primerCoccion + 1 && ol.style.counterReset === `paso ${primerCoccion}` })());
-  const g1 = ev('JSON.stringify(Receta.grupos(["Cortá la lechuga.", "Mezclá todo en un bol.", "Serví."]))'), g2 = ev('JSON.stringify(Receta.grupos(["Cortá la cebolla.", "Hervi el agua en una olla.", "Sumá los fideos."]))'), g3 = ev('JSON.stringify(Receta.grupos(["Calentá el horno a 200 grados.", "Cocinala 25 minutos."]))');
-  ok("R8-R-02 sin ningún paso que cocine queda la lista numerada de hoy (sin títulos); con un paso en olla empieza ahí la Cocción; si cocina desde el primero hay un solo grupo, Cocción",
-    JSON.parse(g1).length === 1 && JSON.parse(g1)[0].titulo === null && JSON.parse(g2).map(g => g.titulo).join("|") === "Preparación|Cocción" && JSON.parse(g2)[1].desde === 2 && JSON.parse(g3).map(g => g.titulo).join("|") === "Cocción", g1 + g2 + g3);
+  const g1 = ev('JSON.stringify(Receta.grupos(["Cortá la lechuga.", "Mezclá todo en un bol.", "Serví."]))'), g2 = ev('JSON.stringify(Receta.grupos(["Cortá la cebolla.", "Hervi el agua en una olla.", "Sumá los fideos."]))'), g3 = ev('JSON.stringify(Receta.grupos(["Horneá la tarta 25 minutos a 200 grados.", "Serví."]))'), g4 = ev('JSON.stringify(Receta.grupos(["Prendé el horno a 200 grados.", "Cortá las verduras.", "Horneá 25 minutos."]))');
+  ok("R8-R-02 sin ningún paso que cocine queda la lista numerada de hoy (sin títulos); con un paso en olla empieza ahí la Cocción; si cocina desde el primero hay un solo grupo, Cocción; prender el horno es preparación",
+    JSON.parse(g1).length === 1 && JSON.parse(g1)[0].titulo === null && JSON.parse(g2).map(g => g.titulo).join("|") === "Preparación|Cocción" && JSON.parse(g2)[1].desde === 2 && JSON.parse(g3).map(g => g.titulo).join("|") === "Cocción" && JSON.parse(g4).map(g => g.titulo).join("|") === "Preparación|Cocción" && JSON.parse(g4)[1].desde === 3, g1 + g2 + g3 + g4);
   // ---- R-03: nutrición por porción ----
   const nut = $("comidaNutricion");
   ok("R8-R-03 'Por porción: ≈ N kcal · N g de proteína (orientativo)' se ve cuando todos los ingredientes tienen datos", visible(nut) && /^Por porción: ≈ [\d.]+ kcal · \d+ g de proteína \(orientativo\)$/.test(norm(nut.textContent)), norm(nut.textContent));
@@ -65,7 +65,7 @@
   const idSin = ev(`IdeasHoja.guardarIdea(${IDEA}, "Día libre").item.id`); await abrirFicha(idSin);
   ok("R8-R-04 sin datos de prep y cocción la línea de tiempos no aparece", sinTiempos && !visible($("comidaTiempos")));
   const tarjeta = await (async () => { ev('openTab("miscomidas"); showRecipeView("browse")'); await espera(300); return qa(".recipe-catalog-card strong").map(e => norm(e.textContent)) })();
-  ok("R8-R-04 las tarjetas del catálogo de recetas muestran el nombre corto", tarjeta.length > 0 && tarjeta.some(t => t === ev('data.menuCatalog[0].corto')), tarjeta.slice(0, 3).join(" | "));
+  ok("R8-R-04 las tarjetas del catálogo de recetas muestran el nombre corto", tarjeta.length > 0 && tarjeta.every(t => JSON.parse(ev('JSON.stringify(data.menuCatalog.concat(data.desayunoCatalog).map(i => i.corto))')).includes(t)), tarjeta.slice(0, 3).join(" | "));
   // ---- R-05: variantes ----
   ({ id, texto } = await preparar(COMPLETA));
   await abrirFicha(id);
