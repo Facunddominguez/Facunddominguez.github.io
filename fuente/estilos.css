@@ -4334,3 +4334,9 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 #comprasList .shop-item input[type="checkbox"]:checked::before{background:var(--accion);border-color:var(--accion)}
 #comprasList .shop-item input[type="checkbox"]:checked::after{content:"";position:absolute;left:17px;top:11px;width:8px;height:15px;border:solid var(--on-accion);border-width:0 3px 3px 0;transform:rotate(45deg)}
 #comprasList .shop-item input[type="checkbox"]:focus-visible{outline:3px solid var(--foco);outline-offset:-3px;border-radius:8px}
+/* Ronda 8 · Etapa 77: Lista (U-06): "+ Agregar algo" y el renglón agregado abre su hoja */
+.manual-shop-oculto{display:none}
+.manual-shop-row .shop-item{align-items:center}
+.manual-shop-nombre{min-height:44px;padding:0;border:0;background:none;color:var(--tinta);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.compras-agregar-algo{min-height:44px;width:100%;justify-content:flex-start;padding-left:2px}
+#manualShoppingPanel[hidden]{display:none}

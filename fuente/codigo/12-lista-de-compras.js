@@ -420,8 +420,8 @@ comprasText(){
   for(const sec of SECCIONES_SUPER){
     const l=pend.filter(x=>x.seccion===sec);
     if(l.length)lines.push(...(lines.length?[""]:[]),"*"+sec+"*",...l.map(x=>{
-      const p=precios&&precios.porClave.get(x.key),est=p&&/^sin precio · estimado/.test(p),real=p&&!est&&p!=="sin precio";
-      return "• "+Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)+(real?" · "+p:est?" · "+p.replace("sin precio · estimado","estimado"):"")
+      const p=precios&&precios.porClave.get(x.key),est=p&&/^estimado/.test(p),real=p&&!est&&p!=="sin precio";
+      return "• "+Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)+(real?" · "+p:est?" · "+p:"")
     }))
   }
   if(!lines.length&&!extras)return "";
@@ -624,6 +624,10 @@ function renderCompras(){
     box.append(ce("h3","compras-seccion__titulo","En el carrito ("+carrito.length+")"));
     for(const x of carrito)box.append(Compras.shoppingRow(x,i++,true,""));
     nodes.push(box)
+  }
+  // Ronda 8 (U-05): un solo renglón al final explica qué es un estimado; los renglones dicen "≈ $…" y "estimado".
+  if(pend.some(x=>/^estimado/.test(String(precios&&precios.porClave.get(x.key)||"")))){
+    nodes.push(ce("p","screen__hint compras-nota-estimado","≈ es un precio aproximado. \"Estimado\" es el precio típico de productos parecidos, porque todavía no hay uno publicado para ese: tocá el nombre para poner el tuyo."))
   }
   cont.replaceChildren(...nodes);
   {const barra=document.getElementById("comprasBarra");if(barra)barra.hidden=!items.length}

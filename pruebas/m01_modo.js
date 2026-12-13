@@ -51,7 +51,7 @@
   go("compras"); await wait(20);
   // v15.4: la lista, agregar producto, el interruptor y Terminé de comprar en la vista; Compartir, Copiar y las
   // herramientas de compras en el menú ⋯ (en los dos modos), cada una visible y con sus controles.
-  for (const sel of ["#comprasList", "#manualShoppingPanel", "#comprasDescontar", "#comprasBought"]) if (!shown(document.querySelector(sel))) essentials.push(sel);
+  for (const sel of ["#comprasList", "[data-manual-abrir=\"\"]", "#comprasDescontar", "#comprasBought"]) if (!shown(document.querySelector(sel))) essentials.push(sel);
   R6_REAL(window);
   const herramientasCompras = async () => {
     let ok = true;

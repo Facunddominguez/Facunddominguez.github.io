@@ -1166,7 +1166,7 @@ function preciosDeLaLista(items,modo){
       if(c.tipo==="estimado"){
         estimados++;
         total+=c.costo;
-        porClave.set(x.key,"sin precio · estimado "+formatoPesos(c.costo));
+        porClave.set(x.key,"estimado "+formatoPesos(c.costo));
         porDetalle.set(x.key,"Estimado con el precio típico de su categoría. Tocá el nombre para poner tu precio.")
       }else{
         sinEstimar++;
