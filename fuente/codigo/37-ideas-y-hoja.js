@@ -121,7 +121,7 @@ guardarIdea(idea,dia){
   }
 },
 agregarIdeaALaSemana(idea,dayKey,slot){
-  if(!DAYS.some(d=>d[0]===dayKey)||!["almuerzo","cena"].includes(slot))throw Error("Elegí un día y una comida.");
+  if(!DAYS.some(d=>d[0]===dayKey)||!SLOTS.some(s=>s[0]===slot)||slotPool(slot)!==(idea&&idea.desayuno?"desayuno":"plato"))throw Error("Elegí un día y una comida.");
   const dia=diaDeRutina(fechaDelDiaDelPlan(dayKey))||"Día libre",{
     item
   }=IdeasHoja.guardarIdea(idea,dia),antes=(loadPlan()[dayKey]||{})[slot]||null;

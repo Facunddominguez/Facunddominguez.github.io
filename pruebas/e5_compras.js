@@ -128,7 +128,7 @@
     const fila = cantidades[r.amountsTitle].rows.find(x => x.quantity !== null);
     exigir("cantidades de " + r.title, pantalla() === "comida" && seVe($("comida"), fila.name), r.title)
   }
-  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
+  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]')); await tocar(q('[data-explorar-avanzada]'));
   const favOnly = q('#ideas [data-advice-fav-only="menu"]'); await tocar(favOnly);
   for (const f of J("miPlatoFacil_adviceFavorites").map(x => JSON.parse(x)).filter(x => x[0] === "menu")) exigir("idea favorita", seVe($("ideas"), f[1]), f[1]);
   await tocar(favOnly);

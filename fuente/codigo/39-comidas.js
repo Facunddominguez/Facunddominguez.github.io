@@ -620,7 +620,7 @@ document.addEventListener("click",e=>{
     const d=b.dataset;
     if(d.comidaId&&b.classList.contains("comida-card"))return Comidas.abrirComida(d.comidaOrigen,d.comidaId);
     if(d.comidaRecetaDe)return editarRecetaDeComida(d.comidaRecetaDe);
-    if(d.comidasVista==="ideas")return abrirIdeas(false);
+    if(d.comidasVista==="ideas")return Explorar.abrir();
     if(d.comidasVista==="mias")return openTab("miscomidas");
     if(d.comidaNueva!==undefined)return Comidas.abrirNuevaComida();
     if(d.conLoQueTengo!==undefined)return abrirIdeas(true);

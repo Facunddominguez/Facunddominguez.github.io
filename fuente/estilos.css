@@ -4295,3 +4295,25 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .paso-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .paso-chip{display:inline-block;padding:3px 10px;border:1px solid var(--linea);border-radius:999px;background:var(--superficie);color:var(--tinta);font-size:13px;line-height:1.35}
 .ficha-forma[hidden],.chips-forma[hidden],.ficha-largo[hidden],.ficha-nutricion[hidden]{display:none}
+/* Ronda 8 · Etapa 76: Explorar (buscador, filas por categoría, filtros en una hoja) */
+.explorar-busqueda{display:flex;gap:8px;align-items:center;margin:10px 0 8px}
+.explorar-busqueda input{flex:1 1 auto;min-height:44px}
+.explorar-barra{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.explorar-barra .screen__hint{margin:0}
+.explorar-seccion{margin:14px 0 4px}
+.explorar-seccion__titulo{margin:0 0 6px;font-size:17px;color:var(--tinta)}
+.explorar-fila{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px}
+.explorar-card{position:relative;display:grid;gap:4px;align-content:start;flex:0 0 168px;min-height:112px;padding:10px 54px 10px 12px;border:1px solid var(--linea);border-radius:14px;background:var(--superficie);color:var(--tinta);text-align:left;scroll-snap-align:start;font:inherit;cursor:pointer}
+.explorar-card__nombre{font-family:var(--serif,inherit);font-size:15px;line-height:1.25}
+.explorar-card__datos{font-size:13px;color:var(--secundario)}
+.explorar-card__etiqueta{font-size:12px;color:var(--secundario)}
+.explorar-card__motivo{font-size:12px;color:var(--peligro)}
+.explorar-card .platito{position:absolute;right:8px;top:8px}
+.explorar-card.is-apagado{opacity:.72}
+.explorar-resultados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.explorar-resultados .explorar-card{flex:none;width:auto}
+.explorar-resultados[hidden],#explorarFilas[hidden],.explorar-vacio[hidden],#explorarCuenta[hidden],#explorarLimpiar[hidden]{display:none}
+.explorar-pie{margin-top:14px}
+.explorar-dia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.explorar-dia__nombre{flex:0 0 92px;font-weight:700}
+.explorar-dia .filter-chip,.explorar-filtros .filter-chip{min-height:44px}

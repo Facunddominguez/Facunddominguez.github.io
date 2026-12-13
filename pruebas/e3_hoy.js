@@ -182,7 +182,7 @@
     const masOk = visible(q("#sectionSettings [data-open-training]")) && visible(q("#sectionSettings [data-open-como-funciona]")) && !visible($("todayPanel"));
     ok("C3-6" + (modo === "simple" ? "" : "b") + " atajos de Hoy en modo " + modo + ": chip, 4 comidas, Mañana y Armar, Sugerime algo y Con lo que tengo", vistaHoy && JSON.stringify(atajos) === JSON.stringify(["Ver tu registro de hoy", "Mañana", "Desayuno o merienda", "Almuerzo o cena", "Sugerime algo", "Con lo que tengo"]) && armarOk && !/Plato del día|Sugerir al azar/.test(enHoy + enMas) && masOk, atajos.join(" | "));
   }
-  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
+  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]')); await tocar(q('[data-explorar-avanzada]'));
   const ideasOk = pantalla() === "ideas";
   await irA("mas"); await tocar(q("#sectionSettings [data-open-training]"));
   const rutinaOk = pantalla() === "trainingCalendar";
