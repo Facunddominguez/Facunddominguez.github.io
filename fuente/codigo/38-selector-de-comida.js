@@ -216,7 +216,7 @@ function abrirHueco(dia,slot){
     let idea=null;
     try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
     const hayPasos=!!(idea&&Array.isArray(idea.pasos)&&idea.pasos.length);
-    if(MisPlatos.loadSaved().some(p=>p.id===it.id))acciones.append(botonHoja(hayPasos?"Ver receta"+(idea.minutos?" · "+idea.minutos+" min":""):"Ver ingredientes","button--soft",{
+    if(MisPlatos.loadSaved().some(p=>p.id===it.id))acciones.append(botonHoja(hayPasos?"Ver receta"+(Receta.minutos(idea)?" · "+Receta.minutos(idea)+" min":""):"Ver ingredientes","button--soft",{
       huecoReceta:it.id
     }))
   }

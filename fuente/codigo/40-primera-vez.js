@@ -56,7 +56,7 @@ ideasParaArrancar(){
 // ≈ costo de una porción de una idea (una persona), o null si no hay precios o cantidades.
 costoPorPorcionDeIdea(idea){
   if(!Array.isArray(idea.cantidades)||typeof preciosActivos!=="function"||!preciosActivos()||!preciosDataset())return null;
-  const c=costoDeFilas(idea.cantidades.map(([name,quantity,unit])=>({name,quantity,unit})),1);
+  const c=costoDeFilas(Receta.cantidades(idea).map(([name,quantity,unit])=>({name,quantity,unit})),1);
   // Con un ingrediente sin precio ni estimado el costo quedaría subestimado: mejor no dar costo.
   return c.costo>0&&!c.sinPrecio?c.costo:null
 },

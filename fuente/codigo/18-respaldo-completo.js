@@ -67,6 +67,7 @@ validateCompleteBackup(o){
     if(k==="miPlatoFacil_hoyAvisos_v1"&&!HoyAnticipa.validAvisos(v))throw new Error("Avisos de Hoy inválidos.");
     if(k==="miPlatoFacil_comensales_v1"&&!Comensales.validComensales(v))throw new Error("Quién come en casa: valor inválido.");
     if(k==="miPlatoFacil_perfil_v1"&&!Perfil.validPerfil(v))throw new Error("Tu perfil: valor inválido.");
+    if(k==="miPlatoFacil_variantes_v1"&&!Receta.validVariantes(v))throw new Error("Tus formas de preparación: valor inválido.");
     if(k==="miPlatoFacil_semanaAjustes_v1"&&!SemanaAjustes.validAjustes(v))throw new Error("Ajustes de la semana inválidos.");
     if(k==="miPlatoFacil_comprasPeriodo_v1"&&!Compras.validComprasPeriodo(v))throw new Error("Período de compras inválido.");
     if(k==="miPlatoFacil_comprasVueltas_v1"&&!Compras.validVueltas(v))throw new Error("Productos devueltos a la lista inválidos.");

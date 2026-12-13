@@ -86,9 +86,9 @@ startRecipeFromComida(it,idea){
   if(idea){
     const fuente=document.getElementById("recipeDetailsSource");
     if([...fuente.options].some(o=>o.value===idea.text))fuente.value=idea.text;
-    if(Array.isArray(idea.pasos))document.getElementById("recipeDetailsSteps").value=idea.pasos.join("\n");
-    if(idea.minutos)document.getElementById("recipeMinutes").value=String(idea.minutos);
-    (idea.cantidades||[]).forEach(([name,quantity,unit])=>appendRecipeAmountRow({name,quantity,unit},box));
+    if(Array.isArray(idea.pasos))document.getElementById("recipeDetailsSteps").value=Receta.pasos(idea).join("\n");
+    if(Receta.minutos(idea))document.getElementById("recipeMinutes").value=String(Receta.minutos(idea));
+    Receta.cantidades(idea).forEach(([name,quantity,unit])=>appendRecipeAmountRow({name,quantity,unit},box));
     document.getElementById("recipeYield").value="1"
   }else{
     let nombres=[];

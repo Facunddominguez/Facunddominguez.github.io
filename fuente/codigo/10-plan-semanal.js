@@ -753,7 +753,7 @@ function savedItemTitle(it){
 function detalleCortoHueco(it){
   try{
     const idea=IdeasHoja.ideaDeComida(it);
-    if(idea&&idea.minutos&&Array.isArray(idea.pasos)&&idea.pasos.length)return ""+idea.minutos+" min"
+    if(idea&&idea.minutos&&Array.isArray(idea.pasos)&&idea.pasos.length)return ""+Receta.minutos(idea)+" min"
   }catch(e){
   }
   return savedItemLines(it).map(l=>/^Ingredientes:/.test(l)?l:l.replace(/^[^:]{1,40}:\s*/,"")).filter(v=>v&&!/^No elegid/.test(v)).join(", ").replace(/\s*\([^)]*\)/g,"")
