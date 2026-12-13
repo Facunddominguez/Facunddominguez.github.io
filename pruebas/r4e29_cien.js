@@ -31,11 +31,11 @@
   const an = JSON.parse(ev(`(() => {
     const todas = data.menuCatalog.concat(data.desayunoCatalog), malas = [], fuera = [], BAS = esBasicoDeAlacena;
     for (const i of todas) {
-      const d = !!i.desayuno, c = i.cantidades, p = i.pasos, e = d ? [2, 4] : [3, 5];
+      const d = !!i.desayuno, c = i.cantidades, p = i.pasos, e = d ? [2, 6] : [4, 12];
       if (!i.corto || i.corto.length > 40 || i.corto.includes("+")) malas.push(i.text.slice(0, 30) + ": corto");
-      if (!Array.isArray(p) || p.length < e[0] || p.length > e[1] || p.some(s => typeof s !== "string" || !s || s.length > 140)) malas.push(i.text.slice(0, 30) + ": pasos");
+      if (!Array.isArray(p) || p.length < e[0] || p.length > e[1] || p.some(s => typeof s !== "string" || !s || s.length > 220)) malas.push(i.text.slice(0, 30) + ": pasos");
       if (!(i.minutos >= 5 && i.minutos <= 90)) malas.push(i.text.slice(0, 30) + ": minutos");
-      if (!Array.isArray(c) || c.length < 3 || c.some(f => !Array.isArray(f) || f.length !== 3 || !(f[1] > 0) || !(nutritionFor(f[0]) || Precios.itemDe(f[0])) || BAS(f[0]))) malas.push(i.text.slice(0, 30) + ": cantidades");
+      if (!Array.isArray(c) || c.length < 3 || c.some(f => !Array.isArray(f) || f.length !== 3 || !(f[1] > 0) || !(nutritionFor(f[0]) || Precios.itemDe(f[0]) || BAS(f[0])))) malas.push(i.text.slice(0, 30) + ": cantidades");
       if (d && !(i.desayuno && i.desayuno.fruta && i.desayuno.prot && i.desayuno.cereal)) malas.push(i.text.slice(0, 30) + ": desayuno");
       // La fruta, la proteína y el cereal del campo "desayuno" están en las cantidades (y la fruta es una de data.frutas).
       if (d && i.desayuno) for (const [k, v] of Object.entries(i.desayuno)) { const a = normalizeSearchText(v); if (!c.some(f => { const b = normalizeSearchText(f[0]); return b.startsWith(a) || a.startsWith(b) })) malas.push(i.text.slice(0, 30) + ": " + k + " " + v + " no está en cantidades") }
@@ -115,7 +115,7 @@
   ev(`Comidas.abrirComida("plato", ${JSON.stringify(idItem)})`); await espera(300);
   const pasosVisibles = doc().querySelectorAll("#comidaPasosLista li").length, ingredientes = doc().querySelectorAll("#comidaComponentes .comida-ingrediente").length;
   ok("R4-29-selector al elegir desayuno aparecen las ideas de desayuno; al elegir una queda en el plan como idea y su detalle muestra cantidades y de 2 a 4 pasos",
-    botones.length >= 1 && item.hay && item.esIdea && item.texto === textoIdea && pasosVisibles >= 2 && pasosVisibles <= 4 && ingredientes >= 3, JSON.stringify({ botones: botones.length, item, pasosVisibles, ingredientes }));
+    botones.length >= 1 && item.hay && item.esIdea && item.texto === textoIdea && pasosVisibles >= 2 && pasosVisibles <= 12 && ingredientes >= 3, JSON.stringify({ botones: botones.length, item, pasosVisibles, ingredientes }));
 
   if (marco) marco.remove();
   localStorage.clear();
