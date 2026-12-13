@@ -4344,7 +4344,10 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 #planPresupuesto[data-plan-resumen],#planEquilibrio{cursor:pointer}
 .semana-equilibrio{margin:2px 0 10px;font-size:15px;color:var(--tinta);min-height:44px;display:flex;align-items:center}
 .semana-equilibrio[hidden]{display:none}
-#planObjetivos,#planPreciosEstado,#planDiferencia{display:none}
+#planObjetivos,#planPreciosEstado{display:none}
+#planDiferencia{margin:2px 0 8px;font-size:14px}
+#planDiferencia[hidden]{display:none}
 .semana-resumen-hoja{display:grid;gap:10px}
 .semana-resumen-hoja__linea{margin:0;font-weight:600}
 .semana-resumen-hoja__armado{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--linea)}
+#planAviso[hidden],#comprasDiferencia[hidden],#planDiferencia[hidden],#planEquilibrio[hidden]{display:none}

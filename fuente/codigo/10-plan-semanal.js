@@ -1079,8 +1079,8 @@ function renderPlan(){
     }
     // Ronda 8 (U-02): el aviso de la semana armada se ve 10 segundos; "Deshacer" y el detalle quedan en la hoja del resumen.
     if(deshacerPlan){
-      if(!deshacerPlan.cuando)deshacerPlan.cuando=Date.now();
-      const resta=10000-(Date.now()-deshacerPlan.cuando);
+      if(!deshacerPlan.cuando)deshacerPlan.cuando=performance.now();
+      const resta=10000-(performance.now()-deshacerPlan.cuando);
       aviso.hidden=resta<=0;
       clearTimeout(window.__avisoSemanaTimer);
       if(resta>0)window.__avisoSemanaTimer=setTimeout(()=>{try{renderPlan()}catch(e){}},resta+60)
