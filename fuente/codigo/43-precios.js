@@ -585,6 +585,21 @@ function costoDelDiaPlan(diaDado){
   }
   return costo
 }
+// Ronda 8 (U-07): si el total de la Lista y el de la Semana no coinciden, cada pantalla lo explica en una línea con el motivo real.
+// `donde` es "lista" o "semana". La Lista suma lo que falta comprar (descuenta lo que tenés en la Despensa y lo ya comprado); la Semana, lo que usan las comidas del plan.
+function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
+  if(!(totalLista>0)||!(totalSemana>0))return "";
+  const dif=totalSemana-totalLista;
+  if(Math.abs(dif)<=Math.max(100,totalSemana*0.02))return "";
+  const n=(k,u,p)=>k+" "+(k===1?u:p),tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,razones=[];
+  if(dif>0){
+    if(tenes)razones.push("ya tenés en casa "+n(tenes,"producto","productos"));
+    if(comprados)razones.push("ya compraste "+n(comprados,"producto","productos"));
+    if(!razones.length)razones.push("la Lista solo suma lo que todavía falta comprar")
+  }else razones.push("la Lista cuenta paquetes enteros y los productos que agregaste a mano")
+  const motivo=razones.join(" y ");
+  return donde==="lista"?"La Semana da "+formatoPesos(totalSemana)+" y esta Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
+}
 // ≈ costo de una comida del plan para todo el hogar, o "" si no hay precios o cantidades. Con estimados lo dice.
 function costoDeLaComida(item,porciones,dia,slot){
   if(!preciosActivos()||!preciosDataset()||!item)return "";
@@ -629,6 +644,18 @@ function pintarCostoDia(){
     barra.textContent=txt;
     barra.classList.toggle("is-pasa",pasa);
     barra.hidden=!txt
+  }
+  // Ronda 8 (U-07): si el total de la Lista no coincide con el de la Semana, una línea dice por qué.
+  {
+    const dif=document.getElementById("planDiferencia");
+    let t="";
+    try{
+      if(dif&&u&&!Semana.viendoProxima()){
+        const items=shoppingDisplayItems("esta"),pr=preciosDeLaLista(items);
+        if(pr)t=explicarDiferenciaTotales("semana",pr.total,u.semana,items)
+      }
+    }catch(e){}
+    if(dif){dif.textContent=t;dif.hidden=!t}
   }
   p.textContent=t;
   p.hidden=!t;

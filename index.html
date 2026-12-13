@@ -4349,7 +4349,7 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 <section class="screen card" id="azar"><p class="screen__kicker">Al azar</p><h2 class="screen__title">¿Qué querés que arme?</h2><p class="screen__hint">Una idea completa que después podés cambiar o guardar.</p><div class="grid"><button class="button button--secondary home-main" data-random-type="desayuno">Desayuno / Merienda</button><button class="button button--secondary home-main" data-random-type="plato">Almuerzo / Cena</button></div><p class="screen__hint" id="azarStatus" aria-live="polite"></p></section>
 <section class="screen card" id="ingredientes"><p class="screen__kicker">Compras</p><h2 class="screen__title">Mi despensa</h2><div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="false">Lista</button><button type="button" class="segmento__boton" data-compras-vista="despensa" aria-pressed="true">Despensa</button></div><p class="screen__hint" id="pantryHint">Marcá lo que tenés en casa y te muestro qué podés cocinar.</p><p class="home-section-label">Lo básico</p><div class="filter-row" id="pantryChips"></div><div class="summary-actions"><button class="button button--soft" type="button" data-pantry-clear>Limpiar selección</button></div><p class="home-section-label">Básicos de alacena</p><p class="screen__hint" id="basicosHint">Aceite, sal y especias no van a la lista ni al costo. Si se te terminó alguno, marcalo y aparece.</p><div class="filter-row" id="basicosChips" role="group" aria-label="Básicos de alacena que faltan"></div><div class="home-group" id="pantryItemsPanel"><h3 class="plan-day__title">Otros ingredientes y cantidades</h3><p class="screen__hint">La cantidad es opcional: con ella, Compras sabe cuánto falta.</p><form id="pantryItemForm" autocomplete="off"><div class="portion-field"><label for="pantryItemName">Ingrediente</label><input id="pantryItemName" type="text" maxlength="100" list="pantryItemNames" required placeholder="Ej.: arroz yamaní"></div><div class="pantry-item-qty"><div class="portion-field"><label for="pantryItemQty">Cantidad (opcional)</label><input id="pantryItemQty" type="text" inputmode="decimal" maxlength="12" placeholder="Ej.: 500"></div><div class="portion-field"><label for="pantryItemUnit">Unidad</label><select id="pantryItemUnit"></select></div></div><div class="summary-actions"><button class="button button--soft" type="submit" id="pantryItemSubmit">Agregar a la despensa</button><button class="button button--soft is-hidden" type="button" id="pantryItemCancel">Cancelar edición</button></div></form><datalist id="pantryItemNames"></datalist><p id="pantryItemStatus" class="screen__hint" aria-live="polite"></p><div id="pantryItemList"></div></div><div class="summary-actions despensa-ideas"><button class="button button--soft" type="button" id="pantryIdeasLink" data-con-lo-que-tengo>Ver ideas con lo que tenés</button></div><div class="divider"></div><div class="summary-actions despensa-revisar"><button class="button button--soft" type="button" id="pantryReviewAbrir" data-abre-panel="pantryReviewPanel" aria-expanded="false" aria-controls="pantryReviewPanel">Revisar qué tengo y qué falta</button></div><div class="home-group" id="pantryReviewPanel" hidden><p class="screen__hint">Elegí una idea y confirmá sus componentes. Se revisa solo lo nombrado en el título, no una receta completa. Variedades, preparaciones, cantidades y otros ingredientes requieren revisión. Las marcas de esta revisión son temporales: no cambian tu despensa ni Compras.</p><div class="portion-field"><label for="pantryReviewRecipe">Idea del menú</label><select id="pantryReviewRecipe"></select></div><button class="button button--soft" type="button" id="pantryReviewReset">Reiniciar revisión desde mi selección</button><div id="pantryReviewItems"></div><p id="pantryReviewStatus" class="screen__hint" aria-live="polite"></p></div></section>
 <section class="screen card" id="plan"><div class="semana-cabeza"><div class="semana-cabeza__fila"><p class="screen__kicker" id="planSemanaRango"></p><div class="semana-cabeza__botones" id="planSemanaBotones"><button class="redondo semana-menu" type="button" data-plan-menu aria-label="Más opciones de la semana" aria-haspopup="dialog">⋯</button></div></div><h2 class="screen__title" id="planSemanaTitulo">Tu semana</h2></div>
-<p class="semana-presupuesto" id="planPresupuesto" hidden></p>
+<p class="semana-presupuesto" id="planPresupuesto" hidden></p><p class="screen__hint semana-diferencia" id="planDiferencia" hidden></p>
 <p class="screen__hint semana-objetivos" id="planObjetivos" hidden></p>
 <p class="screen__hint semana-aviso" id="planAviso" aria-live="polite"></p>
 <p class="screen__hint" id="planStatus" aria-live="polite"></p>
@@ -4360,7 +4360,7 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 <div class="semana-dia" id="currentPlanPanel"><button class="button button--soft armame-planes" type="button" data-planes-guardados hidden aria-label="Usar un plan guardado">Mis planes</button><h3 class="semana-dia__titulo" id="planDiaTitulo"></h3><p class="screen__hint" id="planDiaCosto" hidden></p><p class="screen__hint" id="planPreciosEstado" hidden></p><p class="screen__hint" id="planHint" hidden></p><div class="semana-huecos" id="planList"></div></div></section>
 <section class="screen card" id="compras"><div class="semana-cabeza lista-cabeza"><div class="semana-cabeza__fila"><p class="screen__kicker" id="comprasEtiqueta"></p><div class="semana-cabeza__botones"><button class="redondo" type="button" data-compras-compartir aria-label="Compartir la lista"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-compartir"/></svg></button><button class="redondo semana-menu" type="button" data-compras-menu aria-label="Más opciones de compras" aria-haspopup="dialog">⋯</button></div></div><h2 class="screen__title">La lista</h2></div>
 <div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="true">Lista</button><button type="button" class="segmento__boton" id="comprasDespensa" data-open-pantry aria-pressed="false">Despensa</button></div><button type="button" class="pildora" id="comprasPildora" data-compras-periodo-abrir aria-haspopup="dialog"><span id="comprasPildoraTexto">Esta semana</span><svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-abajo"/></svg></button>
-<div class="compras-periodo" id="comprasPeriodoGrupo" hidden role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La semana que viene</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span id="comprasDescontarTexto">Ya descontado lo que tenés</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p>
+<div class="compras-periodo" id="comprasPeriodoGrupo" hidden role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La semana que viene</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span id="comprasDescontarTexto">Ya descontado lo que tenés</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><p class="screen__hint" id="comprasDiferencia" hidden></p><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p>
 <div id="comprasList"></div><div class="compras-seccion" id="comprasExtras"><h3 class="compras-seccion__titulo">Otros productos</h3><div id="manualShopList"></div><button class="button button--text compras-agregar-algo" type="button" data-manual-abrir="">+ Agregar algo</button></div><div class="home-group compras-agregar" id="manualShoppingPanel" hidden><h3 class="plan-day__title">Agregar producto</h3><form id="manualShoppingForm"><div class="portion-field"><label for="manualShopName">Producto</label><input id="manualShopName" type="text" maxlength="100" required placeholder="Ej.: detergente"></div><div class="portion-field"><label for="manualShopAmount">Cantidad</label><input id="manualShopAmount" type="text" maxlength="80" placeholder="Ej.: 1 botella"></div><div class="summary-actions"><button class="button button--soft" type="submit" id="manualShopSubmit">Agregar</button><button class="button button--soft is-hidden" type="button" data-manual-cancel>Cancelar edición</button></div></form></div><p id="manualShopStatus" class="screen__hint" aria-live="polite"></p><p class="screen__hint" id="comprasStatus" aria-live="polite"></p><div class="compras-barra" id="comprasBarra"><div class="compras-barra__texto"><strong class="compras-barra__total" id="comprasBarraTotal"></strong><span class="compras-barra__estado" id="comprasBarraEstado"></span></div><button class="button button--primary" type="button" id="comprasBought" aria-label="Terminé de comprar">Terminé</button></div></section>
 <section class="screen card" id="bf_fruit"><p class="screen__kicker">Paso 1 de 4</p><h2 class="screen__title">Frutas</h2><h3 class="home-section-label" id="fruitAskWhich">¿Qué fruta?</h3><p class="screen__hint" id="fruitCount">Elegí hasta 3.</p><div class="grid grid--one" id="fruit"></div><h3 class="home-section-label" id="fruitAskHow">¿Cómo?</h3><div class="filter-row" id="fruitForms" role="group" aria-labelledby="fruitAskHow"></div><div class="filter-row" id="fruitPreps" role="group" aria-label="Qué preparación" hidden></div></section>
 <section class="screen card" id="bf_prot"><p class="screen__kicker">Paso 2 de 4</p><h2 class="screen__title">Proteína</h2><p class="screen__hint">Elegí una opción.</p><div class="grid grid--one" id="bfprot"></div></section>
@@ -8550,6 +8550,15 @@ function renderCompras(){
   }catch(e){
   }
   summary.textContent=pending.length+" pendientes · "+tachados+" tachados"+resumenPrecios(precios);
+  {
+    const dif=document.getElementById("comprasDiferencia");
+    let t="";
+    try{
+      const c=precios&&Compras.periodoActual()==="esta"?costosDelPlan():null;
+      if(c)t=explicarDiferenciaTotales("lista",precios.total,c.semana,items)
+    }catch(e){}
+    if(dif){dif.textContent=t;dif.hidden=!t}
+  }
   pintarPreciosCompras(precios);
   hint.textContent="Despensa aparte.";
   const nodes=[],equiv=Compras.equivalenciaSugerida(items);
@@ -16376,6 +16385,19 @@ function costoDelDiaPlan(diaDado){
   }
   return costo
 }
+function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
+  if(!(totalLista>0)||!(totalSemana>0))return "";
+  const dif=totalSemana-totalLista;
+  if(Math.abs(dif)<=Math.max(100,totalSemana*0.02))return "";
+  const n=(k,u,p)=>k+" "+(k===1?u:p),tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,razones=[];
+  if(dif>0){
+    if(tenes)razones.push("ya tenés en casa "+n(tenes,"producto","productos"));
+    if(comprados)razones.push("ya compraste "+n(comprados,"producto","productos"));
+    if(!razones.length)razones.push("la Lista solo suma lo que todavía falta comprar")
+  }else razones.push("la Lista cuenta paquetes enteros y los productos que agregaste a mano")
+  const motivo=razones.join(" y ");
+  return donde==="lista"?"La Semana da "+formatoPesos(totalSemana)+" y esta Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
+}
 function costoDeLaComida(item,porciones,dia,slot){
   if(!preciosActivos()||!preciosDataset()||!item)return "";
   const a=cantidadesDeComida("plato",item.id);
@@ -16416,6 +16438,17 @@ function pintarCostoDia(){
     barra.textContent=txt;
     barra.classList.toggle("is-pasa",pasa);
     barra.hidden=!txt
+  }
+  {
+    const dif=document.getElementById("planDiferencia");
+    let t="";
+    try{
+      if(dif&&u&&!Semana.viendoProxima()){
+        const items=shoppingDisplayItems("esta"),pr=preciosDeLaLista(items);
+        if(pr)t=explicarDiferenciaTotales("semana",pr.total,u.semana,items)
+      }
+    }catch(e){}
+    if(dif){dif.textContent=t;dif.hidden=!t}
   }
   p.textContent=t;
   p.hidden=!t;

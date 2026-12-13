@@ -564,6 +564,16 @@ function renderCompras(){
   }catch(e){
   }
   summary.textContent=pending.length+" pendientes · "+tachados+" tachados"+resumenPrecios(precios);
+  // Ronda 8 (U-07): si el total de la Lista no coincide con el de la Semana, una línea dice por qué (solo con el período de esta semana).
+  {
+    const dif=document.getElementById("comprasDiferencia");
+    let t="";
+    try{
+      const c=precios&&Compras.periodoActual()==="esta"?costosDelPlan():null;
+      if(c)t=explicarDiferenciaTotales("lista",precios.total,c.semana,items)
+    }catch(e){}
+    if(dif){dif.textContent=t;dif.hidden=!t}
+  }
   pintarPreciosCompras(precios);
   hint.textContent="Despensa aparte.";
   const nodes=[],equiv=Compras.equivalenciaSugerida(items);
