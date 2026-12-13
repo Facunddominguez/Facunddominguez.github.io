@@ -852,6 +852,45 @@ function crearHueco(dia,slot,it,porciones){
     b.append(texto,ce("span","hueco__accion",it||b.classList.contains("hueco--afuera")?"›":"Elegir"));
     return b
 }
+// Ronda 8 (U-02): el detalle del resumen de la Semana (lo que antes estaba a la vista): presupuesto, equilibrio, objetivos, precios, la semana armada con Deshacer y su detalle.
+function abrirResumenSemana(){
+  const caja=ce("div","semana-resumen-hoja"),txt=id=>{const e=document.getElementById(id);return e&&!e.hidden?e.textContent.trim():""};
+  for(const t of [txt("planPresupuesto"),txt("planEquilibrio")])if(t)caja.append(ce("p","semana-resumen-hoja__linea",t));
+  const obj=document.getElementById("planObjetivos");
+  if(obj&&obj.textContent.trim()){
+    const p=ce("p","screen__hint",obj.firstChild?obj.firstChild.textContent.replace(/[\s·]+$/,""):"");
+    if(p.textContent)caja.append(p)
+  }
+  const q=document.getElementById("planPreciosEstado");
+  if(q&&q.textContent.trim()){
+    const p=ce("p","screen__hint",[...q.childNodes].filter(n=>n.nodeType===3||n.tagName==="SPAN").map(n=>n.textContent).join("").trim());
+    caja.append(p);
+    q.querySelectorAll("button").forEach(b=>{const c=b.cloneNode(true);c.removeAttribute("id");caja.append(c)})
+  }
+  const dif=txt("planDiferencia");
+  if(dif)caja.append(ce("p","screen__hint",dif));
+  const armado=deshacerPlan&&deshacerPlan.res&&typeof ArmameSemana!=="undefined";
+  if(deshacerPlan){
+    const bloque=ce("div","semana-resumen-hoja__armado");
+    bloque.append(ce("p",null,(armado?ArmameSemana.avisoDe(deshacerPlan.res):deshacerPlan.texto)+"."));
+    const d=ce("button","button button--secondary","Deshacer");d.type="button";d.dataset.planDeshacer="";bloque.append(d);
+    if(armado){
+      let pasa=false;try{pasa=ArmameSemana.sePasa()}catch(e){}
+      if(pasa&&!Semana.viendoProxima()){const aj=ce("button","button button--secondary","Abaratar");aj.type="button";aj.dataset.armameAjustar="";bloque.append(aj)}
+      try{const det=ArmameSemana.avisoDetalle(deshacerPlan.res);if(det.length)bloque.append(ce("p","screen__hint",det.join(" ")))}catch(e){}
+    }
+    caja.append(bloque)
+  }
+  if(!caja.childNodes.length)caja.append(ce("p","screen__hint","Todavía no hay nada para resumir."));
+  hoja.abrir({titulo:"Resumen de la semana",contenido:[caja],botones:[["Listo","button--primary",()=>hoja.cerrar()]],foco:false})
+}
+document.addEventListener("click",e=>{
+  const r=e.target.closest&&e.target.closest("[data-plan-resumen]");
+  if(r&&!e.target.closest("button"))abrirResumenSemana()
+});
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-plan-resumen]")){e.preventDefault();abrirResumenSemana()}
+});
 // Ronda 7 (S-03): el detalle de un día (las 4 comidas, cada una con su hoja de siempre) se abre al tocar su fila.
 function abrirDiaSemana(dia){
   const prox=Semana.viendoProxima(),plan=loadPlan(),byId=new Map(MisPlatos.loadSaved().map(p=>[p.id,p])),porciones=Semana.loadPlanPortions(),lunes=prox?Semana.lunesSiguiente():Semana.semanaActual(),i=DAYS.findIndex(d=>d[0]===dia),f=new Date(lunes+"T12:00:00");
@@ -980,6 +1019,11 @@ function renderPlan(){
     // Ronda 8 (B-05): "2 clásicos de casa" cuando la semana tiene clásicos.
     try{const cl=Receta.textoClasicos(Receta.caserosEnLaSemana(plan));if(cl)t=t?t+" · "+cl:cl}catch(e){}
     obj.textContent=t;
+    // Ronda 8 (U-02): el resumen de arriba son dos líneas (el presupuesto y el equilibrio); el detalle está en una hoja que se abre tocando cualquiera.
+    try{
+      const eq=document.getElementById("planEquilibrio"),te=equilibrioSemana(plan,MisPlatos.loadSaved(),loadHabitGoals());
+      if(eq){eq.textContent=te;eq.hidden=!te||vacia||pendiente}
+    }catch(e){}
     // Ronda 7 (S-02): "Completar N precios" (y los otros enlaces de la línea de precios) quedan en la línea de los objetivos, como enlaces.
     const q=document.getElementById("planPreciosEstado"),enlaces=q?[...q.querySelectorAll("button")]:[];
     enlaces.forEach((c,k)=>{
@@ -1033,6 +1077,14 @@ function renderPlan(){
         if(st)st.textContent=""
       }
     }
+    // Ronda 8 (U-02): el aviso de la semana armada se ve 10 segundos; "Deshacer" y el detalle quedan en la hoja del resumen.
+    if(deshacerPlan){
+      if(!deshacerPlan.cuando)deshacerPlan.cuando=Date.now();
+      const resta=10000-(Date.now()-deshacerPlan.cuando);
+      aviso.hidden=resta<=0;
+      clearTimeout(window.__avisoSemanaTimer);
+      if(resta>0)window.__avisoSemanaTimer=setTimeout(()=>{try{renderPlan()}catch(e){}},resta+60)
+    }else aviso.hidden=true
   }
   if(typeof refrescarHojaHueco==="function")refrescarHojaHueco();
   // Hoy muestra el mismo plan: se repinta con cada cambio.
