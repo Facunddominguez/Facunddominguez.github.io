@@ -117,9 +117,10 @@ export function validarRecetario(archivo, opciones = {}) {
           for (const k of ['prep', 'coccion']) if (v[k] !== undefined && !(esNum(v[k]) && v[k] >= 0)) err(r, `${q} (${v.nombre}): ${k} inválido`);
           largo(v.pasos, esPlato ? 3 : 2, esPlato ? 12 : 6, `${q} (${v.nombre}): pasos`);
           if (v.cantidades !== undefined && !(Array.isArray(v.cantidades) && v.cantidades.every(filaOk))) err(r, `${q} (${v.nombre}): cantidades mal formadas`);
-          // la variante nombra en sus pasos lo que ella misma cambia o suma en `cantidades` (el resto lo hereda de la receta)
-          const propias = Array.isArray(v.cantidades) ? v.cantidades.filter(filaOk) : [];
-          if (propias.length && Array.isArray(v.pasos) && v.pasos.every(esTexto)) { const falta = sinNombrar(propias, v.pasos); if (falta.length) err(r, `${q} (${v.nombre}): ningún paso nombra ${falta.join(', ')}`) }
+          // los ingredientes de la forma resultante se nombran en sus pasos
+          const mezcla = filasValidas.map(f => f.slice());
+          for (const f of Array.isArray(v.cantidades) ? v.cantidades.filter(filaOk) : []) { const k = mezcla.findIndex(m => normalizar(m[0]) === normalizar(f[0])); if (k >= 0) mezcla[k] = f.slice(); else mezcla.push(f.slice()) }
+          if (Array.isArray(v.pasos) && v.pasos.every(esTexto)) { const falta = sinNombrar(mezcla, v.pasos); if (falta.length) err(r, `${q} (${v.nombre}): ningún paso nombra ${falta.join(', ')}`) }
         });
       }
     }
