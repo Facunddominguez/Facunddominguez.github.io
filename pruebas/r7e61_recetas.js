@@ -17,8 +17,8 @@
     ok("R7-R-01 el nombre va en serif (Fraunces 700) y el radio de la tarjeta es de 22 px, sin borde", /Fraunces/.test(css(n, "font-family")) && css(n, "font-weight") === "700" && css(tarjetas[0], "border-top-left-radius") === "22px" && css(tarjetas[0], "border-top-width") === "0px", css(n, "font-family") + " " + css(tarjetas[0], "border-top-left-radius"));
     const recetas = tarjetas.filter(t => t.dataset.comidaOrigen === "receta");
     const conMin = recetas.filter(t => /\b\d+ min\b/.test(norm(t.querySelector(".comida-card__datos") ? t.querySelector(".comida-card__datos").textContent : "")));
-    const conCosto = tarjetas.filter(t => /por porción/.test(norm(t.textContent)));
-    ok("R7-R-01 cada tarjeta dice los minutos (las recetas) y el costo por porción, y trae su platito", recetas.length >= 1 && conMin.length >= 1 && conCosto.length >= 3 && tarjetas.every(t => t.querySelector("svg.platito, .platito")), recetas.length + " recetas, " + conMin.length + " con minutos, " + conCosto.length + " con costo");
+    const conCosto = tarjetas.filter(t => /≈ \$[\d.]+/.test(norm(t.textContent)));
+    ok("R7-R-01 cada tarjeta dice los minutos (las recetas) y el costo (≈ $…; desde la Ronda 8, U-09, sin 'por porción'), y trae su platito", recetas.length >= 1 && conMin.length >= 1 && conCosto.length >= 3 && tarjetas.every(t => t.querySelector("svg.platito, .platito")), recetas.length + " recetas, " + conMin.length + " con minutos, " + conCosto.length + " con costo");
     ok("R7-R-01 siguen el buscador, los filtros (Todo, Platos, Recetas, De la semana), el orden y las Ideas", visible($("savedSearch")) && qa("[data-saved-kind]").length === 4 && qa("[data-sort]").length === 4 && visible(doc().querySelector('[data-comidas-vista="ideas"]')), qa("[data-saved-kind]").length + "");
     const si = $("savedSearch"); si.value = "garbanzos"; si.dispatchEvent(new (H.w().Event)("input", { bubbles: true })); await espera(300);
     const filtradas = qa("#savedList .comida-card").filter(visible);

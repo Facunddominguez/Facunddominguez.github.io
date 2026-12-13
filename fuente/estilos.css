@@ -4351,3 +4351,6 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .semana-resumen-hoja__linea{margin:0;font-weight:600}
 .semana-resumen-hoja__armado{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--linea)}
 #planAviso[hidden],#comprasDiferencia[hidden],#planDiferencia[hidden],#planEquilibrio[hidden]{display:none}
+/* Ronda 8 · Etapa 78: tarjetas de Mis comidas (U-09): nombre corto, minutos y costo, y el platito; 150 px de alto como máximo a 390 px */
+.comida-card{max-height:150px;overflow:hidden}
+.comida-card__nombre{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
