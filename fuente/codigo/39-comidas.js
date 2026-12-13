@@ -412,7 +412,7 @@ function comidaTipoDeComida(type){
 function comidaDesdePlato(item){
   const c=item.cooked||0,componentes=[...new Set(Semana.extractIngredients(item).map(x=>String(x).trim()).filter(Boolean))];
   return {
-    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),minutos:0,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
+    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),minutos:0,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):"",Receta.esCasero(Receta.ideaDe(item))?"Clásico de casa":""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
   }
 }
 // Una copia del plan (plato con recipeSourceId) cuya receta ya no está: se muestra como receta, con aviso.

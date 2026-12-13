@@ -552,6 +552,7 @@ function renderRecipeCatalog(){
     if(entry.minutes)partes.push(""+entry.minutes+" min");
     if(precio)partes.push("≈ $"+Math.round(precio).toLocaleString("es-AR"));
     if(entry.kind==="propia")partes.push("Mi receta");
+    if(entry.kind==="idea"&&Receta.esCasero(entry.item))partes.push("Clásico de casa");
     if(recommend){
       const score=scores.get(entry.kind+":"+entry.key);
       partes.push(score&&score.known?(score.complete?"✓ Tenés todo":score.have+" de "+score.total+" ingredientes"):"Sin ingredientes para comparar");

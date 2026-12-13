@@ -1,0 +1,18 @@
+PASA R8-B-01 el recetario de hoy cumple el formato (sin errores)
+PASA R8-B-01 la construcción con el recetario de hoy pasa
+PASA R8-B-01 la construcción falla con minutos distinto de prep + coccion, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: minutos (25) no es prep + coccion (20)
+PASA R8-B-01 la construcción falla con un paso de más de 220 caracteres, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: pasos: el paso 1 pasa de 220 caracteres (230)
+PASA R8-B-01 la construcción falla con un plato con menos de 4 pasos, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: pasos: de 4 a 12 pasos (hay 2)
+PASA R8-B-01 la construcción falla con un desayuno con más de 6 pasos, y dice la receta y el motivo · · Tostadas con queso untable y naranja: pasos: de 2 a 6 pasos (hay 7)
+PASA R8-B-01 la construcción falla con un ingrediente que ningún paso nombra, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: ningún paso nombra: Zapallo
+PASA R8-B-01 la construcción falla con un nombre repetido, y dice la receta y el motivo · · Sándwich de pan integral + hummus de remolacha + rúcula y queso: nombre repetido
+PASA R8-B-01 la construcción falla con una unidad inválida, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: cantidad mal formada: ["Fideos",90,"puñado"] (nombre, número mayor que 0 y unidad g/kg/ml/l/unidad/taza/cucharada/cucharadita)
+PASA R8-B-01 la construcción falla con un estilo inválido, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: estilo debe ser equilibrado o casero
+PASA R8-B-01 la construcción falla con un equipo inválido, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: equipos: solo hornallas, horno, microondas y freidora, sin repetir
+PASA R8-B-01 la construcción falla con un ingrediente sin datos de nutrición, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: sin datos de nutrición: Ingrediente inventado
+PASA R8-B-01 la construcción falla con una variante sin pasos, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: variante 1 (En freidora): pasos: de 3 a 12 pasos (hay 0)
+PASA R8-B-01 la construcción falla con una receta nueva sin fuente propia en `ingredientes`, y dice la receta y el motivo · · Ensalada de fideos integrales + atún + tomates cherry + aderezo de oliva: ingredientes: grupos verduras, almidones, proteinas, legCarb o legProt con nombres
+PASA R8-B-01 el recetario viejo (v21.7.1) ya no pasa la validación, y con --congelado se construye para las pruebas viejas
+PASA R8-B-01 un paso nombra a un ingrediente por su nombre o por su primera palabra, sin tildes ni plural, sin confundir ingredientes parecidos
+PASA R8-B-01 sinNombrar lista lo que ningún paso nombra
+17/17

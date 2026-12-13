@@ -3,8 +3,9 @@
 //   node herramientas/construir.mjs                 → escribe index.html y sw.js
 //   node herramientas/construir.mjs --verificar     → solo comprueba que index.html y sw.js estén al día
 //   node herramientas/construir.mjs --salida <dir> [--version X] [--precios <archivo>]  → escribe en otra carpeta (pruebas);
-//     --precios usa otro archivo de precios en vez de datos/precios.json (pruebas y capturas, con precios congelados)
-//   Topes de tamaño: index.html 1.200.000 bytes y 340.000 con gzip; datos/precios.json 100.000. --tope-html y --tope-gzip
+//     --precios usa otro archivo de precios en vez de datos/precios.json (pruebas y capturas, con precios congelados);
+//     --ideas hace lo mismo con el recetario (datos/ideas.json)
+//   Topes de tamaño: index.html 1.600.000 bytes y 440.000 con gzip (Ronda 8, solo por el recetario; antes 1.200.000 y 340.000); datos/precios.json 100.000. --tope-html y --tope-gzip
 //     solo pueden bajarlos (las pruebas los usan para comprobar que la construcción falla).
 // Sin dependencias: requiere Node 18 o superior.
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
@@ -58,10 +59,13 @@ const datosEnvases = JSON.stringify(JSON.parse(await leer('datos/envases.json'))
   .replace(/<\//g, '<\\/').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
 
 // Ideas del catálogo con cantidades, pasos y tiempo (Ronda 4, Etapa 28).
-const archivoIdeas = await leer('datos/ideas.json');
+// --ideas <archivo> (solo con --salida): otro recetario en vez de datos/ideas.json (las pruebas lo usan para comprobar que un recetario roto hace fallar la construcción).
+if (arg('--ideas') && !arg('--salida')) throw new Error('--ideas solo se usa con --salida: index.html del repositorio siempre se construye con datos/ideas.json.');
+const archivoIdeas = arg('--ideas') ? await readFile(resolve(arg('--ideas')), 'utf8') : await leer('datos/ideas.json');
 if (Buffer.byteLength(archivoIdeas) > 450000) throw new Error('datos/ideas.json pesa más de 450.000 bytes: ' + Buffer.byteLength(archivoIdeas));
 // El recetario cumple el formato de docs/recetario.md (Ronda 8, B-01): si no, la construcción falla con el nombre de la receta y el motivo.
-{
+// --congelado (solo con --salida --ideas): no valida; es el catálogo de la v21.7.1 que usan las pruebas viejas (pruebas/fixtures/ideas-v21.7.1.json).
+if (!(args.includes('--congelado') && arg('--salida') && arg('--ideas'))) {
   const { validarRecetario } = await import('./validar-recetario.mjs');
   const errores = validarRecetario(JSON.parse(archivoIdeas));
   if (errores.length) throw new Error('datos/ideas.json no cumple docs/recetario.md:\n' + errores.slice(0, 15).map(e => `  · ${e.receta}: ${e.motivo}`).join('\n') + (errores.length > 15 ? `\n  … y ${errores.length - 15} más` : ''));
@@ -118,7 +122,7 @@ new vm.Script(script, { filename: 'index.html' });
 new vm.Script(sw, { filename: 'sw.js' });
 if (/\{\{[A-Z]+\}\}|__DATOS_NUTRICION__|__DATOS_PRECIOS__|__DATOS_ENVASES__|__DATOS_IDEAS__|__DATOS_AVISOS_HOY__|__DATOS_ESTACION__|__DATOS_CADENAS__|__FUENTE_FRAUNCES_\d+__/.test(html)) throw new Error('Quedaron marcas sin reemplazar en index.html');
 
-const topeHtml = Math.min(1200000, Number(arg('--tope-html')) || 1200000), topeGzip = Math.min(340000, Number(arg('--tope-gzip')) || 340000);
+const topeHtml = Math.min(1600000, Number(arg('--tope-html')) || 1600000), topeGzip = Math.min(440000, Number(arg('--tope-gzip')) || 440000);
 if (Buffer.byteLength(html) > topeHtml) throw new Error(`index.html pesa más de ${topeHtml.toLocaleString('es-AR')} bytes: ${Buffer.byteLength(html)}`);
 const pesoGzip = gzipSync(html).length;
 if (pesoGzip > topeGzip) throw new Error(`index.html pesa más de ${topeGzip.toLocaleString('es-AR')} bytes con gzip: ${pesoGzip}`);

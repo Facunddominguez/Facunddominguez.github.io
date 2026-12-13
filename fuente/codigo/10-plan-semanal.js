@@ -957,6 +957,8 @@ function renderPlan(){
     }catch(e){
       // init() puede pintar antes de que 24 defina sus constantes: se repinta al terminar la carga.
     }
+    // Ronda 8 (B-05): "2 clásicos de casa" cuando la semana tiene clásicos.
+    try{const cl=Receta.textoClasicos(Receta.caserosEnLaSemana(plan));if(cl)t=t?t+" · "+cl:cl}catch(e){}
     obj.textContent=t;
     // Ronda 7 (S-02): "Completar N precios" (y los otros enlaces de la línea de precios) quedan en la línea de los objetivos, como enlaces.
     const q=document.getElementById("planPreciosEstado"),enlaces=q?[...q.querySelectorAll("button")]:[];

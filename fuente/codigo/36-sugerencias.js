@@ -34,12 +34,12 @@ function sugerenciasPara(comida,dia,opciones){
   const evitar=preferenciasEvitar(),tengo=MarcasDespensa.pantryMarkedMatcher(),stock=Object.values(loadStockQuantities()).filter(s=>s.quantity>0).map(s=>ingredientKey(s.name));
   const enDespensa=n=>tengo.has(n)||stock.includes(ingredientKey(n));
   const evitada=texto=>!textoPermitido(texto);
-  const out=[];
+  const out=[],yaHay=Receta.caserosEnLaSemana(),estiloOk=idea=>conImposibles||Receta.permiteEstilo(idea,yaHay);
   // v19.4 (R5-C-02): desayuno y merienda sugieren una idea (del catálogo de desayunos o de tus desayunos guardados), igual que almuerzo y cena.
   if(comida==="desayuno"||comida==="merienda"){
     const ya=new Set();
     for(const idea of data.desayunoCatalog||[]){
-      if(!idea||!idea.text||ya.has(normalizeSearchText(idea.text))||evitada(textoDeIdea(idea))||(!conImposibles&&!Equipos.puedeIdea(idea,eq)))continue;
+      if(!idea||!idea.text||ya.has(normalizeSearchText(idea.text))||evitada(textoDeIdea(idea))||!estiloOk(idea)||(!conImposibles&&!Equipos.puedeIdea(idea,eq)))continue;
       ya.add(normalizeSearchText(idea.text));
       out.push({tipo:"idea",idea,peso:1})
     }
@@ -55,7 +55,7 @@ function sugerenciasPara(comida,dia,opciones){
   if(comida!=="almuerzo"&&comida!=="cena"&&comida!=="plato")return out;
   for(const idea of data.menuCatalog){
     const ings=ideaIngredientes(idea);
-    if(!ings.length||evitada(textoDeIdea(idea))||(!conImposibles&&!Equipos.puedeIdea(idea,eq)))continue;
+    if(!ings.length||evitada(textoDeIdea(idea))||!estiloOk(idea)||(!conImposibles&&!Equipos.puedeIdea(idea,eq)))continue;
     out.push({
       tipo:"idea",idea,peso:1+ings.filter(enDespensa).length
     })
@@ -68,7 +68,7 @@ function sugerenciasPara(comida,dia,opciones){
       ings=Semana.extractIngredients(item)
     }catch(e){
     }
-    if(evitada(mealName(item)+" "+ings.join(" "))||(!conImposibles&&!Equipos.puedeComida(item,eq)))continue;
+    if(evitada(mealName(item)+" "+ings.join(" "))||!estiloOk(Receta.ideaDe(item))||(!conImposibles&&!Equipos.puedeComida(item,eq)))continue;
     out.push({
       tipo:"mia",item,peso:1+ings.filter(enDespensa).length
     })

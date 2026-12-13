@@ -89,13 +89,15 @@ var ArmameSemana=(function(){
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const nombre=mealName(it);
       if(!ings.length||!ver(nombre,ings)||!Equipos.puedeComida(it,eq))continue;
-      const k=clave(nombre);
-      if(!por.has(k))por.set(k,{k,nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey)})
+      const k=clave(nombre),idea=Receta.ideaDe(it);
+      // Ronda 8 (B-05): con el estilo "equilibrada" no se arma con clásicos de casa.
+      if(Receta.esCasero(idea)&&Perfil.estilo()==="equilibrada")continue;
+      if(!por.has(k))por.set(k,{k,nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey),casero:Receta.esCasero(idea)})
     }
     for(const idea of data.menuCatalog){
       const ings=ideaIngredientes(idea),k=clave(idea.text);
-      if(!ings.length||por.has(k)||!ver(textoDeIdea(idea),ings)||!Equipos.puedeIdea(idea,eq))continue;
-      por.set(k,{k,nombre:idea.text,tipo:"idea",idea,ings:ings.map(ingredientKey)})
+      if(!ings.length||por.has(k)||!ver(textoDeIdea(idea),ings)||!Equipos.puedeIdea(idea,eq)||(Receta.esCasero(idea)&&Perfil.estilo()==="equilibrada"))continue;
+      por.set(k,{k,nombre:idea.text,tipo:"idea",idea,ings:ings.map(ingredientKey),casero:Receta.esCasero(idea)})
     }
     return [...por.values()]
   }
@@ -107,18 +109,19 @@ var ArmameSemana=(function(){
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const nombre=mealName(it);
-      if(!ings.length||!textoPermitido(nombre+" "+ings.join(" "))||!Equipos.puedeComida(it,eq)||vistas.has(clave(nombre)))continue;
+      const casero=Receta.esCasero(Receta.ideaDe(it));
+      if(!ings.length||!textoPermitido(nombre+" "+ings.join(" "))||!Equipos.puedeComida(it,eq)||vistas.has(clave(nombre))||(casero&&Perfil.estilo()==="equilibrada"))continue;
       vistas.add(clave(nombre));
-      out.push({k:clave(nombre),nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey)})
+      out.push({k:clave(nombre),nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey),casero})
     }
     // Etapa 29: las ideas de desayuno y merienda (con sus cantidades) entran como candidatas. Las plantillas de abajo quedan solo de
     // respaldo, cuando los filtros de dieta dejan menos de 6 ideas.
     const deIdeas=[];
     for(const idea of data.desayunoCatalog||[]){
       const k=clave(idea.text);
-      if(vistas.has(k)||!textoPermitido(textoDeIdea(idea))||!Equipos.puedeIdea(idea,eq))continue;
+      if(vistas.has(k)||!textoPermitido(textoDeIdea(idea))||!Equipos.puedeIdea(idea,eq)||(Receta.esCasero(idea)&&Perfil.estilo()==="equilibrada"))continue;
       vistas.add(k);
-      deIdeas.push({k,nombre:idea.text,tipo:"idea",idea,estado:IdeasHoja.ideaComoComida(idea),ings:IdeasHoja.nombresDeIdea(idea).map(ingredientKey)})
+      deIdeas.push({k,nombre:idea.text,tipo:"idea",idea,estado:IdeasHoja.ideaComoComida(idea),ings:IdeasHoja.nombresDeIdea(idea).map(ingredientKey),casero:Receta.esCasero(idea)})
     }
     out.push(...deIdeas);
     if(deIdeas.length>=6)return out;
@@ -202,7 +205,7 @@ var ArmameSemana=(function(){
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const k=clave(mealName(it));
-      sem.comidas.set(dia+"|"+slot,{k,ings:ings.map(ingredientKey),item:it});
+      sem.comidas.set(dia+"|"+slot,{k,ings:ings.map(ingredientKey),item:it,casero:Receta.esCasero(Receta.ideaDe(it))});
       sem.cuenta.set(k,(sem.cuenta.get(k)||0)+1);
       for(const g of new Set(ings.map(ingredientKey)))sem.ings.set(g,(sem.ings.get(g)||0)+1);
       if(esPlatoPos(dia+"|"+slot))for(const b of basesDe(ings.map(ingredientKey)))sem.bases.set(b,(sem.bases.get(b)||0)+1)
@@ -210,7 +213,7 @@ var ArmameSemana=(function(){
     return sem
   }
   function sumar(sem,pos,c,delta){
-    if(delta>0)sem.comidas.set(pos,{k:c.k,ings:c.ings,cand:c});else sem.comidas.delete(pos);
+    if(delta>0)sem.comidas.set(pos,{k:c.k,ings:c.ings,cand:c,casero:!!c.casero});else sem.comidas.delete(pos);
     sem.cuenta.set(c.k,(sem.cuenta.get(c.k)||0)+delta);
     for(const g of new Set(c.ings))sem.ings.set(g,Math.max(0,(sem.ings.get(g)||0)+delta));
     if(esPlatoPos(pos))for(const b of basesDe(c.ings))sem.bases.set(b,Math.max(0,(sem.bases.get(b)||0)+delta))
@@ -288,8 +291,16 @@ var ArmameSemana=(function(){
     // Pasadas: 1) con todo (sin repetir la semana pasada y con el tiempo), 2) repitiendo, 3) sin mirar el tiempo, 4) sin ninguna.
     const PASADA_COMPLETA={repite:false,tiempo:false},PASADAS=[PASADA_COMPLETA,{repite:true,tiempo:false},{repite:false,tiempo:true},{repite:true,tiempo:true}];
     const asignadas=new Map(),dobles=[],vecina=(dia,slot,delta)=>{const i=DAYS.findIndex(d=>d[0]===dia)+delta;return i>=0&&i<DAYS.length?(sem.comidas.get(DAYS[i][0]+"|"+slot)||{}).k:undefined};
+    // Ronda 8 (B-05): el estilo de comida. Con "con-gustos", hasta 2 clásicos de casa por semana; con "casera", al menos la mitad de los almuerzos y cenas equilibrados.
+    const estilo=Perfil.estilo(),totalPlato=DAYS.reduce((n,[d])=>n+["almuerzo","cena"].filter(s=>!Perfil.sinPlanificar(d,s)).length,0);
+    const cuantosCaseros=(soloPlato)=>{let n=0;for(const [p,x] of sem.comidas)if(x.casero&&(!soloPlato||esPlatoPos(p)))n++;return n};
     const valido=(c,dia,slot,pos,pasada,sinTopeDeBases)=>{
       if((sem.cuenta.get(c.k)||0)>=MAX_REPETIDA)return false;
+      if(c.casero){
+        if(estilo==="equilibrada")return false;
+        if(estilo==="con-gustos"&&cuantosCaseros(false)>=Receta.MAX_CON_GUSTOS)return false;
+        if(estilo==="casera"&&esPlatoPos(pos)&&cuantosCaseros(true)+1>Math.floor(totalPlato/2))return false
+      }
       // Etapa 49: dos o más "No" seguidos sin un "Sí" después: no se elige.
       if(Gustos.disgustada(c.k,gustos))return false;
       if(pasada){
@@ -339,6 +350,11 @@ var ArmameSemana=(function(){
         let puntos=1+(slotPool(slot)==="plato"?0.6:0.1)*reuso+0.4*desp+r()*0.8;
         // Lo que guardaste (por ejemplo las ideas que elegiste en la bienvenida) entra primero; lo armado antes "de la semana" no.
         if(c.tipo==="mia"&&c.item&&!c.item.deLaSemana)puntos+=2;
+        // Ronda 8 (B-05): los clásicos de casa entran, con "con-gustos", de preferencia en las cenas de viernes a domingo; con "casera", un empujón.
+        if(c.casero){
+          if(estilo==="con-gustos")puntos+=(slot==="cena"&&["viernes","sabado","domingo"].includes(dia))?3:-2;
+          else if(estilo==="casera")puntos+=1.5
+        }
         for(const g of gruposDe(c))if(metas[g]&&faltaGrupo[g]>0)puntos+=3;
         if(meta){const v=costo(c,dia,slot);if(v>meta)puntos-=1.5*(v/meta-1)}
         // Etapa 49: prefiere tus favoritas, las comidas con "Sí" y las que más comiste; baja lo que tiene más "No" que "Sí".
@@ -503,7 +519,8 @@ var ArmameSemana=(function(){
   const listaY=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
   // Primera línea: "Listo: 28 comidas armadas · ≈ $X la semana." y, si hay presupuesto, si entra o cuánto se pasa y qué pesa más.
   function lineaDe(res){
-    let t="Listo: "+res.llenos+(res.llenos===1?" comida armada":" comidas armadas")+(res.costo?" · "+(res.sinEstimar?"al menos ":"")+"≈ "+pesosAviso(res.costo)+" la semana":"")+".";
+    const clasicos=Receta.textoClasicos(res.asignadas.filter(a=>a.cand&&a.cand.casero).length);
+    let t="Listo: "+res.llenos+(res.llenos===1?" comida armada":" comidas armadas")+(res.costo?" · "+(res.sinEstimar?"al menos ":"")+"≈ "+pesosAviso(res.costo)+" la semana":"")+(clasicos?" · "+clasicos:"")+".";
     if(res.presupuesto&&res.costo){
       if(res.pasado){
         const pesan=masPesan();

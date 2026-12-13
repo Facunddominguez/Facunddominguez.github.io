@@ -81,6 +81,43 @@ minutos(idea){
   const f=Receta.forma(idea);
   return f&&f.minutos?f.minutos:0
 },
+// ---- estilo de comida: "Clásico de casa" (Ronda 8, Etapa 74) ----
+// Una idea con estilo `casero` es un clásico de casa; sin estilo (o equilibrado) es equilibrada. El estilo de la persona (Perfil.estilo()):
+// equilibrada = nunca se proponen clásicos; con-gustos = hasta 2 por semana, de preferencia en cenas de viernes a domingo;
+// casera = sin tope, pero con al menos la mitad de los almuerzos y cenas equilibrados. A mano siempre se pueden elegir.
+MAX_CON_GUSTOS:2,
+esCasero(idea){
+  return !!idea&&idea.estilo==="casero"
+},
+// La idea de una comida guardada (o null).
+ideaDe(item){
+  try{return IdeasHoja.ideaDeComida(item)}catch(e){return null}
+},
+// Cuántos clásicos de casa tiene la semana (el plan de ahora).
+caserosEnLaSemana(plan,saved){
+  try{
+    plan=plan||loadPlan();saved=saved||MisPlatos.loadSaved();
+    const por=new Map(saved.map(x=>[x.id,x]));
+    let n=0;
+    for(const [d] of DAYS)for(const [s] of SLOTS){
+      const it=por.get((plan[d]||{})[s]);
+      if(it&&Receta.esCasero(Receta.ideaDe(it)))n++
+    }
+    return n
+  }catch(e){return 0}
+},
+// ¿Sugerime (y Armame, al armar) puede proponer esta idea con el estilo de ahora? `yaHay` = clásicos que ya tiene la semana.
+permiteEstilo(idea,yaHay){
+  if(!Receta.esCasero(idea))return true;
+  const e=Perfil.estilo();
+  if(e==="equilibrada")return false;
+  if(e==="con-gustos")return (yaHay===undefined?Receta.caserosEnLaSemana():yaHay)<Receta.MAX_CON_GUSTOS;
+  return true
+},
+// "2 clásicos de casa" (o "1 clásico de casa"); "" si no hay ninguno.
+textoClasicos(n){
+  return n>0?n+(n===1?" clásico de casa":" clásicos de casa"):""
+},
 // ---- la elección (miPlatoFacil_variantes_v1) ----
 validVariantes(o){
   if(!o||typeof o!=="object"||Array.isArray(o)||o.v!==1)return false;
