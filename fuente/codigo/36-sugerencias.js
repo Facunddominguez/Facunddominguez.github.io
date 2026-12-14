@@ -47,7 +47,7 @@ function sugerenciasPara(comida,dia,opciones){
       if(!item||item.type!=="desayuno"||item.recipeSourceId||ya.has(normalizeSearchText(mealName(item))))continue;
       let ings=[];
       try{ings=Semana.extractIngredients(item)}catch(e){}
-      if(evitada(mealName(item)+" "+ings.join(" "))||(!conImposibles&&!Equipos.puedeComida(item,eq)))continue;
+      if(evitada(mealName(item)+" "+ings.join(" "))||!estiloOk(Receta.ideaDe(item))||(!conImposibles&&!Equipos.puedeComida(item,eq)))continue;
       out.push({tipo:"mia",item,peso:1})
     }
     return out

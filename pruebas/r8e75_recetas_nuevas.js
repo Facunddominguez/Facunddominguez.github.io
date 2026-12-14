@@ -1,11 +1,12 @@
 // R8 · Etapa 75 (Recetario: platos nuevos): ítems N-01 a N-04 de docs/ronda-8-lista.md. Miran el recetario incrustado en la app y lo que se ve en pantalla.
 (async () => {
   const H = R8H(), { ok, espera } = H;
+  const abrirReal = (iso, datos) => H.abrirEn(iso, datos, { recetario: true }); // el recetario de hoy (las pruebas viejas usan el congelado de la v21.7.1)
   const ev = x => H.ev(x), doc = () => H.doc(), q = H.q, qa = H.qa, $ = id => doc().getElementById(id);
   const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const viejo = (await (await fetch("/tests/fixtures/ideas-v21.7.1.json", { cache: "no-store" })).json()).ideas;
   try {
-  await H.abrirEn("2026-11-23", { ...H.MARCA });
+  await abrirReal("2026-11-23", { ...H.MARCA });
   const todas = JSON.parse(ev("JSON.stringify(IDEAS_DATOS.ideas)"));
   const nuevas = todas.slice(100);
   // ---- N-01 ----
