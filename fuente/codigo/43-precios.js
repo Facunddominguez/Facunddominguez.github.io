@@ -610,7 +610,7 @@ function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
     if(!razones.length)razones.push("la Lista y la Semana redondean distinto los paquetes")
   }
   const motivo=razones.join(" y ");
-  return donde==="lista"?"La Semana da "+formatoPesos(totalSemana)+" y esta Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
+  return donde==="lista"?"Semana "+formatoPesos(totalSemana)+" y Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
 }
 // ≈ costo de una comida del plan para todo el hogar, o "" si no hay precios o cantidades. Con estimados lo dice.
 function costoDeLaComida(item,porciones,dia,slot){

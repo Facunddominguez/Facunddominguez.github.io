@@ -314,7 +314,8 @@ shoppingRow(x,i,checked,detail){
   // Los separadores (": " y " · ") van en spans ocultos para la vista pero presentes en el texto: lo que se copia, se lee con un lector de pantalla
   // y miran las pruebas sigue siendo "Papa: 1,2 kg · ≈ $1.555".
   // Ronda 8 (U-04): sale el ⓘ de cada renglón; tocar el nombre abre la misma información (nutrientes, fuente y precio). El casillero sigue marcando.
-  const titulo=ce("button","shop-item__ficha shop-item__titulo",k>0?base.slice(0,k):base);
+  // El botón envuelve el nombre y la cantidad: mide 44 px de alto sin sumar una línea más a cada renglón.
+  const titulo=ce("button","shop-item__ficha");
   titulo.type="button";
   titulo.dataset.fichaIngrediente=x.name;
   titulo.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
@@ -322,9 +323,10 @@ shoppingRow(x,i,checked,detail){
     ev.preventDefault();ev.stopPropagation();
     Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
   });
+  titulo.append(ce("span","shop-item__titulo",k>0?base.slice(0,k):base));
+  if(k>0)titulo.append(ce("span","sr-only",": "));
+  if(cant)titulo.append(ce("span","shop-item__cantidad",cant));
   lab.append(titulo);
-  if(k>0)lab.append(ce("span","sr-only",": "));
-  if(cant)lab.append(ce("span","shop-item__cantidad",cant));
   if(x.precioTxt&&k>0)lab.append(ce("span","sr-only",extra.replace(/[\s·]+$/,"")?" ":" · "));
   if(imp)lab.append(ce("span","shop-item__precio",imp[2]));
   // v20.11 (R6-E-03): lo de estación lleva la marca "de estación". Va como ::after del texto (CSS), así el texto de la fila
@@ -637,7 +639,7 @@ function renderCompras(){
   }
   // Ronda 8 (U-05): un solo renglón al final explica qué es un estimado; los renglones dicen "≈ $…" y "estimado".
   if(pend.some(x=>/^estimado/.test(String(precios&&precios.porClave.get(x.key)||"")))){
-    nodes.push(ce("p","screen__hint compras-nota-estimado","≈ es un precio estimado, de productos parecidos. Tocá el nombre para poner el tuyo."))
+    nodes.push(ce("p","screen__hint compras-nota-estimado","≈ estimado: tocá el nombre para poner tu precio."))
   }
   cont.replaceChildren(...nodes);
   {const barra=document.getElementById("comprasBarra");if(barra)barra.hidden=!items.length}

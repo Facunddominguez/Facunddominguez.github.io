@@ -92,14 +92,14 @@
   await H.abrirEn("2026-11-23", { ...H.MARCA, ...H.PRES(60000), miPlatoFacil_pantryQuantities_v1: JSON.stringify({ '["pollo","kg"]': { name: "Pollo", quantity: 3, unit: "kg" }, '["papa","kg"]': { name: "Papa", quantity: 5, unit: "kg" }, '["arroz","kg"]': { name: "Arroz", quantity: 5, unit: "kg" }, '["zanahoria","kg"]': { name: "Zanahoria", quantity: 3, unit: "kg" } }) });
   ev('openTab("semana")'); await espera(250); await ev('ArmameSemana.correr("todo")'); await espera(900); ev('openTab("compras")'); await espera(600);
   const motivoMas = norm(ev('explicarDiferenciaTotales("lista", 90000, 50000, [])'));
-  ok("R8-U-07 si la Lista da más que la Semana, el motivo sale de los datos y no inventa productos a mano", /^La Semana da ≈? ?\$[\d.]+ y esta Lista ≈? ?\$[\d.]+: /.test(motivoMas) && !/a mano/.test(motivoMas) && /redondean distinto/.test(motivoMas), motivoMas);
+  ok("R8-U-07 si la Lista da más que la Semana, el motivo sale de los datos y no inventa productos a mano", /^Semana ≈? ?\$[\d.]+ y Lista ≈? ?\$[\d.]+: /.test(motivoMas) && !/a mano/.test(motivoMas) && /redondean distinto/.test(motivoMas), motivoMas);
   const difL = $("comprasDiferencia"), vistaL = visible(difL), textoL = norm(difL.textContent);
   ev('openTab("semana")'); await espera(500);
   const difS = $("planDiferencia");
-  ok("R8-U-07 si el total de la Lista y el de la Semana no coinciden, la Lista lo explica en una línea con el motivo real (lo que ya tenés en casa)", vistaL && /^La Semana da ≈ \$[\d.]+ y esta Lista ≈ \$[\d.]+: ya tenés en casa \d+ productos?/.test(norm(difL.textContent)), textoL);
+  ok("R8-U-07 si el total de la Lista y el de la Semana no coinciden, la Lista lo explica en una línea con el motivo real (lo que ya tenés en casa)", vistaL && /^Semana ≈ \$[\d.]+ y Lista ≈ \$[\d.]+: ya tenés en casa \d+ productos?/.test(norm(difL.textContent)), textoL);
   ok("R8-U-07 y la Semana también, con la misma razón", visible(difS) && /^La Lista da ≈ \$[\d.]+: ya tenés en casa \d+ productos?/.test(norm(difS.textContent)), norm(difS.textContent));
   await H.abrirEn("2026-11-23", { ...H.MARCA, ...H.PRES(60000) }); ev('openTab("semana")'); await espera(250); await ev('ArmameSemana.correr("todo")'); await espera(800); ev('openTab("compras")'); await espera(600);
-  ok("R8-U-07 si los totales coinciden (o no hay nada que descontar), no se dice nada", !visible($("comprasDiferencia")) || /^La Semana da/.test(norm($("comprasDiferencia").textContent)));
+  ok("R8-U-07 si los totales coinciden (o no hay nada que descontar), no se dice nada", !visible($("comprasDiferencia")) || /^Semana ≈/.test(norm($("comprasDiferencia").textContent)));
   } catch (e) { ok("R8-U-00 la batería no se interrumpe: " + String(e.stack).split("\n").slice(0, 3).join(" | "), false) }
   return H.terminar();
 })()

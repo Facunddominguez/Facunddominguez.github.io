@@ -30,10 +30,12 @@
     await armada({ ...normal(), ...PRES(30000) });
     const pasa = $("planPresupuesto");
     ok("R7-S-02 si se pasa dice 'Te pasás $X' en rojo oscuro (#9F1D1D)", /Te pasás \$[\d.]+$/.test(norm(pasa.textContent)) && H.css(pasa, "color") === H.rgb("#9F1D1D") && pasa.classList.contains("is-pasa"), norm(pasa.textContent));
-    const obj = $("planObjetivos");
-    ok("R7-S-02 los objetivos de la semana van en una línea debajo ('Verduras 14/10 ✓ · Legumbres …') y 'Completar N precios' queda en esa línea como enlace", visible(obj) && /Verduras \d+\/\d+/.test(norm(obj.textContent)) && !!obj.querySelector("[data-completar-precios]") && /^Completar \d+ precios?$/.test(norm(obj.querySelector("[data-completar-precios]").textContent)) && barra.getBoundingClientRect().bottom <= obj.getBoundingClientRect().top + 1, norm(obj.textContent));
-    const enlace = obj.querySelector("[data-completar-precios]");
-    ok("R7-S-02 el enlace Completar precios mide 44 px de alto y abre la pantalla de siempre", enlace.getBoundingClientRect().height >= 43.5, String(enlace.getBoundingClientRect().height));
+    // Ronda 8 (U-02): los objetivos y "Completar N precios" salieron de la vista principal: están en la hoja que abren las dos líneas del resumen.
+    $("planEquilibrio").click(); await espera(400);
+    const hojaS = doc().querySelector(".hoja"), obj = hojaS, enlace = hojaS && hojaS.querySelector("[data-completar-precios]");
+    ok("R7-S-02 los objetivos de la semana ('Verduras 14/10 ✓ · Legumbres …') y 'Completar N precios' como enlace están en la hoja del resumen (Ronda 8, U-02: antes iban en una línea debajo de la barra)", visible(obj) && /Verduras \d+\/\d+/.test(norm(obj.textContent)) && !!enlace && /^Completar \d+ precios?$/.test(norm(enlace.textContent)) && barra.getBoundingClientRect().bottom <= $("planEquilibrio").getBoundingClientRect().top + 1 && !visible($("planObjetivos")), norm(obj ? obj.textContent : ""));
+    ok("R7-S-02 el enlace Completar precios mide 44 px de alto y abre la pantalla de siempre", !!enlace && enlace.getBoundingClientRect().height >= 43.5, String(enlace ? enlace.getBoundingClientRect().height : 0));
+    ev("hoja.cerrar()"); await espera(250);
     const sinPres = normal(); delete sinPres.miPlatoFacil_shoppingBudget_v1;
     await armada(sinPres);
     ok("R7-S-02 sin presupuesto la barra muestra solo el total ('≈ $X esta semana')", /^≈ \$[\d.]+ esta semana$/.test(norm($("planPresupuesto").textContent)), norm($("planPresupuesto").textContent));

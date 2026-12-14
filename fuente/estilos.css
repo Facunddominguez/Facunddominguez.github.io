@@ -4328,8 +4328,8 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .hueco-dia__acciones{display:flex;flex-wrap:wrap;gap:8px}
 .hueco-dia__acciones .button{flex:1 1 0;min-width:0;margin:0;min-height:44px}
 /* Ronda 8 · Etapa 77: Lista (U-04): el nombre abre la ficha (sin ⓘ) y el casillero marca con 44 px */
-#comprasList .shop-item__ficha.shop-item__titulo{flex:none;width:auto;height:auto;min-height:44px;display:flex;align-items:center;padding:0;border:0;border-radius:0;background:none;justify-self:start;text-align:left;font:inherit;font-weight:600;font-size:16px;line-height:1.25;color:var(--tinta);cursor:pointer;overflow-wrap:anywhere}
-#comprasList .is-done .shop-item__ficha.shop-item__titulo{text-decoration:line-through;color:var(--secundario)}
+#comprasList .shop-item__ficha{flex:none;grid-column:1;grid-row:1 / span 2;width:auto;min-width:44px;height:auto;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;justify-self:start;padding:0;border:0;border-radius:0;background:none;text-align:left;font:inherit;line-height:1.25;color:var(--tinta);cursor:pointer;overflow-wrap:anywhere}
+#comprasList .is-done .shop-item__ficha .shop-item__titulo{text-decoration:line-through;color:var(--secundario)}
 #comprasList .shop-item input[type="checkbox"],#manualShopList .shop-item input[type="checkbox"]{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer}
 #comprasList .shop-item input[type="checkbox"]::before,#manualShopList .shop-item input[type="checkbox"]::before{content:"";position:absolute;inset:9px;border:2px solid var(--tinta);border-radius:6px;background:var(--superficie)}
 #comprasList .shop-item input[type="checkbox"]:checked::before,#manualShopList .shop-item input[type="checkbox"]:checked::before{background:var(--accion);border-color:var(--accion)}
@@ -4354,3 +4354,6 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .semana-resumen-hoja__linea{margin:0;font-weight:600}
 .semana-resumen-hoja__armado{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--linea)}
 #planAviso[hidden],#comprasDiferencia[hidden],#planDiferencia[hidden],#planEquilibrio[hidden]{display:none}
+/* Ronda 8 (U-04): el nombre mide 44 px de alto, así que el renglón no suma relleno de más (R4-26-alto: la Lista de ejemplo en 3.300 px o menos). */
+#comprasList .shop-item{min-height:52px;padding:4px 0 4px 2px}
+#comprasList .shop-item>label{padding:0}
