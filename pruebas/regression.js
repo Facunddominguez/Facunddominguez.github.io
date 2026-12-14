@@ -93,7 +93,7 @@
   await click('[data-section-tab="mas"]');
   // v15: "Consejos" pasó a ser la pantalla Ideas; una idea abre su detalle en una hoja que se cierra (v15.2: desde Más).
   // v15.3: Ideas está en Comidas (segmento "Mis comidas | Ideas"); muestra 8 y "Ver todas".
-  await click('[data-section-tab="miscomidas"]'); await click('#misplatos [data-comidas-vista="ideas"]'); await click("#menuIdeas [data-ideas-ver-todas]");
+  await click('[data-section-tab="miscomidas"]'); await click('#misplatos [data-comidas-vista="ideas"]'); await click("[data-explorar-avanzada]"); await click("#menuIdeas [data-ideas-ver-todas]");
   const ideasOpen = scr() === "ideas" && document.querySelectorAll("#menuIdeas [data-idea-open]").length === data.menuCatalog.length;
   await click("#menuIdeas [data-ideas-ver-todas]");
   await click("#menuIdeas [data-idea-open]"); const sheetOpen = hoja.abierta() && document.getElementById("hojaTitulo").textContent === data.menuCatalog[0].text;

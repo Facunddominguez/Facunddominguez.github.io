@@ -25,7 +25,9 @@
     ok("R7-R-01 el buscador filtra las tarjetas", filtradas.length >= 1 && filtradas.length < tarjetas.length && filtradas.every(t => /garbanzo/i.test(t.textContent)), filtradas.length + " de " + tarjetas.length);
     si.value = ""; si.dispatchEvent(new (H.w().Event)("input", { bubbles: true })); await espera(200);
     doc().querySelector('[data-comidas-vista="ideas"]').click(); await espera(500);
-    ok("R7-R-01 las Ideas y 'Con lo que tengo' siguen a un toque", doc().querySelector(".screen.is-active").id === "ideas" && qa("[data-ideas-con-lo-que-tengo]").length >= 1, doc().querySelector(".screen.is-active").id);
+    ok("R7-R-01 Explorar (antes Ideas) y 'Con lo que tengo' siguen a un toque (Ronda 8, E-01 y E-03)", doc().querySelector(".screen.is-active").id === "explorar" && !!$("explorarFiltrar") && qa("[data-explorar-avanzada]").length === 1, doc().querySelector(".screen.is-active").id);
+    doc().querySelector("[data-explorar-avanzada]").click(); await espera(500);
+    ok("R7-R-01 la Búsqueda avanzada (la pantalla de Ideas) sigue a un toque de Explorar, con 'Con lo que tengo'", doc().querySelector(".screen.is-active").id === "ideas" && qa("[data-ideas-con-lo-que-tengo]").length >= 1, doc().querySelector(".screen.is-active").id);
 
     // ---- R-02 ----
     ev('openTab("miscomidas")'); await espera(300);

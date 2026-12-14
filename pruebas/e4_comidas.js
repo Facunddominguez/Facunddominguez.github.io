@@ -57,11 +57,11 @@
   await irA("miscomidas");
   const enMis = pantalla() === "misplatos" && visible(q('#misplatos [data-comidas-vista="mias"][aria-pressed="true"]'));
   await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
-  const enIdeas = pantalla() === "ideas" && !$("homeTop").classList.contains("is-visible") && q('[data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
+  const enIdeas = pantalla() === "explorar" && !$("homeTop").classList.contains("is-visible") && q('[data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
   await tocar(q('[data-section-tab="hoy"]')); await tocar(q('[data-section-tab="miscomidas"]'));
-  const recuerda = pantalla() === "ideas";
-  await tocar(q('#ideas [data-comidas-vista="mias"]'));
-  ok("C4-2 pestañas Hoy, Semana, Lista y Recetas (y el botón Más arriba); segmento Mis comidas | Ideas; moverse no escribe", nombres === "Hoy,Semana,Lista,Recetas" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
+  const recuerda = pantalla() === "explorar";
+  await tocar(q('#explorar [data-comidas-vista="mias"]'));
+  ok("C4-2 pestañas Hoy, Semana, Lista y Recetas (y el botón Más arriba); segmento Mis comidas | Explorar; moverse no escribe", nombres === "Hoy,Semana,Lista,Recetas" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
 
   // C4-3 Adaptador: la misma tarjeta para platos y recetas, sin juntar ni escribir los datos
   const cp = ev("comidaDesdePlato(MisPlatos.loadSaved().find(x => !x.recipeSourceId))"), cr = ev("comidaDesdeReceta(Object.values(loadRecipeDetails())[0], loadRecipeAmounts(), false)");
@@ -170,8 +170,8 @@
   cargar({ ...conReceta(), miPlatoFacil_uiMode_v1: "completo", [MARCA]: '{"vista":true}' }); await abrir();
   const faltan = [];
   const ver = (nombre, cond) => { if (!cond) faltan.push(nombre) };
-  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
-  ver("Ideas", pantalla() === "ideas" && visible($("menuIdeas")));
+  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]')); await tocar(q('[data-explorar-avanzada]'));
+  ver("Ideas (ahora Búsqueda avanzada, desde Explorar)", pantalla() === "ideas" && visible($("menuIdeas")));
   await tocar(q("#recipeBuscarAbrir")); await espera(30);
   ver("Buscar por tiempo y método", visible($("recipeCatalogTime")) && visible($("recipeCatalogMetodo")) && visible($("recipeCatalogPrecio")));
   ver("Priorizar lo que tengo en la despensa", visible($("recipeRecommendPantry")));

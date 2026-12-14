@@ -108,7 +108,7 @@ activeTabRoot(){
   return TABS[activeTab].root
 },
 esRaizDePestana(cur){
-  return cur===Armado.activeTabRoot()||(activeTab==="miscomidas"&&cur==="ideas")||(activeTab==="compras"&&cur==="ingredientes")
+  return cur===Armado.activeTabRoot()||(activeTab==="miscomidas"&&(cur==="ideas"||cur==="explorar"))||(activeTab==="compras"&&cur==="ingredientes")
 },
 haptic(){
   if(!canVibrate)return;
