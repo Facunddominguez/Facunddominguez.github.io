@@ -4,7 +4,7 @@
   const ev = x => H.ev(x), doc = () => H.doc(), q = H.q, qa = H.qa, $ = id => doc().getElementById(id);
   const sn = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), visible = H.visible, J = k => JSON.parse(localStorage.getItem(k) || "null");
   const PERFIL = "miPlatoFacil_perfil_v1";
-  const abrirExplorar = async datos => { await H.abrirEn("2026-11-23", { ...H.MARCA, ...(datos || {}) }); ev('openTab("miscomidas")'); await espera(250); await H.toque(q('#misplatos [data-comidas-vista="ideas"]'), 400) };
+  const abrirExplorar = async datos => { await H.abrirEn("2026-11-23", { ...H.MARCA, ...(datos || {}) }, { recetario: true }); ev('openTab("miscomidas")'); await espera(250); await H.toque(q('#misplatos [data-comidas-vista="ideas"]'), 400) };
   const escribir = async t => { const b = $("explorarBuscar"); b.value = t; b.dispatchEvent(new (doc().defaultView.Event)("input", { bubbles: true })); await espera(250) };
   try {
   // ---- E-01 ----
@@ -27,6 +27,19 @@
   await escribir("horno");
   const apagadas = qa("#explorarResultados .explorar-card.is-apagado");
   ok("R8-E-01 lo que no se puede hacer con tu cocina se ve apagado con el motivo ('Necesita horno') y sigue a la vista", apagadas.length > 0 && apagadas.every(c => /Necesita horno/.test(c.innerText)) && qa("#explorarResultados .explorar-card").length > apagadas.length - 0, String(apagadas.length));
+  // Contraste de la tarjeta apagada (texto con la opacidad efectiva sobre el fondo de la tarjeta), en claro y en oscuro.
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) };
+  const medirApagada = () => ev(`(() => { const w = window, c = document.querySelector("#explorarResultados .explorar-card.is-apagado"); if (!c) return null;
+    const num = s => (s.match(/[\\d.]+/g) || []).map(Number), op = e => { let o = 1; for (; e && e.nodeType === 1; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o };
+    const fondo = num(getComputedStyle(c).backgroundColor).slice(0, 3);
+    return [".explorar-card__nombre", ".explorar-card__datos", ".explorar-card__motivo"].map(s => { const e = c.querySelector(s); if (!e) return null; const col = num(getComputedStyle(e).color), o = op(e); return { s, col: col.slice(0, 3), o, fondo } }) })()`);
+  const contrasteApagada = lecturas => lecturas.filter(Boolean).map(({ s, col, o, fondo }) => { const mez = col.map((v, i) => v * o + fondo[i] * (1 - o)), a = lum(mez), b = lum(fondo); return [s, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)] });
+  for (const [tema, datos] of [["claro", {}], ["oscuro", { miPlatoFacil_theme: "dark" }]]) {
+    await abrirExplorar({ ...datos, [PERFIL]: JSON.stringify({ v: 1, equipos: ["hornallas"] }) });
+    await escribir("milanesa");
+    const lect = await medirApagada(), cs = lect ? contrasteApagada(lect) : [];
+    ok(`R8-E-01 en la tarjeta apagada (${tema}) el motivo y los datos se leen con 4,5:1 o más`, cs.length === 3 && cs.filter(([s]) => !/nombre/.test(s)).every(([, c]) => c >= 4.5) && cs.find(([s]) => /nombre/.test(s))[1] >= 4.5, JSON.stringify(cs.map(([s, c]) => [s.replace(".explorar-card__", ""), +c.toFixed(2)])));
+  }
   await abrirExplorar();
   ok("R8-E-01 la búsqueda avanzada (tiempo y método, con lo que tengo, ideas de la IA, consejos de cocina) sigue a un toque", await (async () => { await H.toque(q("[data-explorar-avanzada]"), 400); return visible($("ideas")) && /Buscar por tiempo y método/.test($("ideas").innerText) && /Búsqueda avanzada/.test($("ideas").innerText) })());
   // ---- E-02 ----
@@ -43,7 +56,10 @@
   ok(`R8-E-02 con ${ev("Explorar.ideas().length")} recetas cada búsqueda responde en 100 ms o menos (${ms.toFixed(2)} ms)`, ms <= 100 && ev("Explorar.ideas().length") >= 300, String(ms));
   const t0 = Date.now(); await escribir("pollo"); const dt = Date.now() - t0;
   ok("R8-E-02 escribir en el buscador actualiza la lista con el conteo de resultados y un 'Limpiar' que solo aparece con texto", /recetas$/.test(H.norm($("explorarCuenta").textContent)) && visible($("explorarLimpiar")) && qa("#explorarResultados .explorar-card").length > 0, $("explorarCuenta").textContent);
+  await escribir("a");
+  ok("R8-E-02 si hay más de 60 resultados, el contador lo dice ('Mostrando 60 de N') y se ven 60", /^Mostrando 60 de \d+ recetas/.test(H.norm($("explorarCuenta").textContent)) && qa("#explorarResultados .explorar-card").length === 60, H.norm($("explorarCuenta").textContent));
   await H.toque($("explorarLimpiar"), 250);
+  ok("R8-E-02 los plurales en -es también encuentran ('limones' trae las de limón, 'panes' las de pan)", ev('Explorar.buscar("limones").length') > 0 && ev('Explorar.buscar("panes").length') > 0, ev('Explorar.buscar("limones").length') + "/" + ev('Explorar.buscar("panes").length'));
   ok("R8-E-02 'Limpiar' borra el texto y vuelven las filas por categoría", $("explorarBuscar").value === "" && visible($("explorarFilas")) && !visible($("explorarResultados")) && !visible($("explorarLimpiar")));
   await escribir("zzzxxx");
   ok("R8-E-02 sin coincidencias dice 'Ninguna receta coincide'", visible($("explorarVacio")) && /Ninguna receta coincide/.test($("explorarVacio").textContent));
@@ -72,9 +88,11 @@
   ok("R8-E-03 'Con lo que tengo' sin nada en la despensa no trae recetas", qa("#explorarResultados .explorar-card").length === 0 && visible($("explorarVacio")));
   await H.toque(q(".hoja [data-explorar-borrar]"), 250);
   await H.toque(q(".hoja [data-hoja-cerrar]"), 250);
-  await abrirExplorar({ miPlatoFacil_pantry: JSON.stringify({ lentejas: true, arroz: true, zanahoria: true, cebolla: true }) });
+  await abrirExplorar({ miPlatoFacil_pantry: JSON.stringify(["Lentejas", "Arroz", "Zanahoria", "Cebolla", "Papa", "Huevo"]) });
   ev('Explorar.alternar("tengo", "1")'); await espera(250);
-  ok("R8-E-03 'Con lo que tengo' usa la despensa: con lentejas, arroz, zanahoria y cebolla marcadas aparecen recetas que las usan", qa("#explorarResultados .explorar-card").length > 0 || ev("Explorar.activos()") === 1, String(qa("#explorarResultados .explorar-card").length));
+  const conTengo = qa("#explorarResultados .explorar-card").map(c => c.dataset.explorarIdea);
+  ok("R8-E-03 'Con lo que tengo' usa la despensa: aparecen recetas y cada una cumple la regla de la mitad de los ingredientes", conTengo.length > 0 && conTengo.every(t => ev(`Explorar.conLoQueTengo(IdeasHoja.ideaPorTexto(${JSON.stringify(t)}))`)), String(conTengo.length));
+  ok("R8-E-03 con la despensa cargada, 'Con lo que tengo' trae menos recetas que sin el filtro", conTengo.length < ev("Explorar.ideas().length"), String(conTengo.length));
   // ---- E-04 ----
   await abrirExplorar();
   const hasta = H.contarToques(); H.reiniciarToques();
@@ -87,17 +105,28 @@
   ok(`R8-E-04 desde Explorar se agrega una receta al jueves (${slot}) en 3 toques: tarjeta → Agregar a la semana → día y comida`, H.contarToques() === 3 && !!(plan.jueves || {})[slot] && /Agregada al/.test(H.norm(q(".hoja").innerText)), `${H.contarToques()} toques`);
   ok("R8-E-04 la receta agregada es la de la tarjeta (queda en Mis comidas con su nombre)", ev(`MisPlatos.loadSaved().some(x => x.id === loadPlan().jueves["${slot}"])`));
   ok("R8-E-04 la hoja de días muestra un solo toque por día y comida (chips de 44 px) y solo las comidas que planificás", qa(".hoja [data-explorar-agregar]").length >= 7 && qa(".hoja [data-explorar-agregar]").every(c => c.getBoundingClientRect().height >= 44));
-  await H.abrirEn("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, comidas: ["almuerzo"], dias: ["lunes", "martes", "miercoles"] }) });
+  await H.abrirEn("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, comidas: ["almuerzo"], dias: ["lunes", "martes", "miercoles"] }) }, { recetario: true });
   ev('openTab("miscomidas")'); await espera(250); await H.toque(q('#misplatos [data-comidas-vista="ideas"]'), 400);
   await H.toque(q("#explorarFilas .explorar-card"), 300); await H.toque(qa(".hoja button").find(b => /^Agregar a la semana$/.test(H.norm(b.textContent))), 300);
   const dias = qa(".hoja [data-explorar-agregar]").map(c => c.dataset.explorarAgregar);
-  ok("R8-E-04 si solo planificás el almuerzo de lunes a miércoles, solo ofrece esos tres huecos", dias.length === 3 && dias.every(d => /^(lunes|martes|miercoles)\|almuerzo$/.test(d)), dias.join(","));
-  await H.abrirEn("2026-11-23", { ...H.MARCA });
+  ok("R8-E-04 si solo planificás el almuerzo de lunes a miércoles, ofrece todos los huecos (7 días × almuerzo y cena) y deja en gris los que no planificás", dias.length === 14, dias.join(","));
+  const grises = qa(".hoja [data-explorar-agregar].is-sinplan").map(c => c.dataset.explorarAgregar);
+  ok("R8-E-04 los huecos no planificados se ven en gris, con aviso y 'sin planificar' para el lector de pantalla, y se pueden tocar", grises.length === 11 && !grises.some(d => /^(lunes|martes|miercoles)\|almuerzo$/.test(d)) && /se puede llenar a mano/i.test(q(".hoja").innerText) && qa(".hoja [data-explorar-agregar].is-sinplan").every(c => /sin planificar/.test(c.getAttribute("aria-label"))), grises.join(","));
+  await H.toque(q('.hoja [data-explorar-agregar="sabado|almuerzo"]'), 300);
+  ok("R8-E-04 un hueco 'Sin planificar' se llena a mano desde Explorar", !!(JSON.parse(ev("JSON.stringify(loadPlan())")).sabado || {}).almuerzo);
+  await H.abrirEn("2026-11-23", { ...H.MARCA }, { recetario: true });
   ev('openTab("miscomidas")'); await espera(250); await H.toque(q('#misplatos [data-comidas-vista="ideas"]'), 400);
   await escribir("avena");
   const idDes = qa("#explorarResultados .explorar-card").find(c => ev(`!!IdeasHoja.ideaPorTexto(${JSON.stringify(c.dataset.explorarIdea)}).desayuno`));
   await H.toque(idDes, 300); await H.toque(qa(".hoja button").find(b => /^Agregar a la semana$/.test(H.norm(b.textContent))), 300);
   ok("R8-E-04 una receta de desayuno o merienda se agrega al desayuno o la merienda (no al almuerzo)", qa(".hoja [data-explorar-agregar]").length > 0 && qa(".hoja [data-explorar-agregar]").every(c => /\|(desayuno|merienda)$/.test(c.dataset.explorarAgregar)));
+  // La hoja vieja de "Agregar a la semana" (Búsqueda avanzada, Con lo que tengo) ofrece las comidas según el tipo de receta.
+  await abrirExplorar();
+  ev('IdeasHoja.abrirIdea(data.desayunoCatalog[0])'); await espera(300);
+  const opcs = qa("#hojaIdeaComida option").map(o => o.value);
+  ok("R8-E-04 la hoja vieja de agregar ofrece desayuno y merienda para una receta de desayuno (y no almuerzo ni cena)", opcs.join(",") === "desayuno,merienda", opcs.join(","));
+  await H.toque(qa(".hoja button").find(b => /^Agregar a la semana$/.test(H.norm(b.textContent))), 300);
+  ok("R8-E-04 y la agrega sin error al desayuno", /Agregada al desayuno/i.test(H.norm(q(".hoja").innerText)) && !/Elegí un día/.test(q(".hoja").innerText), H.norm(q(".hoja").innerText).slice(0, 80));
   } catch (e) { ok("R8-E-00 la batería no se interrumpe: " + String(e.stack).split("\n").slice(0, 3).join(" | "), false) }
   return H.terminar();
 })()

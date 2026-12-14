@@ -4309,7 +4309,7 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .explorar-card__etiqueta{font-size:12px;color:var(--secundario)}
 .explorar-card__motivo{font-size:12px;color:var(--peligro)}
 .explorar-card .platito{position:absolute;right:8px;top:8px}
-.explorar-card.is-apagado{opacity:.72}
+.explorar-card.is-apagado .explorar-card__nombre,.explorar-card.is-apagado .platito{opacity:.72}
 .explorar-resultados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .explorar-resultados .explorar-card{flex:none;width:auto}
 .explorar-resultados[hidden],#explorarFilas[hidden],.explorar-vacio[hidden],#explorarCuenta[hidden],#explorarLimpiar[hidden]{display:none}
@@ -4317,3 +4317,4 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .explorar-dia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .explorar-dia__nombre{flex:0 0 92px;font-weight:700}
 .explorar-dia .filter-chip,.explorar-filtros .filter-chip{min-height:44px}
+.explorar-dia .filter-chip.is-sinplan{color:var(--secundario);border-style:dashed}

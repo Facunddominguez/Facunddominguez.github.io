@@ -155,7 +155,7 @@ abrirIdea(idea){
     c.append(l,s);
     return c
   };
-  const hoyKey=DAYS[(new Date().getDay()+6)%7][0],dia=campo("hojaIdeaDia","Día",DAYS,hoyKey),comida=campo("hojaIdeaComida","Comida",SLOTS.filter(s=>s[0]==="almuerzo"||s[0]==="cena").map(([v,t])=>[v,t.replace(/^\S+\s/,"")]),"almuerzo"),fila=ce("div","pantry-item-qty");
+  const hoyKey=DAYS[(new Date().getDay()+6)%7][0],dia=campo("hojaIdeaDia","Día",DAYS,hoyKey),comida=campo("hojaIdeaComida","Comida",SLOTS.filter(s=>slotPool(s[0])===(idea.desayuno?"desayuno":"plato")).map(([v,t])=>[v,t.replace(/^\S+\s/,"")]),idea.desayuno?"desayuno":"almuerzo"),fila=ce("div","pantry-item-qty");
   fila.append(dia,comida);
   hoja.abrir({
     titulo:idea.text,contenido:[lleva,fila],botones:[["Agregar a la semana","button--primary",()=>IdeasHoja.agregarIdeaALaSemana(idea,document.getElementById("hojaIdeaDia").value,document.getElementById("hojaIdeaComida").value)],["Guardar","button--soft",()=>{
