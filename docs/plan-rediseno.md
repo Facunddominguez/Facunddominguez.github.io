@@ -4066,22 +4066,6 @@ Las Etapas 66 a 70 se habían hecho en una cadena de ramas (`rediseno-8-etapa-66
 
 **Capturas.** `receta-ficha`, `receta-variantes` (cocina sin horno) y `receta-variante-elegida`, en claro y oscuro.
 
-<<<<<<< HEAD
-### Etapa 76 · Explorar (v22.11.0, rama `rediseno-8-etapa-76-explorar`)
-
-**Plan corto.** Archivos: `fuente/codigo/59-explorar.js` (módulo `Explorar`: buscador, filas, filtros, hoja de días), `fuente/cuerpo/pantallas/33-explorar.html` (pantalla nueva), `18-misplatos.html` y `21-ideas.html` (el segmento dice Mis comidas | Explorar; la pantalla vieja pasa a llamarse "Búsqueda avanzada"), `fuente/codigo/39-comidas.js` y `55-armado-inicial.js` (la vista recordada "ideas" abre Explorar), `fuente/estilos.css` (filas, tarjetas, hoja), `pruebas/r8e76_explorar.js`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna. Explorar solo lee el recetario, la despensa y el perfil; lo que agrega a la semana lo escribe por el camino de siempre (`Semana` y `MisPlatos`).
-
-**Decisiones**
-- Decisión (E-01): "Ideas" pasa a llamarse "Explorar". La pantalla vieja no se elimina: queda a un toque, en "Búsqueda avanzada y consejos de cocina" al final de Explorar, con todo lo que tenía (tiempo y método, "con lo que tengo", ideas de la IA, consejos de menú, cocción, snacks y pre-entreno). El nombre interno de la pantalla vieja (`#ideas`, `data-comidas-vista="ideas"`) no cambia para no romper rutas ni pruebas.
-- Decisión (E-01): las filas, en orden, son De estación, Rápidas (20 min o menos), Clásicos de casa, Al horno, Cociná una vez, comé dos días, Desayunos y meriendas y Vegetarianas; una fila sin recetas no se muestra. Las recetas que no se pueden hacer con tu cocina o tu dieta se ven apagadas con el motivo ("Necesita horno") y siguen a la vista, no se esconden.
-- Decisión (E-02): el buscador normaliza sin tildes, sin mayúsculas y con plural simple ("milanesas" → "milanesa") y busca en el nombre, el nombre corto, los ingredientes, las etiquetas y los tags; el índice se arma una vez por cantidad de recetas. Con 302 recetas cada búsqueda responde en bastante menos de 100 ms (la prueba lo mide).
-- Decisión (E-03): los filtros viven en una hoja, no en un desplegable; el botón dice "Filtrar · N" con la cantidad activa y "Borrar filtros" solo aparece si hay alguno. "Con lo que tengo" usa la despensa: la mitad de los ingredientes (sin contar los básicos de alacena) o más.
-- Decisión (E-04): "Agregar a la semana" abre una hoja con un toque por día y comida y ofrece solo los huecos que el perfil planifica; las recetas de desayuno o merienda van a su momento. Son 3 toques desde la tarjeta.
-
-**Pruebas que cambian (misma cantidad por batería).** Las pruebas viejas que entraban a Ideas desde el segmento ahora pasan por "Búsqueda avanzada" (`e1_confianza.js`, `e3_hoy.js`, `e4_comidas.js`, `e5_compras.js`, `r4e28_ideas.js`, `r4e29_cien.js`, `r5_base.js`, `r7e61_recetas.js`, `regression.js`) o esperan la pantalla `explorar` donde miran la vista recordada (`C4-2`). No se baja ninguna comprobación. `r8e74_recetario.js` y `r8e75_recetas_nuevas.js` ajustan un selector.
-
-**Pruebas nuevas.** `r8e76_explorar.js`: `R8-E-01` a `R8-E-04` (31 comprobaciones: filas y tarjetas, apagado con motivo, búsqueda con tildes y plurales y tiempo de respuesta, filtros en la hoja con su contador, "Con lo que tengo", y los 3 toques para agregar al jueves).
-=======
 **Cierre de la Etapa 73.** Compuerta de la Etapa 73: 452 controles en verde. Batería completa con DejaVu: 1465/1465. Integrada en `rediseno-8` con `merge --no-ff`.
 
 ### Etapa 74 · Recetario: formato y las 100 de hoy (v22.9.0, rama `rediseno-8-etapa-74-recetario`)
@@ -4125,4 +4109,18 @@ Las Etapas 66 a 70 se habían hecho en una cadena de ramas (`rediseno-8-etapa-66
 
 
 **Cierre de la Etapa 75.** Compuerta de la Etapa 75: 463 controles en verde. Batería completa con DejaVu: 1515/1515. Integrada en `rediseno-8` con `merge --no-ff`.
->>>>>>> origin/rediseno-8
+
+### Etapa 76 · Explorar (v22.11.0, rama `rediseno-8-etapa-76-explorar`)
+
+**Plan corto.** Archivos: `fuente/codigo/59-explorar.js` (módulo `Explorar`: buscador, filas, filtros, hoja de días), `fuente/cuerpo/pantallas/33-explorar.html` (pantalla nueva), `18-misplatos.html` y `21-ideas.html` (el segmento dice Mis comidas | Explorar; la pantalla vieja pasa a llamarse "Búsqueda avanzada"), `fuente/codigo/39-comidas.js` y `55-armado-inicial.js` (la vista recordada "ideas" abre Explorar), `fuente/estilos.css` (filas, tarjetas, hoja), `pruebas/r8e76_explorar.js`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna. Explorar solo lee el recetario, la despensa y el perfil; lo que agrega a la semana lo escribe por el camino de siempre (`Semana` y `MisPlatos`).
+
+**Decisiones**
+- Decisión (E-01): "Ideas" pasa a llamarse "Explorar". La pantalla vieja no se elimina: queda a un toque, en "Búsqueda avanzada y consejos de cocina" al final de Explorar, con todo lo que tenía (tiempo y método, "con lo que tengo", ideas de la IA, consejos de menú, cocción, snacks y pre-entreno). El nombre interno de la pantalla vieja (`#ideas`, `data-comidas-vista="ideas"`) no cambia para no romper rutas ni pruebas.
+- Decisión (E-01): las filas, en orden, son De estación, Rápidas (20 min o menos), Clásicos de casa, Al horno, Cociná una vez, comé dos días, Desayunos y meriendas y Vegetarianas; una fila sin recetas no se muestra. Las recetas que no se pueden hacer con tu cocina o tu dieta se ven apagadas con el motivo ("Necesita horno") y siguen a la vista, no se esconden.
+- Decisión (E-02): el buscador normaliza sin tildes, sin mayúsculas y con plural simple ("milanesas" → "milanesa") y busca en el nombre, el nombre corto, los ingredientes, las etiquetas y los tags; el índice se arma una vez por cantidad de recetas. Con 302 recetas cada búsqueda responde en bastante menos de 100 ms (la prueba lo mide).
+- Decisión (E-03): los filtros viven en una hoja, no en un desplegable; el botón dice "Filtrar · N" con la cantidad activa y "Borrar filtros" solo aparece si hay alguno. "Con lo que tengo" usa la despensa: la mitad de los ingredientes (sin contar los básicos de alacena) o más.
+- Decisión (E-04): "Agregar a la semana" abre una hoja con un toque por día y comida y ofrece solo los huecos que el perfil planifica; las recetas de desayuno o merienda van a su momento. Son 3 toques desde la tarjeta.
+
+**Pruebas que cambian (misma cantidad por batería).** Las pruebas viejas que entraban a Ideas desde el segmento ahora pasan por "Búsqueda avanzada" (`e1_confianza.js`, `e3_hoy.js`, `e4_comidas.js`, `e5_compras.js`, `r4e28_ideas.js`, `r4e29_cien.js`, `r5_base.js`, `r7e61_recetas.js`, `regression.js`) o esperan la pantalla `explorar` donde miran la vista recordada (`C4-2`). No se baja ninguna comprobación. `r8e74_recetario.js` y `r8e75_recetas_nuevas.js` ajustan un selector.
+
+**Pruebas nuevas.** `r8e76_explorar.js`: `R8-E-01` a `R8-E-04` (31 comprobaciones: filas y tarjetas, apagado con motivo, búsqueda con tildes y plurales y tiempo de respuesta, filtros en la hoja con su contador, "Con lo que tengo", y los 3 toques para agregar al jueves).
