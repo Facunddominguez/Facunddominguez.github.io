@@ -27,8 +27,11 @@ abrirHoja(id){
       ProductosExtra.resetManualShoppingForm();renderManualShopping();document.getElementById("manualShopStatus").textContent="Quitado: "+item.name+".";hoja.cerrar()
     }
   }]);
+  // Dentro de la hoja, "Agregar" (o "Guardar") es la acción principal; al cerrar vuelve a ser la de siempre.
+  const enviar=document.getElementById("manualShopSubmit");
+  enviar.classList.replace("button--soft","button--primary");
   hoja.abrir({titulo:item?"Editar producto":"Agregar algo",contenido:[form],botones,foco:!item});
-  hoja.avisarAlCerrar(()=>{panel.append(form);ProductosExtra.resetManualShoppingForm()})
+  hoja.avisarAlCerrar(()=>{enviar.classList.replace("button--primary","button--soft");panel.append(form);ProductosExtra.resetManualShoppingForm()})
 },
 resetManualShoppingForm(){
   manualShopEditing=null;

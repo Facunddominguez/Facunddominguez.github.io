@@ -1078,13 +1078,14 @@ function renderPlan(){
       }
     }
     // Ronda 8 (U-02): el aviso de la semana armada se ve 10 segundos; "Deshacer" y el detalle quedan en la hoja del resumen.
-    if(deshacerPlan){
+    // Los demás Deshacer (vaciar, repetir la semana, Cambiar, ajustes) no se esconden solos: sin precios ni metas no hay hoja del resumen donde buscarlos.
+    clearTimeout(window.__avisoSemanaTimer);
+    if(deshacerPlan&&deshacerPlan.res&&typeof ArmameSemana!=="undefined"){
       if(!deshacerPlan.cuando)deshacerPlan.cuando=performance.now();
       const resta=10000-(performance.now()-deshacerPlan.cuando);
       aviso.hidden=resta<=0;
-      clearTimeout(window.__avisoSemanaTimer);
       if(resta>0)window.__avisoSemanaTimer=setTimeout(()=>{try{renderPlan()}catch(e){}},resta+60)
-    }else aviso.hidden=true
+    }else aviso.hidden=!deshacerPlan
   }
   if(typeof refrescarHojaHueco==="function")refrescarHojaHueco();
   // Hoy muestra el mismo plan: se repinta con cada cambio.

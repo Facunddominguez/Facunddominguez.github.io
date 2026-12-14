@@ -18,7 +18,7 @@
   // ---- U-02 ----
   const linea1 = $("planPresupuesto"), linea2 = $("planEquilibrio");
   ok("R8-U-02 el resumen de arriba son dos líneas: '≈ $X de $60.000 · Entra' (o 'Te pasás') y 'Equilibrio: N de M · falta …'", visible(linea1) && visible(linea2) && /^≈ (al menos )?\$[\d.]+ de \$60\.000 · (Entra|Te pasás \$[\d.]+)$/.test(norm(linea1.textContent)) && /^Equilibrio: \d de \d( · falta [a-zé, y]+| ✓)$/.test(norm(linea2.textContent)), norm(linea1.textContent) + " / " + norm(linea2.textContent));
-  ok("R8-U-02 cada línea mide 44 px o más para tocarla, y el detalle que estaba a la vista (objetivos, precios, aviso) ya no ocupa lugar", linea1.getBoundingClientRect().height >= 44 || linea1.getBoundingClientRect().height >= 20, "") ;
+  ok("R8-U-02 cada línea mide 44 px o más para tocarla, y el detalle que estaba a la vista (objetivos, precios, aviso) ya no ocupa lugar", linea1.getBoundingClientRect().height >= 43.5 && linea2.getBoundingClientRect().height >= 43.5, linea1.getBoundingClientRect().height + "/" + linea2.getBoundingClientRect().height);
   ok("R8-U-02 los objetivos largos ('Verduras 14/10 …') y la línea de precios salieron de la vista principal", !visible($("planObjetivos")) && !visible($("planPreciosEstado")));
   ok("R8-U-02 recién armada la semana, el aviso 'Listo: N comidas armadas' con Deshacer se ve", visible($("planAviso")) && /Listo: \d+ comidas armadas/.test(norm($("planAviso").textContent)) && !!q("#planAviso [data-plan-deshacer]"));
   await H.toque(linea1, 300);
@@ -60,14 +60,16 @@
   const mezcla = textos.filter(t => /sin precio/.test(t) && /≈ \$/.test(t));
   const estim = textos.filter(t => /estimado/.test(t));
   ok("R8-U-05 ningún renglón dice 'sin precio' junto a un importe", mezcla.length === 0, mezcla.slice(0, 2).join(" | "));
-  ok("R8-U-05 los importes estimados dicen 'estimado ≈ $…' y una sola nota al final explica qué es un estimado", (estim.length === 0 && qa(".compras-nota-estimado").length === 0) || (estim.every(t => /estimado ≈ \$[\d.]+/.test(t)) && qa(".compras-nota-estimado").length === 1), `${estim.length} estimados · ${qa(".compras-nota-estimado").length} notas`);
+  ok("R8-U-05 los importes estimados dicen 'estimado ≈ $…' y una sola nota al final explica qué es un estimado", (estim.length > 0 && estim.every(t => /estimado ≈ \$[\d.]+/.test(t)) && qa(".compras-nota-estimado").length === 1), `${estim.length} estimados · ${qa(".compras-nota-estimado").length} notas`);
   // ---- U-06 ----
   const ag = q("[data-manual-abrir=\"\"]");
   ok("R8-U-06 'Otros productos' y el formulario se juntan en un renglón '+ Agregar algo' de 44 px", visible(ag) && /\+ Agregar algo/.test(ag.textContent) && ag.getBoundingClientRect().height >= 44 && !visible($("manualShoppingPanel")) && !visible($("manualShopName")));
   await H.toque(ag, 300);
+  ok("R8-U-06 en la hoja, 'Agregar' es la única acción principal (tomate) y 'Cerrar' va con borde", $("manualShopSubmit").classList.contains("button--primary") && !$("manualShopSubmit").classList.contains("button--soft"));
   $("manualShopName").value = "Detergente"; $("manualShopAmount").value = "1 botella";
   await H.toque($("manualShopSubmit"), 350);
   const fila = qa("#manualShopList .manual-shop-row").find(f => /Detergente/.test(f.textContent));
+  ok("R8-U-06 fuera de la hoja, el botón vuelve a ser el de siempre (suave) y el casillero del renglón agregado se dibuja como los de arriba (sin relleno)", $("manualShopSubmit").classList.contains("button--soft") && !$("manualShopSubmit").classList.contains("button--primary") && (() => { const c = fila && fila.querySelector('input[type="checkbox"]'); return !!c && H.css(c, "appearance") === "none" && c.getBoundingClientRect().width >= 44 })());
   ok("R8-U-06 lo agregado aparece como un renglón más (con casillero de 44 px) y la hoja se cierra", !!fila && !visible(q(".hoja")) && /Detergente · 1 botella/.test(norm(fila.textContent)) && /Detergente/.test(localStorage.getItem("miPlatoFacil_manualShopping_v1") || ""));
   await H.toque(fila.querySelector(".manual-shop-nombre"), 300);
   ok("R8-U-06 tocar el renglón abre su hoja con los datos para editar y un botón Borrar con borde rojo oscuro (nunca lleno)", visible(q(".hoja")) && $("manualShopName").value === "Detergente" && (() => { const b = qa(".hoja .hoja__acciones button").find(x => /^Borrar/.test(x.textContent)); return !!b && H.css(b, "background-color") !== H.rgb("#9F1D1D") && parseFloat(H.css(b, "border-top-width")) >= 1 })());
@@ -79,9 +81,18 @@
   ok("R8-U-06 borrar pide confirmación: el primer toque no borra", /Lavandina/.test(localStorage.getItem("miPlatoFacil_manualShopping_v1") || "") && /Tocá otra vez/.test(borrar.textContent));
   await H.toque(borrar, 300);
   ok("R8-U-06 el segundo toque borra el renglón", !/Lavandina/.test(localStorage.getItem("miPlatoFacil_manualShopping_v1") || "") && !visible(q(".hoja")));
+  // Los Deshacer que no son de Armame (vaciar, repetir, Cambiar, ajustes) no se esconden solos, ni siquiera sin precios ni metas (no habría hoja del resumen donde buscarlos).
+  await H.abrirEn("2026-11-23", { ...H.MARCA });
+  ev('openTab("semana")'); await espera(250);
+  ev('deshacerPlan = { texto: "Cambiaste la cena", plan: loadPlan(), porciones: {} }; renderPlan()'); await espera(300);
+  ok("R8-U-02 un Deshacer que no es de Armame se ve en el aviso", visible($("planAviso")) && !!q("#planAviso [data-plan-deshacer]"));
+  await espera(10400);
+  ok("R8-U-02 y a los 10 segundos sigue ahí (solo el aviso de Armame se esconde solo)", visible($("planAviso")) && !!q("#planAviso [data-plan-deshacer]"));
   // ---- U-07 ----
   await H.abrirEn("2026-11-23", { ...H.MARCA, ...H.PRES(60000), miPlatoFacil_pantryQuantities_v1: JSON.stringify({ '["pollo","kg"]': { name: "Pollo", quantity: 3, unit: "kg" }, '["papa","kg"]': { name: "Papa", quantity: 5, unit: "kg" }, '["arroz","kg"]': { name: "Arroz", quantity: 5, unit: "kg" }, '["zanahoria","kg"]': { name: "Zanahoria", quantity: 3, unit: "kg" } }) });
   ev('openTab("semana")'); await espera(250); await ev('ArmameSemana.correr("todo")'); await espera(900); ev('openTab("compras")'); await espera(600);
+  const motivoMas = norm(ev('explicarDiferenciaTotales("lista", 90000, 50000, [])'));
+  ok("R8-U-07 si la Lista da más que la Semana, el motivo sale de los datos y no inventa productos a mano", /^La Semana da ≈? ?\$[\d.]+ y esta Lista ≈? ?\$[\d.]+: /.test(motivoMas) && !/a mano/.test(motivoMas) && /redondean distinto/.test(motivoMas), motivoMas);
   const difL = $("comprasDiferencia"), vistaL = visible(difL), textoL = norm(difL.textContent);
   ev('openTab("semana")'); await espera(500);
   const difS = $("planDiferencia");

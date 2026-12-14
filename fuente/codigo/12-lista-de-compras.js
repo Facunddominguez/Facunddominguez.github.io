@@ -637,7 +637,7 @@ function renderCompras(){
   }
   // Ronda 8 (U-05): un solo renglón al final explica qué es un estimado; los renglones dicen "≈ $…" y "estimado".
   if(pend.some(x=>/^estimado/.test(String(precios&&precios.porClave.get(x.key)||"")))){
-    nodes.push(ce("p","screen__hint compras-nota-estimado","≈ es un precio aproximado. \"Estimado\" es el precio típico de productos parecidos, porque todavía no hay uno publicado para ese: tocá el nombre para poner el tuyo."))
+    nodes.push(ce("p","screen__hint compras-nota-estimado","≈ es un precio estimado, de productos parecidos. Tocá el nombre para poner el tuyo."))
   }
   cont.replaceChildren(...nodes);
   {const barra=document.getElementById("comprasBarra");if(barra)barra.hidden=!items.length}
