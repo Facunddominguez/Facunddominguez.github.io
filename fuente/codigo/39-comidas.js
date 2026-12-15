@@ -464,8 +464,8 @@ function tarjetaComida(c){
   if(costo)datos.append(ce("span","comida-card__costo",(c.minutos?" · ":"")+costo));
   if(datos.childNodes.length)b.append(datos);
   // Ronda 8 (U-09): la tarjeta es el nombre corto, "20 min · ≈ $1.929" y el platito. "Comido N veces", "incluye estimados", "faltan precios" y el momento del día
-  // pasan a la ficha; acá solo queda lo que cambia cómo se usa la comida: "Clásico de casa" y el aviso de una receta borrada.
-  const marca=c.etiquetas.filter(t=>t==="Clásico de casa");
+  // pasan a la ficha; acá solo quedan "Clásico de casa" y "En el plan" (lo que cambia cómo se usa la comida) y el aviso de una receta borrada.
+  const marca=c.etiquetas.filter(t=>t==="Clásico de casa"||t==="En el plan");
   if(marca.length)b.append(ce("span","comida-card__etiquetas",marca.join(" · ")));
   if(c.aviso)b.append(ce("span","comida-card__aviso",c.aviso));
   b.append(Platito.el({componentes:c.componentes,state:c.state},44));

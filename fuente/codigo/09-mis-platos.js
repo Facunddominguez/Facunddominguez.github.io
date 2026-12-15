@@ -399,6 +399,9 @@ function renderSaved(){
   const vacia=!nP&&!nR&&!copies.length&&!storeError;
   const pantalla=document.getElementById("misplatos");
   if(pantalla)pantalla.classList.toggle("is-vacia",vacia);
+  // Ronda 8 (U-08): con comidas, "+ Nueva" es secundaria; sin ninguna es la única acción de la pantalla y sigue siendo la principal (R7-O-02).
+  const nueva=document.querySelector("#misplatos [data-comida-nueva]");
+  if(nueva){nueva.classList.toggle("button--primary",vacia);nueva.classList.toggle("button--secondary",!vacia)}
   if(vacia){
     list.replaceChildren(Interfaz.emptyState("recetas","Todavía no guardaste comidas","Tocá + Nueva para armar un plato o escribir una receta."));
     return

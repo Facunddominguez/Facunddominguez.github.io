@@ -71,13 +71,14 @@
   // Ronda 7 (H-06 y H-02): Hoy muestra una sola tarjeta "Ahora" con sus botones y los 6 atajos pasaron a la hoja de "¿Otra idea para hoy?" (los comprueba R7-H-06): Hoy cuenta 10 botones con el respaldo de ejemplo y 8 sin datos.
   // Ronda 7 (O-02): sin datos, Recetas oculta el buscador, "Limpiar", los filtros y el orden (10 botones: vuelven con la primera comida y se cuentan con datos) y Compras oculta el período y el interruptor (2); no se eliminó ninguno.
   // Ronda 8 (U-04 y U-06): la Lista pasa de 52 a 49 botones con datos: el ⓘ de cada renglón se vuelve el nombre (sigue siendo un botón por renglón) y el formulario y los botones de editar y borrar de "Otros productos" pasan a la hoja de "+ Agregar algo" (un toque); no se eliminó ninguna función.
-  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 26, compras: 49, mas: 9 }, vacio: { hoy: 8, semana: 4, comidas: 3, compras: 6, mas: 9 } };
+  // Ronda 8 (U-08): Recetas pasa de 26 a 19 botones con datos: el orden (Reciente, A–Z, Tipo, Más comido) y "Qué mostrar" salen de la vista y están en el ⋯ y en la hoja de "Filtrar", a un toque; no se eliminó ninguna función.
+  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 19, compras: 49, mas: 9 }, vacio: { hoy: 8, semana: 4, comidas: 3, compras: 6, mas: 9 } };
   const PRINCIPAL = { normal: { hoy: /^(Cocinar|Lo comí)$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé$/, mas: /Registro/ }, vacio: { hoy: /^Armame la semana$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
   for (const [estado, datos] of [["normal", normal()], ["vacio", {}]]) {
     await H.abrirEn("2026-11-24", datos);
     const r = {};
     for (const [n, tab] of TABS) { ev(`openTab("${tab}")`); await espera(400); r[n] = medir(tab) }
-    ok(`R6-O-03 (${estado}) cada pestaña muestra una sola acción principal (botón verde lleno): ` + TABS.map(([n]) => n + " → " + r[n].principales.join(" | ")).join(" · "), TABS.every(([n]) => r[n].principales.length === 1 && PRINCIPAL[estado][n].test(r[n].principales[0])), JSON.stringify(Object.fromEntries(TABS.map(([n]) => [n, r[n].principales]))));
+    ok(`R6-O-03 (${estado}) cada pestaña muestra una sola acción principal (botón verde lleno): ` + TABS.map(([n]) => n + " → " + r[n].principales.join(" | ")).join(" · "), TABS.every(([n]) => (estado === "normal" && n === "comidas") ? r[n].principales.length === 0 /* Ronda 8, U-08: con comidas guardadas, "+ Nueva" es secundaria y Recetas no tiene ninguna acción llena */ : r[n].principales.length === 1 && PRINCIPAL[estado][n].test(r[n].principales[0])), JSON.stringify(Object.fromEntries(TABS.map(([n]) => [n, r[n].principales]))));
     ok(`R6-O-03 (${estado}) la acción principal mide al menos 44 px de alto`, TABS.every(([n]) => r[n].alto.every(h => h >= 43.5)), JSON.stringify(Object.fromEntries(TABS.map(([n]) => [n, r[n].alto]))));
     ok(`R6-O-04 (${estado}) no se eliminó ninguna función: la cantidad de botones de cada pestaña es la de antes (` + TABS.map(([n]) => n + " " + ANTES[estado][n]).join(", ") + ")", TABS.every(([n]) => r[n].botones === ANTES[estado][n]), JSON.stringify(Object.fromEntries(TABS.map(([n]) => [n, r[n].botones]))));
   }

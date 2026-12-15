@@ -4366,3 +4366,5 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 /* Ronda 8 (U-04): el nombre mide 44 px de alto, así que el renglón no suma relleno de más (R4-26-alto: la Lista de ejemplo en 3.300 px o menos). */
 #comprasList .shop-item{min-height:52px;padding:4px 0 4px 2px}
 #comprasList .shop-item>label{padding:0}
+/* Ronda 8 (U-08): sin comidas guardadas no hay nada que ordenar: el ⋯ del orden no se ve. */
+#misplatos.is-vacia [data-guardadas-menu]{display:none}
