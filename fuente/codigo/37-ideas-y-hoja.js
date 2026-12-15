@@ -121,7 +121,7 @@ guardarIdea(idea,dia){
   }
 },
 agregarIdeaALaSemana(idea,dayKey,slot){
-  if(!DAYS.some(d=>d[0]===dayKey)||!["almuerzo","cena"].includes(slot))throw Error("Elegí un día y una comida.");
+  if(!DAYS.some(d=>d[0]===dayKey)||!SLOTS.some(s=>s[0]===slot)||slotPool(slot)!==(idea&&idea.desayuno?"desayuno":"plato"))throw Error("Elegí un día y una comida.");
   const dia=diaDeRutina(fechaDelDiaDelPlan(dayKey))||"Día libre",{
     item
   }=IdeasHoja.guardarIdea(idea,dia),antes=(loadPlan()[dayKey]||{})[slot]||null;
@@ -155,7 +155,7 @@ abrirIdea(idea){
     c.append(l,s);
     return c
   };
-  const hoyKey=DAYS[(new Date().getDay()+6)%7][0],dia=campo("hojaIdeaDia","Día",DAYS,hoyKey),comida=campo("hojaIdeaComida","Comida",SLOTS.filter(s=>s[0]==="almuerzo"||s[0]==="cena").map(([v,t])=>[v,t.replace(/^\S+\s/,"")]),"almuerzo"),fila=ce("div","pantry-item-qty");
+  const hoyKey=DAYS[(new Date().getDay()+6)%7][0],dia=campo("hojaIdeaDia","Día",DAYS,hoyKey),comida=campo("hojaIdeaComida","Comida",SLOTS.filter(s=>slotPool(s[0])===(idea.desayuno?"desayuno":"plato")).map(([v,t])=>[v,t.replace(/^\S+\s/,"")]),idea.desayuno?"desayuno":"almuerzo"),fila=ce("div","pantry-item-qty");
   fila.append(dia,comida);
   hoja.abrir({
     titulo:idea.text,contenido:[lleva,fila],botones:[["Agregar a la semana","button--primary",()=>IdeasHoja.agregarIdeaALaSemana(idea,document.getElementById("hojaIdeaDia").value,document.getElementById("hojaIdeaComida").value)],["Guardar","button--soft",()=>{
@@ -176,11 +176,15 @@ const hoja=(()=>{
   caja.append(titulo,cuerpo,acciones,estado);
   fondo.append(caja);
   document.body.append(fondo);
-  let volver=null;
+  let volver=null,alCerrar=null;
   function cerrar(){
     if(fondo.hidden)return;
     fondo.hidden=true;
     document.body.classList.remove("con-hoja");
+    // Ronda 8: quien abrió la hoja puede pedir que le avisen al cerrarla (por ejemplo, "Tu semana está lista" actualiza el total después de "Cambiar").
+    const aviso=alCerrar;
+    alCerrar=null;
+    if(aviso)try{aviso()}catch(e){}
     if(volver&&volver.focus&&document.contains(volver))volver.focus({
       preventScroll:true
     });
@@ -225,7 +229,7 @@ const hoja=(()=>{
     if(e.key==="Escape"&&!fondo.hidden)cerrar()
   });
   return {
-    abrir,cerrar,abierta:()=>!fondo.hidden,elemento:caja,estado
+    abrir,cerrar,abierta:()=>!fondo.hidden,elemento:caja,estado,avisarAlCerrar:f=>{alCerrar=f}
   }
 })();
 // Guardar con nombre: la hoja sugiere uno ("Merluza con papa y tomate", o el de la idea) que se puede cambiar.

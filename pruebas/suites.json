@@ -94,6 +94,21 @@
     "r7e60_lista.js",
     "r7e61_recetas.js",
     "r7e62_vacios.js",
-    "r7e63_oscuro.js"
+    "r7e63_oscuro.js",
+    "r8e65_armado.js",
+    "r8e66_donde_y_quienes.js",
+    "r8e67_comidas_y_dias.js",
+    "r8e68_cocina_y_dieta.js",
+    "r8e69_despensa_y_presupuesto.js",
+    "r8e70_armando_y_listo.js",
+    "r8e71_mi_perfil.js",
+    "r8e72_cadenas.js",
+    "r8e73_la_receta.js",
+    "r8e74_recetario.js",
+    "r8e75_recetas_nuevas.js",
+    "r8e76_explorar.js",
+    "r8e77_semana_y_lista.js",
+    "r8e78_recetas_y_tareas.js",
+    "r8e79_cierre.js"
   ]
 }

@@ -79,43 +79,49 @@ var ArmameSemana=(function(){
   // ¿El día del plan es de entrenamiento? "Día de entrenamiento", "Día libre" o "" si no hay rutina.
   const diaDeRutinaDe=dia=>diaDeRutina(fechaDelDiaDelPlan(dia));
   // Candidatas de cada tipo de comida. cand: {k, nombre, tipo:"idea"|"mia"|"combo", ings:[claves], item?, idea?, estado?}
-  function candidatosPlato(){
+  // `eq` son los equipos de la cocina (por omisión, los del perfil): el diagnóstico de "Tu semana está lista" los cambia para ver qué ganaría la persona.
+  function candidatosPlato(eq){
+    eq=eq||Perfil.equipos();
     const por=new Map(),ver=(txt,ings)=>textoPermitido(txt+" "+ings.join(" "));
     for(const it of MisPlatos.loadSaved()){
       if(!it||it.type!=="plato")continue;
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const nombre=mealName(it);
-      if(!ings.length||!ver(nombre,ings))continue;
-      const k=clave(nombre);
-      if(!por.has(k))por.set(k,{k,nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey)})
+      if(!ings.length||!ver(nombre,ings)||!Equipos.puedeComida(it,eq))continue;
+      const k=clave(nombre),idea=Receta.ideaDe(it);
+      // Ronda 8 (B-05): con el estilo "equilibrada" no se arma con clásicos de casa.
+      if(Receta.esCasero(idea)&&Perfil.estilo()==="equilibrada")continue;
+      if(!por.has(k))por.set(k,{k,nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey),casero:Receta.esCasero(idea)})
     }
     for(const idea of data.menuCatalog){
       const ings=ideaIngredientes(idea),k=clave(idea.text);
-      if(!ings.length||por.has(k)||!ver(textoDeIdea(idea),ings))continue;
-      por.set(k,{k,nombre:idea.text,tipo:"idea",idea,ings:ings.map(ingredientKey)})
+      if(!ings.length||por.has(k)||!ver(textoDeIdea(idea),ings)||!Equipos.puedeIdea(idea,eq)||(Receta.esCasero(idea)&&Perfil.estilo()==="equilibrada"))continue;
+      por.set(k,{k,nombre:idea.text,tipo:"idea",idea,ings:ings.map(ingredientKey),casero:Receta.esCasero(idea)})
     }
     return [...por.values()]
   }
-  function candidatosDesayuno(sem){
+  function candidatosDesayuno(sem,eq){
+    eq=eq||Perfil.equipos();
     const out=[],vistas=new Set(),r=azar(semilla("combos|"+sem));
     for(const it of MisPlatos.loadSaved()){
       if(!it||it.type!=="desayuno")continue;
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const nombre=mealName(it);
-      if(!ings.length||!textoPermitido(nombre+" "+ings.join(" "))||vistas.has(clave(nombre)))continue;
+      const casero=Receta.esCasero(Receta.ideaDe(it));
+      if(!ings.length||!textoPermitido(nombre+" "+ings.join(" "))||!Equipos.puedeComida(it,eq)||vistas.has(clave(nombre))||(casero&&Perfil.estilo()==="equilibrada"))continue;
       vistas.add(clave(nombre));
-      out.push({k:clave(nombre),nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey)})
+      out.push({k:clave(nombre),nombre,tipo:"mia",item:it,ings:ings.map(ingredientKey),casero})
     }
     // Etapa 29: las ideas de desayuno y merienda (con sus cantidades) entran como candidatas. Las plantillas de abajo quedan solo de
     // respaldo, cuando los filtros de dieta dejan menos de 6 ideas.
     const deIdeas=[];
     for(const idea of data.desayunoCatalog||[]){
       const k=clave(idea.text);
-      if(vistas.has(k)||!textoPermitido(textoDeIdea(idea)))continue;
+      if(vistas.has(k)||!textoPermitido(textoDeIdea(idea))||!Equipos.puedeIdea(idea,eq)||(Receta.esCasero(idea)&&Perfil.estilo()==="equilibrada"))continue;
       vistas.add(k);
-      deIdeas.push({k,nombre:idea.text,tipo:"idea",idea,estado:IdeasHoja.ideaComoComida(idea),ings:IdeasHoja.nombresDeIdea(idea).map(ingredientKey)})
+      deIdeas.push({k,nombre:idea.text,tipo:"idea",idea,estado:IdeasHoja.ideaComoComida(idea),ings:IdeasHoja.nombresDeIdea(idea).map(ingredientKey),casero:Receta.esCasero(idea)})
     }
     out.push(...deIdeas);
     if(deIdeas.length>=6)return out;
@@ -151,7 +157,7 @@ var ArmameSemana=(function(){
   function filasDe(c,dia){
     let a=null;
     if(c.item)a=cantidadesDeComida("plato",c.item.id);
-    else if(c.idea&&Array.isArray(c.idea.cantidades))a={yield:1,rows:c.idea.cantidades.map(([name,quantity,unit])=>({name,quantity,unit}))};
+    else if(c.idea&&Array.isArray(c.idea.cantidades))a={yield:1,rows:Receta.cantidades(c.idea).map(([name,quantity,unit])=>({name,quantity,unit}))};
     else{
       const st=c.estado||IdeasHoja.ideaComoComida(c.idea,diaDeRutinaDe(dia)||"Día libre"),cant=cantidadesDePlatoArmado({state:st});
       if(cant.length)a={yield:1,rows:cant.map(x=>({name:x.name,quantity:x.q,unit:x.unit}))}
@@ -199,7 +205,7 @@ var ArmameSemana=(function(){
       let ings=[];
       try{ings=Semana.extractIngredients(it)}catch(e){}
       const k=clave(mealName(it));
-      sem.comidas.set(dia+"|"+slot,{k,ings:ings.map(ingredientKey),item:it});
+      sem.comidas.set(dia+"|"+slot,{k,ings:ings.map(ingredientKey),item:it,casero:Receta.esCasero(Receta.ideaDe(it))});
       sem.cuenta.set(k,(sem.cuenta.get(k)||0)+1);
       for(const g of new Set(ings.map(ingredientKey)))sem.ings.set(g,(sem.ings.get(g)||0)+1);
       if(esPlatoPos(dia+"|"+slot))for(const b of basesDe(ings.map(ingredientKey)))sem.bases.set(b,(sem.bases.get(b)||0)+1)
@@ -207,7 +213,7 @@ var ArmameSemana=(function(){
     return sem
   }
   function sumar(sem,pos,c,delta){
-    if(delta>0)sem.comidas.set(pos,{k:c.k,ings:c.ings,cand:c});else sem.comidas.delete(pos);
+    if(delta>0)sem.comidas.set(pos,{k:c.k,ings:c.ings,cand:c,casero:!!c.casero});else sem.comidas.delete(pos);
     sem.cuenta.set(c.k,(sem.cuenta.get(c.k)||0)+delta);
     for(const g of new Set(c.ings))sem.ings.set(g,Math.max(0,(sem.ings.get(g)||0)+delta));
     if(esPlatoPos(pos))for(const b of basesDe(c.ings))sem.bases.set(b,Math.max(0,(sem.bases.get(b)||0)+delta))
@@ -245,6 +251,8 @@ var ArmameSemana=(function(){
       if(!id&&typeof SemanaAjustes!=="undefined"&&SemanaAjustes.afuera(dia,slot))continue;
       // Etapa 51: donde nadie come en casa no hace falta una comida.
       if(!id&&Comensales.nadieEn(dia,slot))continue;
+      // Ronda 8 (C-02): lo que no se planifica (comida o día que no elegiste en el armado) no se llena; si ya tenía algo a mano, ni siquiera "rehacer" lo toca.
+      if(Perfil.sinPlanificar(dia,slot)&&(!id||modo==="todo"))continue;
       if(modo==="todo"||!id||!items.has(id))aFillar.push([dia,slot])
     }
     const salvo=new Set(aFillar.map(([d,s])=>d+"|"+s)),sem=leerSemana(plan,salvo),memo=new Map(),sd=semilla(modo),r=azar(sd);
@@ -271,7 +279,7 @@ var ArmameSemana=(function(){
     };
     const esPoco=pos=>reglas.huecos.includes(pos);
     const porque={favoritas:new Set(),gustadas:new Set(),poco:0,sinPoco:[],repetidas:[],estacion:new Set()};
-    const presupuesto=presupuestoSemanal(),imputados={plato:null,desayuno:null};
+    const presupuesto=presupuestoSemanal(),imputados={plato:null,desayuno:null},cocinaDoble=Perfil.dobles();
     const pool=slot=>slotPool(slot)==="plato"?cp:cd;
     const medianaDe=slot=>{
       const p=slotPool(slot);
@@ -283,8 +291,16 @@ var ArmameSemana=(function(){
     // Pasadas: 1) con todo (sin repetir la semana pasada y con el tiempo), 2) repitiendo, 3) sin mirar el tiempo, 4) sin ninguna.
     const PASADA_COMPLETA={repite:false,tiempo:false},PASADAS=[PASADA_COMPLETA,{repite:true,tiempo:false},{repite:false,tiempo:true},{repite:true,tiempo:true}];
     const asignadas=new Map(),dobles=[],vecina=(dia,slot,delta)=>{const i=DAYS.findIndex(d=>d[0]===dia)+delta;return i>=0&&i<DAYS.length?(sem.comidas.get(DAYS[i][0]+"|"+slot)||{}).k:undefined};
-    const valido=(c,dia,slot,pos,pasada)=>{
+    // Ronda 8 (B-05): el estilo de comida. Con "con-gustos", hasta 2 clásicos de casa por semana; con "casera", al menos la mitad de los almuerzos y cenas equilibrados.
+    const estilo=Perfil.estilo(),totalPlato=DAYS.reduce((n,[d])=>n+["almuerzo","cena"].filter(s=>!Perfil.sinPlanificar(d,s)).length,0);
+    const cuantosCaseros=(soloPlato)=>{let n=0;for(const [p,x] of sem.comidas)if(x.casero&&(!soloPlato||esPlatoPos(p)))n++;return n};
+    const valido=(c,dia,slot,pos,pasada,sinTopeDeBases)=>{
       if((sem.cuenta.get(c.k)||0)>=MAX_REPETIDA)return false;
+      if(c.casero){
+        if(estilo==="equilibrada")return false;
+        if(estilo==="con-gustos"&&cuantosCaseros(false)>=Receta.MAX_CON_GUSTOS)return false;
+        if(estilo==="casera"&&esPlatoPos(pos)&&cuantosCaseros(true)+1>Math.floor(totalPlato/2))return false
+      }
       // Etapa 49: dos o más "No" seguidos sin un "Sí" después: no se elige.
       if(Gustos.disgustada(c.k,gustos))return false;
       if(pasada){
@@ -293,7 +309,7 @@ var ArmameSemana=(function(){
         if(!pasada.tiempo&&esPoco(pos)&&esPlatoPos(pos)){const m=minutosDe(c);if(m===null||m>reglas.minutos)return false}
       }
       if(prohibido(c.ings))return false;
-      if(esPlatoPos(pos))for(const b of basesDe(c.ings))if((sem.bases.get(b)||0)>=topeDe(b))return false;
+      if(!sinTopeDeBases&&esPlatoPos(pos))for(const b of basesDe(c.ings))if((sem.bases.get(b)||0)>=topeDe(b))return false;
       if(c.tipo==="mia"&&c.item&&c.item.state&&typeof c.item.state.day==="string"&&c.item.state.day){
         const d=diaDeRutinaDe(dia);
         if(d&&c.item.state.day!==d&&slotPool(slot)==="plato")return false
@@ -334,10 +350,17 @@ var ArmameSemana=(function(){
         let puntos=1+(slotPool(slot)==="plato"?0.6:0.1)*reuso+0.4*desp+r()*0.8;
         // Lo que guardaste (por ejemplo las ideas que elegiste en la bienvenida) entra primero; lo armado antes "de la semana" no.
         if(c.tipo==="mia"&&c.item&&!c.item.deLaSemana)puntos+=2;
+        // Ronda 8 (B-05): los clásicos de casa entran, con "con-gustos", de preferencia en las cenas de viernes a domingo; con "casera", un empujón.
+        if(c.casero){
+          if(estilo==="con-gustos")puntos+=(slot==="cena"&&["viernes","sabado","domingo"].includes(dia))?3:-2;
+          else if(estilo==="casera")puntos+=1.5
+        }
         for(const g of gruposDe(c))if(metas[g]&&faltaGrupo[g]>0)puntos+=3;
         if(meta){const v=costo(c,dia,slot);if(v>meta)puntos-=1.5*(v/meta-1)}
         // Etapa 49: prefiere tus favoritas, las comidas con "Sí" y las que más comiste; baja lo que tiene más "No" que "Sí".
         if(esFavorita(c))puntos+=4;
+        // Ronda 8 (C-04): para cocinar una vez y comer dos días, la cena prefiere las recetas que rinden para dos días.
+        if(cocinaDoble&&slot==="cena"&&c.idea&&Array.isArray(c.idea.etiquetas)&&c.idea.etiquetas.includes("rinde para dos días"))puntos+=1.5;
         puntos+=1.5*Gustos.puntaje(c.k,gustos)+0.5*Math.min(4,veces.get(c.k)||0);
         // v20.11 (R6-E-04): desempate por frutas y verduras de estación. Solo entre opciones casi iguales (a 0,05 puntos o
         // menos) gana la que tiene más cosas de estación; si no, manda el puntaje, como siempre.
@@ -351,13 +374,17 @@ var ArmameSemana=(function(){
       asignadas.set(pos,mejor);
       gastado+=costo(mejor,dia,slot);
       // Cociná doble: la cena de hoy es el almuerzo de mañana.
-      if(slot==="cena"&&r()<0.3){
+      // Ronda 8 (C-04): con "Cociná una vez, comé dos días" prendido, la cena de cada día pasa sola a ser el almuerzo de mañana (con la marca "Sobra de…")
+      // cuando los dos huecos se planifican; apagado, queda el 30 % de siempre.
+      if(slot==="cena"&&(cocinaDoble||r()<0.3)){
         const i=DAYS.findIndex(d=>d[0]===dia),sig=DAYS[i+1]&&DAYS[i+1][0],p2=sig&&sig+"|almuerzo";
-        if(p2&&salvo.has(p2)&&!asignadas.has(p2)&&valido(mejor,sig,"almuerzo",p2)){
+        if(p2&&salvo.has(p2)&&!asignadas.has(p2)&&valido(mejor,sig,"almuerzo",p2,undefined,cocinaDoble)){
           const d2=diaDeRutinaDe(sig),ok=!(mejor.tipo==="mia"&&mejor.item&&mejor.item.state&&mejor.item.state.day&&d2&&mejor.item.state.day!==d2);
           if(ok){
             sumar(sem,p2,mejor,1);asignadas.set(p2,mejor);gastado+=costo(mejor,sig,"almuerzo");
-            dobles.push({de:dia,a:sig,comida:mejor.nombre})
+            dobles.push({de:dia,a:sig,comida:mejor.nombre});
+            // Ronda 8 (C-04): una cena y su almuerzo de mañana son una sola cocción: el ajuste por presupuesto no los separa.
+            if(cocinaDoble){fijas.add(pos);fijas.add(p2)}
           }
         }
       }
@@ -432,7 +459,7 @@ var ArmameSemana=(function(){
     const sinObjetivo=GRUPOS_META.filter(g=>metas[g]&&contarGrupo(g)<metas[g]).map(g=>({g,n:contarGrupo(g),meta:metas[g]}));
     const resultado={modo,plan,asignadas:[...asignadas].map(([pos,c])=>({dia:pos.split("|")[0],slot:pos.split("|")[1],cand:c})),huecos:aFillar.length,
       llenos:asignadas.size,costo:Math.round(total),presupuesto:presupuesto===null?null:Math.round(presupuesto),pasado:!!(presupuesto&&hayPrecios&&total>presupuesto),
-      sinPrecios:!!(presupuesto&&!hayPrecios),dobles,reutilizados,cambios,usoDespensa:usoDespensa.size,sinObjetivo,
+      sinPrecios:!!(presupuesto&&!hayPrecios),dobles,marcarSobra:cocinaDoble,reutilizados,cambios,usoDespensa:usoDespensa.size,sinObjetivo,
       porque:{favoritas:[...porque.favoritas],gustadas:[...porque.gustadas],poco:porque.poco,sinPoco:porque.sinPoco,repetidas:porque.repetidas,minutos:reglas.minutos,estacion:[...porque.estacion],temporada:typeof Estacion!=="undefined"?Estacion.temporada():null}};
     return resultado
   }
@@ -440,7 +467,7 @@ var ArmameSemana=(function(){
   function aplicar(res){
     const antes={plan:loadPlan(),porciones:Semana.loadPlanPortions()},saved=MisPlatos.loadSaved(),nuevos=[],porSig=new Map(saved.map(x=>[x.sig||x.text,x])),plan=JSON.parse(JSON.stringify(antes.plan));
     for(const [dia] of DAYS)if(!plan[dia])plan[dia]={desayuno:null,merienda:null,almuerzo:null,cena:null};
-    if(res.modo==="todo")for(const [dia] of DAYS)for(const [slot] of SLOTS)plan[dia][slot]=null;
+    if(res.modo==="todo")for(const [dia] of DAYS)for(const [slot] of SLOTS)if(Perfil.planifica(dia,slot))plan[dia][slot]=null;
     const idDe=(c,dia)=>{
       if(c.item)return c.item.id;
       const snap=c.estado?snapDeEstado(c.estado,c.idea?c.idea.text:null):IdeasHoja.ideaComoGuardada(c.idea,diaDeRutinaDe(dia)||"Día libre"),igual=porSig.get(snap.sig||snap.text);
@@ -453,6 +480,10 @@ var ArmameSemana=(function(){
     if(nuevos.length&&!MisPlatos.persistSaved(nuevos.reverse().concat(saved)))throw Error("No se pudo guardar (falta de espacio u otro error).");
     if(!Semana.persistPlan(plan))throw Error(errorDelPlan||"No se pudo guardar el plan.");
     Semana.prunePlanPortions(antes.plan,plan);
+    // Ronda 8 (C-04): cada cena que pasó a ser el almuerzo de mañana lleva la marca "Sobra de…" (la misma que "Que sobre para mañana").
+    if(res.marcarSobra&&res.dobles&&res.dobles.length){
+      try{SemanaAjustes.cambiar(x=>{for(const d of res.dobles){x.sobra[d.a+"|almuerzo"]=d.de+"|cena";delete x.afuera[d.a+"|almuerzo"]}})}catch(e){}
+    }
     const texto=res.modo==="todo"?"Armaste la semana entera":"Completaste "+res.llenos+" huecos";
     Semana.logPlanChange("Armame la semana: "+res.llenos+" comidas"+(res.costo?" (≈ $"+res.costo.toLocaleString("es-AR")+")":""));
     deshacerPlan={texto,plan:antes.plan,porciones:antes.porciones};
@@ -488,7 +519,8 @@ var ArmameSemana=(function(){
   const listaY=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
   // Primera línea: "Listo: 28 comidas armadas · ≈ $X la semana." y, si hay presupuesto, si entra o cuánto se pasa y qué pesa más.
   function lineaDe(res){
-    let t="Listo: "+res.llenos+(res.llenos===1?" comida armada":" comidas armadas")+(res.costo?" · "+(res.sinEstimar?"al menos ":"")+"≈ "+pesosAviso(res.costo)+" la semana":"")+".";
+    const clasicos=Receta.textoClasicos((res.asignadas||[]).filter(a=>a.cand&&a.cand.casero).length);
+    let t="Listo: "+res.llenos+(res.llenos===1?" comida armada":" comidas armadas")+(res.costo?" · "+(res.sinEstimar?"al menos ":"")+"≈ "+pesosAviso(res.costo)+" la semana":"")+(clasicos?" · "+clasicos:"")+".";
     if(res.presupuesto&&res.costo){
       if(res.pasado){
         const pesan=masPesan();
@@ -546,21 +578,22 @@ var ArmameSemana=(function(){
   function avisoDetalle(res){
     return detalleDe(conTotalDeAhora(res))
   }
+  // Los huecos vacíos que se planifican (lo que no se planifica no cuenta: se ve "Sin planificar").
   function huecosVacios(){
     const plan=loadPlan(),ids=new Set(MisPlatos.loadSaved().map(x=>x.id));
     let n=0;
-    for(const [dia] of DAYS)for(const [slot] of SLOTS)if(!ids.has((plan[dia]||{})[slot]))n++;
+    for(const [dia] of DAYS)for(const [slot] of SLOTS)if(Perfil.planifica(dia,slot)&&!ids.has((plan[dia]||{})[slot]))n++;
     return n
   }
   function abrir(){
     const vacios=huecosVacios();
     // Con la semana vacía no hay nada que elegir: se arma directo (con Deshacer).
-    if(vacios===DAYS.length*SLOTS.length){correr("vacios");return}
+    if(vacios===Perfil.cuantasPlanifica()){correr("vacios");return}
     const caja=ce("div","armame-hoja");
     caja.append(ce("p","screen__hint",presupuestoSemanal()?"Armo la semana sin pasarme de tu presupuesto.":"Armo la semana con tus comidas e ideas."));
     const acc=ce("div","hueco-hoja__acciones");
     if(vacios>0)acc.append(botonHoja("Completar los "+vacios+" huecos vacíos","button--primary",{armameModo:"vacios"}));
-    if(vacios<28)acc.append(botonHoja("Rehacer la semana entera",vacios>0?"button--soft":"button--primary",{armameModo:"todo"}));
+    if(vacios<Perfil.cuantasPlanifica())acc.append(botonHoja("Rehacer la semana entera",vacios>0?"button--soft":"button--primary",{armameModo:"todo"}));
     caja.append(acc);
     huecoAbierto=null;
     hoja.abrir({titulo:"Armame la semana",contenido:[caja],botones:[],foco:false})
@@ -707,5 +740,9 @@ var ArmameSemana=(function(){
     return MisPlatos.persistSaved(a)
   }
   try{marcarDeLaSemana()}catch(e){}
-  return {armar,aplicar,resumen,avisoDe,avisoDetalle,filasDe,abrir,correr,cambiarHueco,sePasa,ajustarPresupuesto,presupuestoSemanal,huecosVacios,marcarDeLaSemana,guardarEnMisComidas}
+  // Cuántas comidas distintas puede elegir Armame con los filtros de ahora (K-06): {platos, desayunos}. `eq` cambia los equipos para ver qué se ganaría.
+  function opciones(eq){
+    return {platos:candidatosPlato(eq).length,desayunos:candidatosDesayuno("opciones",eq).length}
+  }
+  return {opciones,armar,aplicar,resumen,avisoDe,avisoDetalle,filasDe,abrir,correr,cambiarHueco,sePasa,ajustarPresupuesto,presupuestoSemanal,huecosVacios,marcarDeLaSemana,guardarEnMisComidas}
 })();

@@ -28,14 +28,14 @@
     for (const i of ideas) {
       const c = i.cantidades;
       if (!i.corto || i.corto.length > 40 || i.corto.includes("+")) malas.push(i.text.slice(0, 40) + ": corto");
-      if (!Array.isArray(i.pasos) || i.pasos.length < 3 || i.pasos.length > 5 || i.pasos.some(p => typeof p !== "string" || p.length > 140 || !p)) malas.push(i.text.slice(0, 40) + ": pasos");
+      if (!Array.isArray(i.pasos) || i.pasos.length < (i.desayuno ? 2 : 3) || i.pasos.length > (i.desayuno ? 6 : 12) || i.pasos.some(p => typeof p !== "string" || p.length > 220 || !p)) malas.push(i.text.slice(0, 40) + ": pasos");
       if (!Number.isFinite(i.minutos) || i.minutos < 5 || i.minutos > 90) malas.push(i.text.slice(0, 40) + ": minutos");
-      if (!Array.isArray(c) || c.length < 3 || c.some(f => !Array.isArray(f) || f.length !== 3 || typeof f[0] !== "string" || !(f[1] > 0) || !["g", "unidad", "ml"].includes(f[2]))) { malas.push(i.text.slice(0, 40) + ": cantidades"); continue }
+      if (!Array.isArray(c) || c.length < 3 || c.some(f => !Array.isArray(f) || f.length !== 3 || typeof f[0] !== "string" || !(f[1] > 0) || !["g", "unidad", "ml", "cucharada", "cucharadita"].includes(f[2]))) { malas.push(i.text.slice(0, 40) + ": cantidades"); continue }
       let kcal = 0, prot = 0;
       for (const [n, q, u] of c) {
         const nut = nutritionFor(n), item = Precios.itemDe(n);
+        if (BASICOS(n)) continue; // Ronda 8: los básicos de alacena (comino, vinagre, especias…) están en las cantidades por los pasos, pero no entran en la Lista ni suman energía
         if (!nut && !item) sinNombre.push(i.text.slice(0, 30) + " → " + n);
-        if (BASICOS(n)) sinNombre.push(i.text.slice(0, 30) + " → " + n + " (básico de alacena)");
         const g = gramosDe(n, q, u);
         if (nut && g !== null) { kcal += nut.v[0] * g / 100; prot += nut.v[1] * g / 100 } else sinNombre.push(i.text.slice(0, 30) + " → " + n + " (sin gramos)");
       }
@@ -43,7 +43,7 @@
     }
     return JSON.stringify({ n: ideas.length, total: data.menuCatalog.length, malas, sinNombre, fuera, textos: ideas.map(i => i.text) })
   })()`));
-  ok("R4-28-41 las 41 ideas actuales tienen corto (40 caracteres o menos, sin '+'), cantidades, 3 a 5 pasos de 140 caracteres o menos y minutos entre 5 y 90, y cada texto coincide con el del catálogo",
+  ok("R4-28-41 las 41 ideas actuales tienen corto (40 caracteres o menos, sin '+'), cantidades, de 2 a 12 pasos de 220 caracteres o menos (Ronda 8: antes 3 a 5 de 140) y minutos entre 5 y 90, y cada texto coincide con el del catálogo",
     analisis.n === 41 && !analisis.malas.length && JSON.stringify(archivo.ideas.slice(0, 41).map(x => x.text)) === JSON.stringify(analisis.textos), JSON.stringify({ n: analisis.n, malas: analisis.malas.slice(0, 5) }));
   ok("R4-28-nombres cada nombre de cantidades resuelve a un ítem de precios o de nutrición y ninguno es un básico de alacena", !analisis.sinNombre.length, JSON.stringify(analisis.sinNombre.slice(0, 6)));
   ok("R4-28-energia cada idea de almuerzo o cena aporta entre 450 y 850 kcal y 18 g de proteína o más por persona (con gramosDe() y nutritionFor(); el aceite no se cuenta)", !analisis.fuera.length, JSON.stringify(analisis.fuera.slice(0, 6)));
@@ -72,7 +72,7 @@
     const ideas = data.menuCatalog.filter(i => i.cantidades).slice(0, 14), plan = {}, esperado = new Map();
     const dias = ["lunes","martes","miercoles","jueves","viernes","sabado","domingo"];
     ideas.forEach((idea, k) => { const r = IdeasHoja.guardarIdea(idea, "Día libre"); const d = dias[k >> 1]; plan[d] = plan[d] || { desayuno: null, merienda: null, almuerzo: null, cena: null }; plan[d][k % 2 ? "cena" : "almuerzo"] = r.item.id;
-      for (const [n, q, u] of idea.cantidades) { const key = ingredientKey(n) + "|" + u; esperado.set(key, (esperado.get(key) || 0) + q * 2) } });
+      for (const [n, q, u] of idea.cantidades) { if (esBasicoDeAlacena(n)) continue; const key = ingredientKey(n) + "|" + u; esperado.set(key, (esperado.get(key) || 0) + q * 2) } });
     Semana.persistPlan(plan);
     const real = new Map();
     for (const e of Compras.shoppingPlanItems()) for (const [u, q] of e.units) real.set(e.key + "|" + u, q);
@@ -101,8 +101,8 @@
     return { ing: [...doc().querySelectorAll("#comidaComponentes .comida-ingrediente")].map(b => b.textContent), pasos: [...doc().querySelectorAll("#comidaPasosLista li")].map(l => l.textContent), titulo: doc().getElementById("comidaPasosTitulo").textContent + "|" + doc().getElementById("comidaDatoTiempo").textContent, visible: !doc().getElementById("comidaPasos").hidden };
   };
   const d1 = await detalle(1), d2 = await detalle(2);
-  ok("R4-28-detalle el detalle de una idea muestra cada ingrediente con cantidad y de 3 a 5 pasos; con 2 personas las cantidades son el doble",
-    d1.ing.includes("Pollo · 140 g") && d2.ing.includes("Pollo · 280 g") && d2.ing.includes("Pan rallado · 80 g") && d2.ing.length === d1.ing.length && d1.visible && d1.pasos.length >= 3 && d1.pasos.length <= 5 && /^Cómo se hace\|40 min en total$/.test(d1.titulo),
+  ok("R4-28-detalle el detalle de una idea muestra cada ingrediente con cantidad y de 3 a 12 pasos; con 2 personas las cantidades son el doble",
+    d1.ing.includes("Pollo · 140 g") && d2.ing.includes("Pollo · 280 g") && d2.ing.includes("Pan rallado · 80 g") && d2.ing.length === d1.ing.length && d1.visible && d1.pasos.length >= 3 && d1.pasos.length <= 12 && /^Cómo se hace\|40 min en total$/.test(d1.titulo),
     JSON.stringify({ d1: d1.ing, d2: d2.ing, pasos: d1.pasos.length, titulo: d1.titulo }));
 
   // R4-28-corto: en Semana, ninguna comida que viene de una idea muestra más de 40 caracteres; la bienvenida, tampoco.

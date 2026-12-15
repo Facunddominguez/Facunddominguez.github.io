@@ -39,20 +39,16 @@
   const cantidades = { "receta:recipe_e4test1": { yield: 2, rows: [{ name: "Lentejas", quantity: 300, unit: "g" }, { name: "Zanahoria", quantity: 2, unit: "unidad" }] } };
   const conReceta = extra => ({ miPlatoFacil_recipeDetails_v1: JSON.stringify(receta), miPlatoFacil_recipeAmounts_v1: JSON.stringify(cantidades), ...(extra || {}) });
 
-  // C4-1 Un usuario nuevo arma una semana con 3 comidas: bienvenida (método, rutina opcional, 3 ideas) y 3 huecos de la Semana
+  // C4-1 Un usuario nuevo arma una semana (Ronda 8, M-01: el armado reemplaza a la bienvenida): con lo que viene marcado llega a "Tu semana está lista" y la semana queda armada
   cargar({}); await abrir();
   const arrancaEnBienvenida = pantalla() === "bienvenida" && visible($("bienvenida")) && todo() === "[]";
   toques = 0;
-  await tocar(q('#bienvenida [data-bienvenida-paso="1"] [data-bienvenida-siguiente]'));
-  await tocar(q('#bienvenida [data-bienvenida-paso="2"] [data-bienvenida-siguiente]'));
-  await tocar(q('#bienvenida [data-bienvenida-paso="3"] [data-bienvenida-siguiente]')); // Etapa 14: personas y presupuesto, opcional ("Ahora no")
-  for (let i = 1; i <= 3; i++) await tocar(q("#bienvenidaIdeas [data-bienvenida-idea]:nth-child(" + i + ")"));
-  await tocar(q("#bienvenida [data-bienvenida-armar]"));
+  await R8_ARMADO.avanzar(w, "listo", tocar);
+  await tocar(q("#armadoSaltar")); // "Ver la semana"
   const ids = guardados().filter(x => !x.deLaSemana).map(x => x.id), enSemana = pantalla() === "plan";
-  // v17.6: "Armar mi semana" arma la semana de verdad: los 28 huecos, con las 3 ideas elegidas adentro.
+  // La semana está armada de verdad: los 28 huecos.
   const p1 = plan(), usados = Object.values(p1).flatMap(d => Object.values(d || {})), llenos = usados.length;
-  const asignadas = ids.filter(id => usados.includes(id));
-  ok("C4-1 un usuario nuevo termina la bienvenida con la semana armada (28 comidas, sus 3 ideas incluidas) en 15 toques o menos", arrancaEnBienvenida && enSemana && toques <= 15 && ids.length === 3 && llenos === 28 && asignadas.length === 3 && localStorage.getItem(MARCA) === '{"vista":true}' && localStorage.getItem("miPlatoFacil_trainingWeek") === null && pantalla() === "plan" && !hojaAbierta(), toques + " toques · " + llenos + " llenos · " + asignadas.length + " ideas");
+  ok("C4-1 un usuario nuevo termina el armado con la semana armada (28 comidas) en 32 toques o menos", arrancaEnBienvenida && enSemana && toques <= 32 && llenos === 28 && localStorage.getItem(MARCA) === '{"vista":true}' && localStorage.getItem("miPlatoFacil_trainingWeek") === null && pantalla() === "plan" && !hojaAbierta(), toques + " toques · " + llenos + " comidas · " + pantalla());
 
   // C4-2 Pestañas en orden; Comidas con el segmento "Mis comidas | Ideas" (sin "← Comidas"); cada pestaña recuerda su recorrido
   cargar(R.data); await abrir();
@@ -61,16 +57,16 @@
   await irA("miscomidas");
   const enMis = pantalla() === "misplatos" && visible(q('#misplatos [data-comidas-vista="mias"][aria-pressed="true"]'));
   await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
-  const enIdeas = pantalla() === "ideas" && !$("homeTop").classList.contains("is-visible") && q('[data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
+  const enIdeas = pantalla() === "explorar" && !$("homeTop").classList.contains("is-visible") && q('[data-section-tab="miscomidas"]').getAttribute("aria-current") === "page";
   await tocar(q('[data-section-tab="hoy"]')); await tocar(q('[data-section-tab="miscomidas"]'));
-  const recuerda = pantalla() === "ideas";
-  await tocar(q('#ideas [data-comidas-vista="mias"]'));
-  ok("C4-2 pestañas Hoy, Semana, Lista y Recetas (y el botón Más arriba); segmento Mis comidas | Ideas; moverse no escribe", nombres === "Hoy,Semana,Lista,Recetas" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
+  const recuerda = pantalla() === "explorar";
+  await tocar(q('#explorar [data-comidas-vista="mias"]'));
+  ok("C4-2 pestañas Hoy, Semana, Lista y Recetas (y el botón Más arriba); segmento Mis comidas | Explorar; moverse no escribe", nombres === "Hoy,Semana,Lista,Recetas" && enMis && enIdeas && recuerda && pantalla() === "misplatos" && todo() === antes2, nombres);
 
   // C4-3 Adaptador: la misma tarjeta para platos y recetas, sin juntar ni escribir los datos
   const cp = ev("comidaDesdePlato(MisPlatos.loadSaved().find(x => !x.recipeSourceId))"), cr = ev("comidaDesdeReceta(Object.values(loadRecipeDetails())[0], loadRecipeAmounts(), false)");
   const mismasClaves = JSON.stringify(Object.keys(cp).sort()) === JSON.stringify(Object.keys(cr).sort()) && cp.tipo === "plato" && cr.tipo === "receta";
-  const estructura = tarjetas().every(c => c.querySelector(".comida-card__nombre") && c.querySelector(".comida-card__componentes") && c.querySelector(".comida-card__etiquetas"));
+  const estructura = tarjetas().every(c => c.querySelector(".comida-card__nombre") && !!c.querySelector(".platito")) /* Ronda 8, U-09: la tarjeta es nombre, minutos y costo, y el platito */;
   const platosGuardados = guardados().filter(x => !x.recipeSourceId).length, recetasGuardadas = Object.keys(recetas()).length;
   const huerfanas = guardados().filter(x => x.recipeSourceId && !recetas()[x.recipeSourceId]).length;
   for (const k of ["recetas", "platos", "todo"]) await tocar(q('[data-saved-kind="' + k + '"]'));
@@ -155,16 +151,15 @@
   const conMarca = pantalla() !== "bienvenida";
   cargar({}); await abrir();
   const sinEscribir = pantalla() === "bienvenida" && todo() === "[]";
-  await tocar(q('#bienvenida [data-bienvenida-paso="1"] [data-bienvenida-saltar]'));
-  ok("C4-7 la bienvenida no se abre con datos ni con la marca; abrirla no escribe y Saltar escribe solo la marca", conDatos && conMarca && sinEscribir && todo() === JSON.stringify([[MARCA, '{"vista":true}']]) && pantalla() === "home");
+  await tocar(q("#armadoSaltar")); // "Ya la usaba: restaurar una copia"
+  ok("C4-7 el armado no se abre con datos ni con la marca; abrirlo no escribe y 'Ya la usaba: restaurar una copia' sale sin escribir nada", conDatos && conMarca && sinEscribir && todo() === "[]" && pantalla() === "backupScreen");
+  cargar({ [MARCA]: '{"vista":true}' }); await abrir();
   await irA("mas"); await tocar(q("#sectionSettings [data-open-como-funciona]")); await tocar(q("#comoFunciona [data-ver-bienvenida]"));
   const reabierta = pantalla() === "bienvenida";
   let escrituras = 0; const set = w.localStorage.setItem.bind(w.localStorage); w.Storage.prototype.setItem = function (k, v) { if (k === MARCA) escrituras++; return set(k, v) };
-  await tocar(q('#bienvenida [data-bienvenida-paso="1"] [data-bienvenida-siguiente]'));
-  await tocar(q('#bienvenidaDias [data-bienvenida-dia="1"]')); await tocar(q('#bienvenidaDias [data-bienvenida-dia="4"]'));
-  await tocar(q("#bienvenida [data-bienvenida-rutina]"));
-  await tocar(q('#bienvenida [data-bienvenida-paso="4"] [data-bienvenida-saltar]'));
-  ok("C4-7b Más → Cómo funciona la vuelve a abrir; la rutina se guarda con su formato y la marca no se reescribe", reabierta && JSON.parse(localStorage.getItem("miPlatoFacil_trainingWeek")).version === 1 && JSON.parse(localStorage.getItem("miPlatoFacil_trainingWeek")).days.sort().join() === "1,4" && escrituras === 0 && localStorage.getItem(MARCA) === '{"vista":true}', "escrituras de la marca: " + escrituras);
+  ev('ArmadoInicial.b.entreno = [1, 4]; ArmadoInicial.confirmadas.add("entreno")');
+  await R8_ARMADO.avanzar(w, "listo", tocar);
+  ok("C4-7b Más → Cómo funciona lo vuelve a abrir; la rutina se guarda con su formato y la marca no se reescribe", reabierta && JSON.parse(localStorage.getItem("miPlatoFacil_trainingWeek")).version === 1 && JSON.parse(localStorage.getItem("miPlatoFacil_trainingWeek")).days.sort().join() === "1,4" && escrituras === 0 && localStorage.getItem(MARCA) === '{"vista":true}', "escrituras de la marca: " + escrituras);
   const snap = ev("completeBackupSnapshot(localStorage)");
   let rechaza = false; try { ev("Respaldo.validateCompleteBackup(" + JSON.stringify({ ...snap, data: { ...snap.data, [MARCA]: '{"vista":false}' } }) + ")") } catch (e) { rechaza = true }
   let viejoOk = true; try { ev("Respaldo.restoreCompleteBackup(" + JSON.stringify(R) + ", localStorage)") } catch (e) { viejoOk = false }
@@ -175,8 +170,8 @@
   cargar({ ...conReceta(), miPlatoFacil_uiMode_v1: "completo", [MARCA]: '{"vista":true}' }); await abrir();
   const faltan = [];
   const ver = (nombre, cond) => { if (!cond) faltan.push(nombre) };
-  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
-  ver("Ideas", pantalla() === "ideas" && visible($("menuIdeas")));
+  await irA("miscomidas"); await tocar(q('#misplatos [data-comidas-vista="ideas"]')); await tocar(q('[data-explorar-avanzada]'));
+  ver("Ideas (ahora Búsqueda avanzada, desde Explorar)", pantalla() === "ideas" && visible($("menuIdeas")));
   await tocar(q("#recipeBuscarAbrir")); await espera(30);
   ver("Buscar por tiempo y método", visible($("recipeCatalogTime")) && visible($("recipeCatalogMetodo")) && visible($("recipeCatalogPrecio")));
   ver("Priorizar lo que tengo en la despensa", visible($("recipeRecommendPantry")));

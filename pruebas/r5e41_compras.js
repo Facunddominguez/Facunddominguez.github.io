@@ -65,18 +65,17 @@
     sinDeshacerExtra && botonesVisibles($("compras"), /Deshacer/i).length === 0 && /Pasó a tu despensa/.test($("comprasBoughtStatus").textContent) && !!$("comprasBoughtStatus").querySelector("[data-anotar-gasto]") && !$("compras").textContent.includes("Deshacer"),
     $("comprasBoughtStatus").textContent);
 
-  // R5-K-02: "Agregar producto" es un recuadro con los campos a la vista y aire entre su título y el rótulo "Producto".
+  // R5-K-02: los campos de "Agregar producto" (ahora en una hoja desde "+ Agregar algo", Ronda 8 U-06) están a la vista con su rótulo "Producto".
   await H.abrir({ ...H.MARCA, ...PRECIOS }); await irCompras();
-  const caja = $("manualShoppingPanel"), rotulo = q('#manualShoppingPanel label[for="manualShopName"]'), titulo = q("#manualShoppingPanel h3");
-  const bordeCaja = parseFloat(w_estilo(caja, "borderTopWidth"));
-  function w_estilo(e, p) { return H.w().getComputedStyle(e)[p] }
-  const sepCompras = H.separacion(titulo, rotulo);
+  await tocar(q('[data-manual-abrir=""]'), 300);
+  const rotulo = q('label[for="manualShopName"]');
   const camposVisibles = H.visible($("manualShopName")) && H.visible($("manualShopAmount")) && H.visible($("manualShopSubmit"));
+  await tocar(q(".hoja [data-hoja-cerrar]"), 200);
   ev('go("ingredientes")'); await espera(200);
   const sepDespensa = H.separacion(q("#pantryItemsPanel .screen__hint"), q('#pantryItemsPanel label[for="pantryItemName"]'));
-  ok("R5-K-02 'Agregar producto' es un recuadro con borde y sus campos a la vista (sin tocar nada), con al menos 8 px entre el título y el rótulo 'Producto'; el formulario de la Despensa también",
-    caja.tagName === "DIV" && bordeCaja >= 1 && camposVisibles && /^Producto$/.test(norm(rotulo.textContent)) && sepCompras >= 8 && sepDespensa >= 8 && H.visible($("pantryItemName")),
-    "Compras " + sepCompras + " px · Despensa " + sepDespensa + " px");
+  ok("R5-K-02 los campos de 'Agregar producto' (en la hoja de '+ Agregar algo') están a la vista con su rótulo 'Producto'; el formulario de la Despensa tiene al menos 8 px entre el título y el rótulo",
+    camposVisibles && /^Producto$/.test(norm(rotulo.textContent)) && sepDespensa >= 8 && H.visible($("pantryItemName")),
+    "Despensa " + sepDespensa + " px");
 
   // ---- Menú ⋯ de Compras ----
   await H.abrir({ ...H.MARCA, ...PRECIOS, ...H.PRES(60000) }); await menu();

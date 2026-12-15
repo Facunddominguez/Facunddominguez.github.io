@@ -86,9 +86,9 @@ startRecipeFromComida(it,idea){
   if(idea){
     const fuente=document.getElementById("recipeDetailsSource");
     if([...fuente.options].some(o=>o.value===idea.text))fuente.value=idea.text;
-    if(Array.isArray(idea.pasos))document.getElementById("recipeDetailsSteps").value=idea.pasos.join("\n");
-    if(idea.minutos)document.getElementById("recipeMinutes").value=String(idea.minutos);
-    (idea.cantidades||[]).forEach(([name,quantity,unit])=>appendRecipeAmountRow({name,quantity,unit},box));
+    if(Array.isArray(idea.pasos))document.getElementById("recipeDetailsSteps").value=Receta.pasos(idea).join("\n");
+    if(Receta.minutos(idea))document.getElementById("recipeMinutes").value=String(Receta.minutos(idea));
+    Receta.cantidades(idea).forEach(([name,quantity,unit])=>appendRecipeAmountRow({name,quantity,unit},box));
     document.getElementById("recipeYield").value="1"
   }else{
     let nombres=[];
@@ -252,7 +252,7 @@ function recipeCatalogEntries(menu,own,query,mineOnly){
 }
 const RECIPE_PREF_KEY="miPlatoFacil_recipePreferences_v1";
 function recipeAvoidTerms(){
-  return [...new Set(document.getElementById("recipeAvoidWords").value.split(",").map(x=>normalizeSearchText(x)).filter(x=>x.length>=2))].slice(0,30)
+  return [...new Set(document.getElementById("recipeAvoidWords").value.split(",").map(x=>normalizeSearchText(x)).filter(x=>x.length>=2))].slice(0,60)
 }
 function recipeAvoidMatch(entry,own,amounts,terms){
   let text=entry.title;
@@ -396,7 +396,7 @@ function recipePantryScore(entry,own,amounts,pantry,stock){
 }
 // Una idea del catálogo cuenta como disponible lo que tenés marcado en la despensa o con cantidad suficiente en las existencias.
 function ideaPantryScore(entry,pantry,stock){
-  const filas=((entry.item&&entry.item.cantidades)||[]).filter(f=>Array.isArray(f)&&f[0]);
+  const filas=((entry.item&&entry.item.cantidades)||[]).filter(f=>Array.isArray(f)&&f[0]&&!esBasicoDeAlacena(f[0]));
   if(!filas.length)return {known:false,have:0,total:0,complete:false,missing:[],unknown:[]};
   let have=0;
   const faltan=[];
@@ -459,6 +459,10 @@ function metodosDeEntrada(entry,own){
     const r=own[entry.key];
     if(r)text+=" "+r.steps.join(" ")+" "+(r.tags||[]).join(" ")+" "+(r.notes||"")
   }
+  return metodosDeTexto(text)
+}
+// Los métodos de cocción que aparecen en un texto: "horno", "sarten", "olla" o "sin-coccion" (Ronda 8: también lo usa Equipos para saber qué necesita una receta).
+function metodosDeTexto(text){
   const t=normalizeSearchText(text),m=new Set();
   if(/\bhorn(o|e)|gratin/.test(t))m.add("horno");
   if(/sarten|plancha|saltea|\bdora|\bfrei|\bfrit|freir|rehog|grill/.test(t))m.add("sarten");
@@ -548,11 +552,16 @@ function renderRecipeCatalog(){
     if(entry.minutes)partes.push(""+entry.minutes+" min");
     if(precio)partes.push("≈ $"+Math.round(precio).toLocaleString("es-AR"));
     if(entry.kind==="propia")partes.push("Mi receta");
+    if(entry.kind==="idea"&&Receta.esCasero(entry.item))partes.push("Clásico de casa");
     if(recommend){
       const score=scores.get(entry.kind+":"+entry.key);
       partes.push(score&&score.known?(score.complete?"✓ Tenés todo":score.have+" de "+score.total+" ingredientes"):"Sin ingredientes para comparar");
       if(score&&score.faltan&&score.faltan.length&&score.faltan.length<=3)partes.push("Te falta: "+score.faltan.join(", "))
     }
+    // Ronda 8 (K-02): una idea que no se puede hacer con tu cocina se ve apagada y dice qué necesita.
+    let faltaEquipo="";
+    if(entry.kind==="idea"&&entry.item&&typeof Equipos!=="undefined")try{faltaEquipo=Equipos.motivoIdea(entry.item)}catch(e){}
+    if(faltaEquipo){partes.push(faltaEquipo);card.classList.add("is-apagado")}
     if(partes.length)info.append(ce("span","recipe-catalog-card__meta",partes.join(" · ")));
     const b=ce("button","button button--soft",entry.kind==="idea"?"Usar":"Ver");
     b.type="button";

@@ -138,8 +138,8 @@
     nut.tagName === "DETAILS" && nut.open && norm(etiqueta.textContent) === "Ingrediente" && sepN >= 8 && H.visible(campoN) && $("fuentes").querySelectorAll("details").length === 1, "separación " + sepN);
   ev('go("comoFunciona")'); await espera(300);
   const guia = $("deploymentGuide"), cf = $("comoFunciona");
-  ok("R5-X-10 en Cómo funciona 'Publicación e instalación' sigue siendo desplegable (<details>) y ya no está el texto 'Medio plato de verduras, un cuarto de almidones y un cuarto de proteínas.'",
-    guia.tagName === "DETAILS" && /Publicación e instalación/.test(guia.querySelector("summary").textContent) && cf.querySelectorAll("details").length === 1 && !/Medio plato de verduras/.test(cf.textContent) && !/un cuarto de almidones/.test(cf.textContent) && H.visible(q("#comoFunciona [data-ver-bienvenida]")));
+  ok("R5-X-10 en Cómo funciona 'Publicación e instalación' sigue siendo desplegable (<details>) y la explicación del plato ('Medio plato de verduras, un cuarto de almidones y un cuarto de proteínas.', que estaba en la bienvenida) ahora está a la vista (Ronda 8, M-06)",
+    guia.tagName === "DETAILS" && /Publicación e instalación/.test(guia.querySelector("summary").textContent) && cf.querySelectorAll("details").length === 1 && /Medio plato de verduras/.test(cf.textContent) && /un cuarto de almidones/.test(cf.textContent) && H.visible(q("#comoFunciona [data-ver-bienvenida]")));
 
   // ---- G-01: ningún desplegable en ninguna pantalla ni hoja, salvo las cuatro excepciones ----
   await H.abrir({ ...R.data, ...H.MARCA }); ev('ModoSimple.setUiMode("completo")'); await espera(150);

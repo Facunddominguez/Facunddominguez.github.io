@@ -3711,3 +3711,484 @@ Entorno: la batería completa tarda unos 14 minutos en este equipo (con 1.068 pr
 #### Arreglos v21.7.1 (01/12/2026, rama `bienvenida-atras`)
 - **Bienvenida con "← Atrás":** va a la izquierda de "Paso N de 4" y aparece en toda la bienvenida salvo en la primera tarjeta. En las tarjetas vuelve a la anterior; en los pasos, al paso anterior; desde el Paso 1, a la última tarjeta. Lo elegido (días, dieta, ideas) se conserva porque vive en memoria hasta "Guardar y seguir". Pruebas: `pruebas/v2171_bienvenida_atras.js` (7).
 - **`m01_modo.js` fallaba de martes a domingo** (M3, M6 y M7, también en `main`): su plan es del lunes y "Esta semana" de la lista cuenta de hoy al domingo (R6-L-02), así que la lista quedaba vacía, sin Descontar, sin Terminé y sin la barra de presupuesto. Esas partes se miran en el lunes de la semana con `R6_LUNES`, como ya hacía M9. 1274/1274 un martes, también con DejaVu.
+
+## Ronda 8: armado en 3 minutos, recetario y uso diario
+
+Plan pedido por Facundo después de la v21.7.1. Las rondas 1 a 7 y la v21.7.1 están en `main`. Leer `CLAUDE.md`, el Registro de este plan, `docs/informe-ronda-7.md` y `docs/diseno-ronda-7.md` (el sistema visual vigente). La compuerta, los criterios, las capturas, los precios congelados de las pruebas y los revisores siguen vigentes: se extienden, no se reescriben.
+
+La app funciona, pero cuesta empezar y cuesta usarla todos los días. Esta ronda tiene tres partes:
+1. **Primer uso:** hoy es una presentación de 3 tarjetas y 4 pasos cargados (el plato; días de entrenamiento; personas, presupuesto, región e ingredientes a evitar en una sola pantalla; elegir de 3 a 5 ideas). Se reemplaza por un armado de una pregunta por pantalla, todo con toques, que termina en "Tu semana está lista" con el costo, la lista y un "Cambiar" en cada comida.
+2. **Recetario:** hoy hay 100 ideas (70 platos y 30 desayunos) con 3,7 pasos en promedio. Se lleva a 300 recetas o más, con pasos que alcancen para cocinar sin mirar otra cosa, formas de preparación y un estilo "Clásico de casa" para la comida argentina de todos los días, que la persona elige si quiere.
+3. **Uso diario:** Semana, Lista y Recetas tienen demasiado texto y controles a la vista. Se simplifican y las tareas comunes se miden en toques.
+
+Aplica una lista cerrada de 62 pedidos. **Todos se aplican y nada queda afuera.** Un ítem cuenta como hecho solo si su prueba lo comprueba en la pantalla o en los datos y su captura del después lo muestra. Si uno resulta imposible o choca con otro, se anota como "⚠️ no hecho" con el motivo y 2 opciones, y se sigue.
+Se trabaja solo, de la Etapa 65 a la 79, sin esperar entre etapas; la única intervención de Facundo es el merge final.
+
+### Reglas de esta ronda (se anotan en CLAUDE.md en la Etapa 65, como sección "Ronda 8")
+- **No se elimina ninguna función.** Lo que sale de la vista pasa a otro lugar a un toque: la explicación del plato a Más → Cómo funciona; elegir ideas al selector de comida; el orden de Recetas y el detalle de la Semana a ⋯ o a una hoja.
+- **Lo que se filtra no se borra ni se esconde sin aviso:** una comida o un día no planificado se ve "Sin planificar" y se puede llenar a mano; una receta que no se puede hacer con tu cocina o tu dieta se ve apagada con el motivo ("Necesita horno"), como hoy con la dieta.
+- **Datos:** dos claves nuevas, `miPlatoFacil_variantes_v1` (ver R-05) y `miPlatoFacil_perfil_v1` = `{"v":1,"comidas":["desayuno","almuerzo","merienda","cena"],"dias":["lunes",…,"domingo"],"dobles":false,"equipos":["hornallas","horno","microondas"],"estilo":"equilibrada","cadena":null}`, validada al leer y opcional en el respaldo. Ninguna clave existente cambia de formato. Todo lo demás se guarda en las claves que ya existen y con su formato: `comensales_v1`, `hogar_v1` (solo `personas`), `region_v1`, `dondeCompro_v1`, `dieta_v1`, `recipePreferences_v1`, `shoppingBudget_v1`, `miPlatoFacil_trainingWeek`, la despensa (`miPlatoFacil_pantry`). Sin `perfil_v1`, la app hace lo de hoy: las 4 comidas, los 7 días, todos los equipos y solo recetas equilibradas en Armame y Sugerime.
+- **Nada se guarda hasta el final del armado.** Salir a la mitad no escribe ninguna clave; volver atrás conserva lo elegido.
+- **El recetario es propio.** Cada receta se escribe con palabras de la app. Los recetarios argentinos públicos (sitios de recetas, las Guías Alimentarias para la Población Argentina) se pueden mirar solo para decidir qué platos son típicos y con qué ingredientes se hacen; no se copian textos, pasos, fotos ni nombres de autores. Cada receta nueva lleva `"fuente":"propia"`. Sin fotos: el platito y el ícono del tipo de comida alcanzan.
+- **Las 100 ideas de hoy conservan su `text`** (puede estar guardado en semanas y comidas) **y su orden**: las nuevas van después. Lo que el usuario ya copió a sus comidas no cambia.
+- **Pruebas y catálogo:** una prueba vieja que elige recetas con semilla fija o por posición y cambia de resultado solo porque hay más recetas corre con el catálogo de la v21.7.1 congelado (`pruebas/fixtures/ideas-v21.7.1.json`, con el mismo mecanismo que los precios congelados); nunca se cambia lo que espera. Las pruebas que protegen que "todas las ideas son equilibradas" (por ejemplo C11-3, verduras, almidón y proteína en el 100 % de los almuerzos y cenas) pasan a valer para todas las recetas con estilo `equilibrado`, sin bajar ningún umbral; se anota en el Registro.
+- **Tamaño:** los topes de `index.html` pasan de 1,2 MB y 340 KB con gzip a 1,6 MB y 440 KB, solo por el recetario (hoy: 1,11 MB y 311 KB). El recetario va compacto, con el formato de arreglos de `datos/ideas.json`.
+- **Sin internet:** los nombres de los súper son texto, sin logos. Los precios por cadena salen de SEPA en la herramienta de precios y se incrustan al construir, como siempre.
+- **Salud:** no hay metas de calorías. La nutrición por porción dice "orientativo", y la pantalla de alergias dice "La app no verifica alérgenos: revisá siempre las etiquetas." "Clásico de casa" no se presenta como malo: es comida de todos los días, y la app sigue mostrando el equilibrio de la semana.
+- Siguen las reglas de las Rondas 5 a 7: sin listas desplegables salvo las cuatro excepciones (también en lo nuevo), "Lo comí", IA solo con clave y el sistema visual de `docs/diseno-ronda-7.md` (una sola acción principal tomate por pantalla, 44 px, claro y oscuro con 4,5:1).
+
+### Especificación del armado (se copia en la Etapa 65 a `docs/diseno-ronda-8.md`)
+**Cada pantalla:** arriba, una barra de progreso fina en tomate (no "Paso N de M") y "← Atrás" a la izquierda, salvo en la primera. Debajo, la pregunta en Fraunces de 28 px, una línea de ayuda en gris y las opciones como tarjetas o chips de 48 px o más, que se tocan. Abajo, fijo, el botón principal ancho ("Siguiente" o lo que diga cada pantalla) y, en las opcionales, "Saltar por ahora" como texto. Cada pantalla trae una respuesta ya marcada (la actual para un usuario que rehace el armado).
+
+**El orden:**
+1. Hola: la marca, el lema "Comé bien, gastá menos", Empezar y "Ya la usaba: restaurar una copia".
+2. ¿Dónde comprás?
+3. ¿En qué súper? (opcional)
+4. ¿Quiénes comen?
+5. ¿Qué comidas planificás?
+6. ¿Qué días cocinás?
+7. ¿Qué días entrenás? (opcional)
+8. ¿Con qué cocinás?
+9. ¿Cómo comés?
+10. ¿Qué tipo de comida?
+11. ¿Alergias?
+12. ¿Algo que no te guste? (opcional)
+13. ¿Qué tenés en casa? (opcional)
+14. ¿Cuánto querés gastar?
+15. Armando tu semana
+16. Tu semana está lista
+
+**Meta medible:** con las respuestas que vienen marcadas, un usuario nuevo llega a "Tu semana está lista" en 16 pantallas, 32 toques o menos y sin escribir nada.
+
+### Especificación del recetario (se copia en la Etapa 74 a `docs/recetario.md`)
+**Formato:** `datos/ideas.json` mantiene `text`, `corto`, `tipo`, `minutos`, `cantidades` y `pasos`, y suma campos opcionales: `estilo` (`equilibrado` o `casero`), `porciones` (las de la receta), `prep` y `coccion` (minutos; `minutos` = la suma), `equipos` (`hornallas`, `horno`, `microondas`, `freidora`; vacío = sin cocción), `dificultad` (`facil` o `media`), `etiquetas` (vegetariano, sin TACC, para llevar, rinde para dos días, de olla…), `variantes` (`[{nombre, equipos, prep, coccion, pasos, cantidades}]`, con las cantidades que cambian) y `fuente`. Una idea sin los campos nuevos anda como hoy.
+
+**Cómo es una buena receta:**
+- Cantidades por porción de adulto, plausibles (proteína de 120 a 200 g, cereal o pasta seca de 70 a 100 g, verdura de 150 g o más en las equilibradas).
+- De 4 a 12 pasos para platos y de 2 a 6 para desayunos y meriendas, en orden, de 220 caracteres como máximo cada uno.
+- Cada paso dice qué hacer, con qué fuego o temperatura y cuánto tiempo o cómo darse cuenta de que está ("hasta que la cebolla esté transparente, unos 5 minutos"; "horno fuerte, 200 °C, 25 minutos, hasta que dore").
+- Cada ingrediente de `cantidades` se nombra en algún paso y los pasos no usan ingredientes que no estén (salvo sal, pimienta, agua y aceite para cocinar, que van en `cantidades` si se usan más de 2 cucharadas).
+- Cada ingrediente tiene precio y nutrición por `precios-mapa.json` y `nutricion-mapa.json` (o un alias nuevo en esos mapas).
+- `estilo: equilibrado` solo si el platito da verduras, almidón y proteína, con verduras como el grupo más grande, y no lleva fritura en aceite abundante. Lo demás es `casero`.
+
+**Qué tiene que haber, como mínimo, en el total:**
+- 120 almuerzos o cenas equilibrados.
+- 60 clásicos de casa argentinos: milanesas (de carne, pollo y berenjena, con puré, ensalada o papas), napolitana, empanadas (carne, pollo, jamón y queso, verdura, humita), pizza y fainá caseras, tartas (jamón y queso, pascualina, choclo), tortilla de papas, revuelto gramajo, guiso de lentejas, locro, carbonada, puchero, pastel de papa, polenta con estofado, ñoquis, ravioles y canelones con salsa, lasaña, arroz con pollo, pollo al horno con papas, bondiola, matambre a la pizza, choripán, hamburguesas caseras, chop suey, salpicón y otros.
+- 40 desayunos y 40 meriendas, con horneados caseros (budín, scones, chipá, pan casero, bizcochuelo, alfajores de maicena, tortitas) y opciones equilibradas.
+- 30 vegetarianas completas, 30 de 20 minutos o menos, 25 solo con hornallas, 15 de olla para 6 porciones o más (para cocinar una vez y comer dos días) y 20 para llevar.
+- 40 recetas con `variantes` de forma de preparación (horno, sartén, freidora de aire, microondas), sobre todo milanesas, papas, pollo, empanadas, tartas, croquetas y verduras asadas.
+
+### Cómo se controla cada ítem
+- En la Etapa 65 se crea `docs/ronda-8-lista.md` con la tabla de abajo y las columnas Etapa, Prueba, Captura antes, Captura después y Estado (⬜, ✅ o ⚠️).
+- Cada ítem tiene un control `R8-<ID>` en `docs/validacion/criterios.json` y una prueba cuyo nombre empieza con `R8-<ID> `. La prueba mira la pantalla y lo guardado (texto visible, botones, claves escritas o no escritas, lo que arma Armame, el recetario incrustado), no el código. Los errores se reproducen primero con una prueba que falla.
+- `validar-etapa.mjs` lee `docs/ronda-8-lista.md` igual que las de las Rondas 5 a 7. En la Etapa 79 falla si alguno de los 62 no está en ✅ o en ⚠️ con motivo.
+- Capturas del antes y del después a 390 px, en claro y en oscuro, en `docs/capturas-ronda-8/` (se suma `--r8` a `capturas.mjs`). Cada pantalla del armado tiene su captura.
+- `revisor-usuario` hace el armado como alguien que abre la app por primera vez y hace las tareas de U-10; responde por ítem HECHO o NO HECHO. Un NO HECHO es bloqueante.
+- `revisor-codigo` revisa las etapas 65, 67, 68, 69, 72, 74 y 77, que tocan datos guardados, Armame, la lista, el recetario o la herramienta de precios.
+- En las Etapas 74 y 75, un subagente lee 30 recetas al azar como alguien que cocina todos los días y marca cantidades raras, tiempos imposibles, pasos fuera de orden o ingredientes que faltan. Lo que marca se corrige antes de cerrar y la muestra queda en el Registro.
+- Las pruebas que dependen del día fijan la fecha (`R6H().fijarFecha("2026-11-26")`). Durante una etapa se corren sus baterías (`--suites`); la completa, con la tipografía del entorno y con DejaVu, antes de cerrar.
+- Las pruebas viejas que solo miran la interfaz que cambia (`r5e43_bienvenida.js`, `v2171_bienvenida_atras.js`, `r7e62_vacios.js` y las de Semana, Lista y Recetas que toquen U-01 a U-09) se adaptan en el mismo commit, con el ítem anotado en el Registro. Las que protegen datos o lógica no se tocan, salvo lo que dicen las reglas sobre el catálogo. La cantidad total de pruebas no baja.
+
+### Modo de trabajo
+- Ramas: integración `rediseno-8` desde `main`; cada etapa en `rediseno-8-etapa-N-tema`. Sin tags. Commit y push por parte (en el recetario, cada 25 recetas).
+- Versión: 22.0.0 en la Etapa 65, después 22.1.0, 22.2.0…
+- Registro: sección "Registro de la Ronda 8" en este plan.
+
+### La lista (62 ítems)
+
+#### Etapa 65 · Marco del armado
+| ID | Pedido |
+|---|---|
+| M-01 | Para un usuario nuevo, el armado reemplaza la bienvenida actual: una pregunta por pantalla, con la barra de progreso, "← Atrás" (menos en la primera), el botón principal fijo abajo y "Saltar por ahora" en las opcionales, como dice la especificación. |
+| M-02 | Nada se guarda hasta el final. Salir a la mitad no escribe ninguna clave (la prueba compara todo `localStorage` antes y después), y volver atrás conserva lo elegido. Al terminar se escribe todo junto. |
+| M-03 | Primera pantalla: la marca, "Comé bien, gastá menos", Empezar (principal) y "Ya la usaba: restaurar una copia", que abre la restauración de Mis datos. |
+| M-04 | Ninguna pantalla obligatoria pide escribir: todo se elige tocando. Solo se escribe, si uno quiere, en el buscador de "no me gusta" y en el monto del presupuesto. |
+| M-05 | La clave `miPlatoFacil_perfil_v1` con el formato de las reglas, validada al leer, opcional en el respaldo y restaurable. Un respaldo viejo sin ella se restaura igual, y sin ella la app hace lo de hoy (prueba con `pruebas/fixtures/respaldo-v14.9.94.json`: misma lista y mismos costos). |
+| M-06 | Los usuarios que ya usan la app no ven el armado. La explicación del plato ("Comé equilibrado sin pensar tanto") pasa a Más → Cómo funciona, sin perder su texto ni su dibujo. |
+
+#### Etapa 66 · Dónde comprás y quiénes comen
+| ID | Pedido |
+|---|---|
+| D-01 | "¿Dónde comprás?": la región (las 6 de siempre, una marcada) y dónde comprás la verdura ("En la verdulería", marcada, o "En el súper"), que se guarda en `dondeCompro_v1` con su formato de hoy (`verduras`: `verduleria` o `super`). |
+| D-02 | "¿En qué súper?" (opcional): chips de texto con Coto, Carrefour, Día, Jumbo, Disco, Vea, ChangoMás, La Anónima y "Otro o varios", que se guardan en `perfil_v1.cadena`. Sin logos. |
+| D-03 | "¿Quiénes comen?": contadores − / + de adultos (1 a 8) y chicos (0 a 8), con "Porciones por comida: 2,5" en vivo (un chico cuenta media porción, como R6-Q-01). Se guarda en `comensales_v1` y `hogar_v1` como hoy. |
+
+#### Etapa 67 · Qué comidas y qué días
+| ID | Pedido |
+|---|---|
+| C-01 | "¿Qué comidas planificás?": 4 casillas grandes con su ayuda (Desayuno: "rápido y repetible"; Almuerzo: "va bien con sobras"; Merienda: "algo liviano"; Cena: "el plato fuerte"). Vienen las 4 marcadas y tiene que quedar al menos una. |
+| C-02 | Armame, la Semana, la Lista y el presupuesto respetan las comidas elegidas. Lo no planificado no se llena, no suma a la lista ni al costo, y en Semana se ve "Sin planificar" en gris, con la opción de llenarlo a mano. |
+| C-03 | "¿Qué días cocinás en casa?": chips de lunes a domingo, los 7 marcados, con "Planificás N días" en vivo. Los días no elegidos quedan sin planificar, igual que en C-02. |
+| C-04 | Interruptor "Cociná una vez, comé dos días" (apagado de entrada). Prendido, Armame deja la cena de un día como almuerzo del siguiente con "Que sobre para mañana" (R6-F-03) cuando los dos huecos están planificados, prefiere recetas con la etiqueta "rinde para dos días", y la lista cuenta las porciones de los dos. |
+| C-05 | "¿Qué días entrenás?" (opcional): la rutina de siempre, guardada en `miPlatoFacil_trainingWeek` como hoy. |
+
+#### Etapa 68 · Cómo cocinás y qué comés
+| ID | Pedido |
+|---|---|
+| K-01 | "¿Con qué cocinás?": chips Hornallas, Horno, Microondas y Freidora de aire (vienen marcados los tres primeros). Lo que necesita una receta sale de `equipos` si lo tiene y, si no, de la detección de método que ya existe (horno, sartén, olla o sin cocción). Horno se cumple con horno o freidora de aire; sartén y olla, con hornallas; sin cocción, siempre. Si una receta tiene una variante que se puede hacer, cuenta como posible. |
+| K-02 | Armame y Sugerime no proponen lo que no se puede hacer. En Explorar, el buscador y el selector esas recetas se ven apagadas con el motivo ("Necesita horno"). |
+| K-03 | "¿Cómo comés?": "Como de todo" (marcada) o chips con los filtros de dieta de hoy (Vegetariano, Sin carne roja, Sin cerdo, Sin pescado), que se pueden combinar. Se guardan en `dieta_v1` con su formato (`filtros`). |
+| K-04 | "¿Alergias o intolerancias?": "Ninguna" marcada, más chips de maní, frutos secos, lácteos, huevo, gluten (TACC), soja, mariscos, pescado y sésamo. Lácteos y huevo se guardan como los filtros `sin_lacteos` y `sin_huevo` de `dieta_v1`; el resto, como palabras en "Otros" de ingredientes a evitar (`recipePreferences_v1`, `{words, enabled}`), sumadas a las que ya hubiera, igual que hoy `guardarEvitarDeBienvenida`. La pantalla muestra "La app no verifica alérgenos: revisá siempre las etiquetas." |
+| K-05 | "¿Algo que no te guste?" (opcional): un buscador y 24 chips con los ingredientes más usados en el recetario. El botón dice "Saltar por ahora" hasta que se elige algo y después "Siguiente". Se suma a "Otros" de ingredientes a evitar (`recipePreferences_v1`), sin pisar lo que ya había. |
+| K-06 | Si los filtros dejan a Armame sin opciones para algún hueco, no repite ni falla en silencio: la pantalla final dice qué lo limita ("Con lo que evitás y sin horno, hay 4 cenas posibles") y ofrece aflojarlo con un toque. |
+
+#### Etapa 69 · Despensa y presupuesto
+| ID | Pedido |
+|---|---|
+| P-01 | "¿Qué tenés en casa?" (opcional): una grilla de 24 básicos (huevos, leche, arroz, fideos, aceite, harina, azúcar, sal, papa, cebolla, ajo, tomate, etc.) con filtros Frescos, Heladera y Alacena, y el botón con la cuenta ("Seguir · 8 elegidos"). Se guarda en la despensa de siempre y la lista lo descuenta. |
+| P-02 | "¿Cuánto querés gastar por semana?": el monto en grande, un deslizador con rango según el hogar y tocar el monto para escribirlo. Viene marcado con la estimación redondeada hacia arriba. |
+| P-03 | Debajo, en vivo: "La semana te sale ≈ $…", "Te sobran $…" o "Te faltan $… (con $… entra)", "$… por porción" y "N porciones por semana". Se calcula con Armame sin escribir nada y con los mismos precios; al bajar el monto, la estimación usa Abaratar. La prueba mueve el deslizador y comprueba que el número cambia y coincide con la semana que después se arma. |
+| P-04 | Si los precios tienen más de 14 días, debajo: "Precios de hace N días: el total puede variar." |
+
+#### Etapa 70 · Armando y "Tu semana está lista"
+| ID | Pedido |
+|---|---|
+| L-01 | "Armando tu semana": 5 renglones que se tildan a medida que avanza el cálculo real (Mirando lo de estación, Eligiendo recetas, Calculando la lista, Revisando el presupuesto, Listo). Dura 3 segundos o menos y, con "reducir movimiento", no tiene animación. |
+| L-02 | "Tu semana está lista": una tarjeta con "≈ $… de $…", la barra y "te sobran $…" (o cuánto te pasás); otra con "Lista · N productos"; y las comidas planificadas por día, con minutos, costo y "Cambiar", que abre el selector de siempre. El total se actualiza al cambiar. |
+| L-03 | "Me sirve" (principal) guarda todo y abre la Lista; "Ver la semana" (secundario) guarda todo y abre Semana. |
+| L-04 | "Elegí de 3 a 5 ideas" sale de la bienvenida y elegir ideas queda en el selector de siempre. Si el usuario ya tenía comidas guardadas (rehacer el armado), Armame las prefiere como hoy. |
+
+#### Etapa 71 · Mi perfil
+| ID | Pedido |
+|---|---|
+| Y-01 | Más → "Mi perfil": una pantalla con secciones (Dónde comprás, Quiénes comen, Comidas y días, Cocina, Tipo de comida, Dieta y alergias, No me gusta y Presupuesto), cada una editable en el lugar, con "Guardar". Armame usa lo nuevo la próxima vez que arma. |
+| Y-02 | "Rehacer el armado", en Mi perfil y en Cómo funciona, recorre el armado con las respuestas actuales marcadas. Al final, si la semana tiene comidas, pregunta "¿Completar los huecos o rehacer la semana?" y no borra nada sin esa respuesta. |
+| Y-03 | Lo que ahora está en Mi perfil no queda repetido sin aviso en Preferencias: ahí queda un enlace "Esto ahora está en Mi perfil". |
+
+#### Etapa 72 · Precios por cadena
+| ID | Pedido |
+|---|---|
+| Q-01 | `herramientas/actualizar-precios.mjs` guarda, además del precio por región, la mediana por cadena (bandera de SEPA, del ZIP o de Precios Claros) en cada región con 10 observaciones o más en 3 sucursales o más. Va en un campo opcional `cadenas` de `datos/precios.json`, con las validaciones de siempre, y un archivo sin ese campo sigue siendo válido. Pruebas sin red, con datos simulados. |
+| Q-02 | Con una cadena elegida y un precio de esa cadena, la lista y la ficha lo usan después de "Mi precio" y lo dicen ("precio en Coto"). Si no hay, usan el de la región y la Lista dice una vez "Todavía no hay precios de Coto: usamos el promedio de tu zona." |
+| Q-03 | `datos/cadenas.json` traduce las banderas de SEPA a los nombres visibles de D-02. Sin logos. |
+
+#### Etapa 73 · La receta
+| ID | Pedido |
+|---|---|
+| R-01 | Cada paso muestra como chips los ingredientes de la receta que nombra, con su cantidad para el hogar. |
+| R-02 | Los pasos se agrupan en "Preparación" y "Cocción" cuando la receta tiene `prep` y `coccion`, o cuando un paso usa horno, sartén u olla (empieza Cocción el primero que lo hace). Si no, queda la lista numerada de hoy. |
+| R-03 | "Por porción: ≈ 520 kcal · 32 g de proteína (orientativo)", con la nutrición que ya tiene la app, solo si todos los ingredientes tienen datos. Si alguno no tiene, la línea no aparece. |
+| R-04 | El título de la ficha y de las tarjetas es el nombre `corto` ("Ensalada de fideos con atún"); el `text` largo va debajo, en gris, solo si dice algo más. Arriba de los ingredientes: "Preparación 15 min · Cocción 25 min · Fácil" cuando hay datos. |
+| R-05 | Si la receta tiene `variantes`, la ficha muestra chips con las formas de preparación ("Al horno", "En sartén", "En freidora de aire"); viene marcada la primera que se puede hacer con tu cocina. Elegir otra cambia pasos, minutos y las cantidades que cambian (por ejemplo, el aceite), y la lista usa la elegida. La elección se guarda en `miPlatoFacil_variantes_v1` (`{"v":1,"elegidas":{"<nombre de la receta>":"<variante>"}}`), opcional en el respaldo; ninguna clave existente cambia de formato, y una receta sin elección usa la primera. |
+
+#### Etapa 74 · Recetario: formato y las 100 de hoy
+| ID | Pedido |
+|---|---|
+| B-01 | El formato de la especificación del recetario, validado al construir: campos y tipos, nombres únicos, `minutos` = `prep` + `coccion`, cantidad y largo de los pasos, ingredientes con precio y nutrición, cada ingrediente nombrado en algún paso. `construir.mjs` falla con el nombre de la receta y el motivo. |
+| B-02 | Las 100 ideas de hoy, con el mismo `text` y en el mismo orden, quedan con pasos reescritos como pide la especificación (los platos, 6 pasos o más en promedio), `prep`, `coccion`, `porciones`, `equipos`, `dificultad`, `etiquetas` y `estilo`. Ninguna pierde un ingrediente sin anotarlo en el Registro. |
+| B-03 | `estilo` en todas las recetas: `equilibrado` solo si cumple la regla del platito de la especificación (lo comprueba una prueba sobre todo el recetario) y `casero` si no. La tarjeta y la ficha de un `casero` muestran "Clásico de casa". |
+| B-04 | Pantalla del armado "¿Qué tipo de comida?", después de "¿Cómo comés?": tres tarjetas, "Equilibrada" ("La mitad del plato, verduras. Lo de siempre de la app."), "Equilibrada con gustos" ("Casi todo equilibrado y hasta 2 clásicos de casa por semana: milanesas, pizza, empanadas."), marcada, y "Comida de casa" ("Equilibrada y clásicos de casa, sin límite."). Se guarda en `perfil_v1.estilo` (`equilibrada`, `con-gustos` o `casera`) y se cambia en Mi perfil. Sin `perfil_v1` vale `equilibrada`. |
+| B-05 | Armame y Sugerime respetan el estilo: con `equilibrada` no proponen clásicos de casa; con `con-gustos`, 2 por semana como máximo, de preferencia en cenas de viernes a domingo; con `casera`, sin tope, pero con al menos la mitad de los almuerzos y cenas equilibrados. El resumen de la Semana dice "2 clásicos de casa" cuando hay. Los clásicos de casa siempre se pueden elegir a mano. |
+
+#### Etapa 75 · Recetario: platos nuevos
+| ID | Pedido |
+|---|---|
+| N-01 | 200 recetas nuevas o más, escritas para la app con `"fuente":"propia"`, después de las 100 de hoy: 300 o más en total. Una prueba cuenta los mínimos de la especificación (120 almuerzos o cenas equilibrados, 60 clásicos de casa, 40 desayunos, 40 meriendas, 30 vegetarianas, 30 rápidas, 25 solo con hornallas, 15 de olla, 20 para llevar). |
+| N-02 | Cada receta nueva cumple "Cómo es una buena receta". Una prueba recorre todo el recetario: cantidades dentro de los rangos, pasos con largo y orden válidos, ingredientes nombrados, y precio y nutrición para el 95 % de los ingredientes o más (los que falten, en el Registro). |
+| N-03 | 40 recetas o más con `variantes`, como pide la especificación. Una prueba comprueba que cada variante tiene sus pasos, sus minutos y equipos distintos de la principal. |
+| N-04 | Lo de estación se usa en el recetario nuevo: cada receta con verdura o fruta de estación suma la marca de siempre, y Armame la prefiere en los empates, como en la v20.11. |
+
+#### Etapa 76 · Explorar recetas
+| ID | Pedido |
+|---|---|
+| E-01 | "Ideas" pasa a llamarse "Explorar". Arriba, el buscador. Debajo, filas por categoría que se deslizan de costado: "De estación", "Rápidas, 20 min o menos", "Clásicos de casa", "Al horno", "Cociná una vez, comé dos días", "Desayunos y meriendas" y "Vegetarianas". Cada tarjeta: nombre corto, minutos, ≈ $ por porción y el platito. Las que no se pueden hacer con tu cocina o tu dieta se ven apagadas con el motivo. |
+| E-02 | El buscador busca en nombre, ingredientes y etiquetas, sin importar tildes ni plurales ("milanesa" encuentra "Milanesas de pollo al horno"), y con 300 recetas responde en 100 ms o menos. |
+| E-03 | Filtros en una hoja (no desplegable), con un botón "Filtrar" que muestra cuántos hay activos ("Filtrar · 2"): tiempo (20 min o menos, 40 o menos, más), equipo, tipo de comida, momento del día, dificultad y "Con lo que tengo" (la despensa). "Borrar filtros" aparece solo si hay alguno. |
+| E-04 | Desde Explorar, una receta se agrega a un día y una comida de la semana en 3 toques o menos (tarjeta → "Agregar a la semana" → día y comida). |
+
+#### Etapa 77 · Uso diario: Semana y Lista
+| ID | Pedido |
+|---|---|
+| U-01 | Semana: cada día muestra sus comidas planificadas con su nombre (Desayuno, Almuerzo, Merienda, Cena) en una línea chica antes del plato. Los puntos de colores de los grupos, que hoy no tienen leyenda, se reemplazan por el platito chico con su texto para lectores de pantalla. |
+| U-02 | Semana: el resumen de arriba queda en dos líneas, "≈ $56.890 de $60.000 · Entra" y "Equilibrio: 3 de 4 · falta pescado". Tocar cualquiera abre una hoja con el detalle que hoy está a la vista (Verduras 14/10…, "Listo: 28 comidas armadas" y Ver detalle). Después de Armame, "Deshacer" aparece en un aviso por 10 segundos y queda en esa hoja. |
+| U-03 | Semana: tocar un día abre ese día con sus comidas y, en cada una, Cambiar, Lo comí y Ver receta, a un toque. |
+| U-04 | Lista: sale el ⓘ de cada renglón; tocar el nombre abre la misma información. El casillero sigue marcando, con 44 px. |
+| U-05 | Lista: ningún renglón dice "sin precio" junto a un importe. Los importes estimados se marcan con "≈" y "estimado", y una sola nota al final explica qué es un estimado. |
+| U-06 | Lista: "Otros productos" y el formulario de "Agregar producto" se juntan en un renglón "+ Agregar algo" que abre una hoja con producto y cantidad. Lo agregado aparece en su sección como un renglón más; editar y borrar quedan en la hoja de ese renglón (borrar con borde rojo oscuro y confirmación, como hoy). |
+| U-07 | Si el total de la Lista y el de la Semana no coinciden, cada pantalla lo explica en una línea con el motivo real (por ejemplo, que se compran paquetes enteros o que hay productos que no son comida). |
+
+#### Etapa 78 · Uso diario: Recetas y tareas
+| ID | Pedido |
+|---|---|
+| U-08 | Recetas: arriba, una sola fila con el buscador y "Filtrar" (la misma hoja de E-03, también en Mis comidas). El orden (Reciente, A–Z, Tipo, Más comido) pasa a ⋯. "Limpiar" aparece solo con texto escrito. "+ Nueva" pasa a secundaria. |
+| U-09 | Las tarjetas de Mis comidas muestran el nombre corto, "20 min · ≈ $1.929" y el platito; "comido N veces", "incluye estimados", "faltan precios" y el momento del día pasan a la ficha. A 390 px, ninguna tarjeta pasa de 150 px de alto. |
+| U-10 | Tareas medidas en toques, cada una con su prueba que cuenta los toques desde Hoy (sin contar lo que se escribe): marcar "Lo comí" en la comida de ahora, 1; cambiar la cena de mañana, 3 o menos; ver cuánto sale la semana, 1; agregar "detergente" a la lista, 3 o menos; encontrar y abrir una receta de milanesas, 3 o menos; agregar una receta de Explorar al jueves, 5 o menos; empezar a cocinar la comida de ahora paso a paso, 2 o menos. |
+
+#### Etapa 79 · Cierre
+Una prueba de punta a punta, `R8-FIN`, hace el armado como usuario nuevo con las respuestas marcadas y comprueba la meta: 16 pantallas, 32 toques o menos, sin escribir, y "Tu semana está lista" con el total y la lista. Otra lo hace con todo distinto (2 adultos y 2 chicos, solo almuerzo y cena, de lunes a viernes, sin horno, vegetariano, alergia al maní, "Comida de casa" y un presupuesto bajo) y comprueba lo armado. Recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro, que incluye las tareas de U-10. Al final de `docs/ronda-8-lista.md` va el resumen.
+
+### Al terminar
+1. Si `main` cambió, traerlo a `rediseno-8` con merge, reconstruir y volver a pasar la compuerta.
+2. Escribir `docs/informe-ronda-8.md`: los 62 ítems con estado, prueba y capturas; cuántas recetas hay por tipo, estilo y momento; las decisiones tomadas sin Facundo; y lo que quedó pendiente.
+3. Abrir el PR `rediseno-8` → `main` con `gh api`, listo para revisar, con el informe como descripción. No mergearlo.
+
+## Registro de la Ronda 8
+
+Arranque: rama `rediseno-8` desde `main` (v21.7.1), plan y lista de control agregados. Entorno: la batería completa tarda unos 25 minutos en este equipo; durante cada etapa se corren las baterías de la etapa (`--suites`) y la completa, con la tipografía del entorno y con DejaVu, solo antes de cerrar.
+
+### Etapa 65 · Marco del armado (v22.0.0, rama `rediseno-8-etapa-65-marco-del-armado`)
+
+**Plan corto.** Archivos: `fuente/codigo/54-perfil.js` (módulo `Perfil`, la clave `miPlatoFacil_perfil_v1` validada al leer), `fuente/codigo/55-armado-inicial.js` (módulo `ArmadoInicial`: recorrido de una pregunta por pantalla, respuestas en memoria, `guardar` al final, volver atrás con foto del almacenamiento), `fuente/cuerpo/pantallas/29-bienvenida.html` (la sección `#bienvenida` ahora es el armado), `fuente/codigo/40-primera-vez.js` (quedan la marca, `esUsuarioNuevo` e `ideasParaArrancar`), `fuente/codigo/18-respaldo-completo.js` (el perfil y las variantes entran al respaldo como opcionales), `fuente/cuerpo/pantallas/28-comoFunciona.html` (la explicación del plato, M-06), estilos al final de `fuente/estilos.css`, y las herramientas de la ronda (`controlar-lista-r8.mjs`, `marcar-items-r8.mjs`, `r8-escenas.mjs`, `agregar-controles-r8.mjs`, `--r8` en `capturas.mjs`, la Etapa 79 en `validar-etapa.mjs`). Riesgos para los datos: ninguna clave existente cambia de formato; las dos claves nuevas son opcionales en el respaldo y un respaldo viejo se restaura igual (lo comprueba `R8-M-05`).
+
+**Decisiones**
+- Decisión: la sección `#bienvenida` conserva su id (y `Bienvenida.abrirBienvenida()` sigue siendo la entrada) para no romper las rutas ni las pruebas que preguntan por la pantalla; por dentro es el armado. `Bienvenida` conserva la marca de "ya la vio", `esUsuarioNuevo` e `ideasParaArrancar` (que usan las pruebas del catálogo).
+- Decisión: el armado escribe todo al entrar en "Armando tu semana" (no al tocar "Me sirve"): "Cambiar" en "Tu semana está lista" abre el selector de siempre, que escribe sobre el plan guardado, así que la semana tiene que existir ya. Volver atrás desde "Tu semana está lista" restaura todas las claves `miPlatoFacil_*` a como estaban antes de escribir, de modo que "nada queda guardado hasta confirmar" sigue valiendo.
+- Decisión: cada grupo de claves se escribe solo si se confirmó su pantalla con "Siguiente" (`ArmadoInicial.confirmadas`); "Saltar por ahora" no cambia nada. El formato de cada clave es el de siempre (la lógica de quiénes comen es la de la bienvenida vieja: con la clave de comensales ya cargada solo cambia adultos y chicos).
+- Decisión: un usuario nuevo parte con 2 adultos (la respuesta marcada de "¿Quiénes comen?"); el hogar de siempre sin configurar sigue valiendo 1 persona para quien no rehace el armado.
+- Decisión: en esta etapa el recorrido son "Hola" → "Armando tu semana" → "Tu semana está lista"; las preguntas las suman las Etapas 66 a 69 con `ArmadoInicial.registrar`, y `ORDEN` ya trae las 16 pantallas en su lugar. Las pruebas del marco recorren las pantallas que existan, así que valen en todas las etapas.
+- Decisión: `Cómo funciona` pasa a decir "Rehacer el armado" en vez de "Ver la bienvenida" (conserva `data-ver-bienvenida`). Hasta la Etapa 71 abre el armado desde "Hola" y, si la semana tiene comidas, completa solo los huecos vacíos (nunca borra).
+
+**Pruebas que cambian (misma cantidad por batería).** `r5e43_bienvenida.js` (11), `v2171_bienvenida_atras.js` (7), `r7e62_vacios.js` (17) y `r4e25_base.js` (4) se reescriben sobre el armado (O-01 de las Rondas 5 y 7, "Atrás", el cierre de la bienvenida); `e4_comidas.js` (C4-1, C4-7: ahora "listo" en 32 toques o menos y "Ya la usaba" sin escribir), `e14_presupuesto.js` (C14-1 y C14-2 cargan las respuestas del armado y confirman), `r6e51_comensales.js` (R6-Q-05 guarda por `ArmadoInicial.guardar`) y `r5e42_mas.js` (R5-X-10: la explicación del plato ahora está en Cómo funciona, M-06). Las pantallas de preguntas se prueban en las baterías `r8e66` a `r8e69`. Además `e20_un_costo.js` y `e21_ficha_precio.js` ya fallaban en `main` desde diciembre (lo de estación cambia con el mes real): ahora fijan el día de la app (lunes 9/11/2026) como el resto de las pruebas que dependen de la fecha.
+
+**Pruebas nuevas.** `r8e65_armado.js`: `R8-M-01` a `R8-M-06` (22 comprobaciones: cada pantalla mide barra, Atrás, pregunta de 28 px, botón fijo y ancho, 48 px y "Saltar por ahora"; nada escrito antes del final ni al salir; foto y vuelta atrás; restaurar copia; sin campos de texto obligatorios; validación del perfil, respaldo con y sin perfil, y la semana del respaldo de ejemplo igual a la de la v21.7.1: $119.263, 33 productos, 2 estimados).
+
+### Etapa 66 · Dónde comprás y quiénes comen (v22.1.0, rama `rediseno-8-etapa-66-donde-y-quienes`)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (las pantallas `donde`, `super` y `quienes`, los ayudantes `chip`, `tarjetaOpcion` y `grupo`, el repintado solo de las opciones con `pintarZona`), estilos de chips, tarjetas y contadores al final de `fuente/estilos.css`, `pruebas/r8e66_donde_y_quienes.js`. Riesgos para los datos: ninguno nuevo; se escribe con las funciones de siempre (`guardarRegionPrecios`, `guardarDondeCompro`, `Comensales` y `guardarPersonasHogar`) y el súper va en el perfil.
+
+**Decisiones**
+- Decisión: el súper se guarda en el perfil como código (`coto`, `carrefour`, `dia`, `jumbo`, `disco`, `vea`, `changomas`, `la-anonima`, `otro`); los nombres visibles están en `ArmadoInicial.CADENAS` y la Etapa 72 los cruza con las banderas de SEPA.
+- Decisión (revisor-codigo, Etapa 65): el perfil ya no se escribe siempre; solo si se confirmó alguna de sus pantallas (`super`, `comidas`, `dias`, `cocina`, `estilo`) y cada campo solo si se confirmó la suya. Quien rehace el armado sin tocar esas pantallas no recibe un `perfil_v1`.
+- Decisión (revisor-codigo, Etapa 65): `error` se limpia al abrir y al volver atrás, y al volver a la foto se repinta lo que muestra lo guardado (`ArmadoInicial.refrescar`: rutina, hogar, región, dieta y "Otros").
+- Decisión: los equipos sin perfil son los cuatro (todo se puede hacer, como hoy) y el perfil de un usuario que pasó por el armado trae hornallas, horno y microondas; la freidora solo entra si la marca en "¿Con qué cocinás?" (Etapa 68). Las recetas con freidora no existían antes, así que no cambia nada de lo ya armado.
+- Pendiente anotado por el revisor: `variantes_v1` sin validador propio hasta la Etapa 73 (`Variantes.validVariantes`); mientras tanto solo se exige que sea un objeto. Elegir ideas (la pantalla que salió de la bienvenida) vuelve a estar en el selector de comida, que ya existía (L-04, Etapa 70).
+- Decisión: `body.armando` saca el relleno de abajo de la página para que el armado no tenga scroll de más.
+
+**Pruebas que cambian.** `e14_presupuesto.js` (C14-1) ahora espera lo que se guarda al pasar por las pantallas que existen (2 adultos y la región GBA) en lugar de "nada"; `v2171_bienvenida_atras.js` confirma el tipo de comida que fija por API.
+
+**Pruebas nuevas.** `r8e66_donde_y_quienes.js`: `R8-D-01` a `R8-D-03` (regiones y verdura marcadas, lo elegido, lo guardado con su formato, rehacer con lo marcado; los 9 súper en texto, tocar de nuevo desmarca, perfil; contadores de 1 a 8 y de 0 a 8, "Porciones por comida" en vivo, guardado con y sin chicos, huecos y media porción que se conservan).
+
+### Etapa 67 · Qué comidas y qué días (v22.2.0, rama `rediseno-8-etapa-67-comidas-y-dias`)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (pantallas `comidas`, `dias` con el interruptor "Cociná una vez, comé dos días" y `entreno`), `fuente/codigo/54-perfil.js` (`sinPlanificar`, `cuantasPlanifica`, `dobles`), `fuente/codigo/45-armame-la-semana.js` (no llena ni cuenta lo no planificado; cocina doble con marca "Sobra de…"), `fuente/codigo/10-plan-semanal.js` (Semana: "Sin planificar" y día completo), `fuente/codigo/31-hoy.js` (Hoy: "Sin planificar" y "Ahora" salta lo no planificado), estilos, `pruebas/r8e67_comidas_y_dias.js`. Riesgos para los datos: ninguno (el perfil guarda comidas, días y dobles; la rutina va en `miPlatoFacil_trainingWeek` como siempre; las marcas de sobras usan `miPlatoFacil_semanaAjustes_v1` con su formato).
+
+**Decisiones**
+- Decisión: "Sin planificar" no es "Afuera": un hueco vacío fuera del perfil no se llena, no suma a la lista ni al costo, se ve en gris cursiva con su botón "Elegir" y, si se llena a mano, vale como cualquier comida (incluso para "Rehacer la semana entera", que ya no lo borra: en `aplicar` solo se vacían los huecos que se planifican).
+- Decisión: sin perfil (o con el de siempre) todo se planifica y nada cambia (`Perfil.planifica` devuelve true); las pruebas viejas de Semana, Hoy y Armame no cambian.
+- Decisión: con "Cociná una vez, comé dos días" prendido, cada cena de lunes a sábado pasa a ser el almuerzo del día siguiente cuando los dos huecos se planifican y están por llenar, y se marca con `SemanaAjustes` (la misma marca "Que sobre para mañana"); apagado, queda el 30 % al azar de siempre (sin marca) para no cambiar lo que arma hoy. Las recetas con la etiqueta "rinde para dos días" suman 1,5 puntos en la cena (el recetario con etiquetas llega en las Etapas 74 y 75).
+- Decisión: la lista cuenta cada porción: la misma comida en la cena y en el almuerzo siguiente pide el doble (lo comprueba `R8-C-04`).
+- Decisión: al menos una comida y al menos un día: la última no se apaga y la pantalla lo dice ("Tiene que quedar al menos una comida").
+
+**Pruebas nuevas.** `r8e67_comidas_y_dias.js`: `R8-C-01` a `R8-C-05` (25 comprobaciones).
+
+### Etapa 68 · Cómo cocinás y qué comés (v22.3.0, rama `rediseno-8-etapa-68-cocina-y-dieta`)
+
+**Plan corto.** Archivos: `fuente/codigo/56-equipos.js` (módulo `Equipos`: qué necesita una receta, si se puede hacer con tu cocina y el motivo "Necesita horno"), `fuente/codigo/55-armado-inicial.js` (pantallas `cocina`, `dieta`, `alergias` y `evitar`; el diagnóstico de límites y `aflojar` de "Tu semana está lista"), `fuente/codigo/45-armame-la-semana.js` (los candidatos respetan los equipos; `opciones()` cuenta cuántas comidas hay), `fuente/codigo/36-sugerencias.js` (Sugerime sin lo imposible; `conImposibles` para el selector), `fuente/codigo/38-selector-de-comida.js` y `fuente/codigo/21-recetas.js` (lo imposible se ve apagado con el motivo; `metodosDeTexto` sale de `metodosDeEntrada` para compartir la detección), tope de palabras a evitar de 30 a 60. Riesgos para los datos: ninguno nuevo; lácteos y huevo van a `dieta_v1`, el resto a "Otros" de `recipePreferences_v1` (se suman a lo que había, sin pisar), los equipos al perfil.
+
+**Decisiones**
+- Decisión: lo que necesita una receta se toma de su campo `equipos` si lo tiene (todos sus equipos hacen falta; horno se cumple con horno o freidora) y, si no, de la detección de método de siempre (horno → horno; sartén u olla → hornallas). Hoy las 100 ideas no traen `equipos`, así que sin horno ni freidora quedan sin armar las que dicen "horno" y, sin hornallas, casi todas las demás (la detección marca como sartén u olla cualquier receta con "cocina", "caliente", "sopa"…); la Etapa 74 les pone `equipos` exactos.
+- Decisión: sin horno y sin hornallas el catálogo de hoy da 0 platos posibles; "Tu semana está lista" lo dice y ofrece probar con un equipo. No se inventa nada.
+- Decisión (K-06): el aviso aparece si hay huecos sin llenar o si hay menos de la mitad de opciones que huecos (cada comida se puede repetir 2 veces). Dice qué limita ("Con lo que evitás y sin horno, hay 4 almuerzos y cenas posibles. Quedaron 11 huecos sin llenar.") y ofrece hasta 2 formas de aflojarlo: sumar un equipo o dejar de evitar un filtro de "Cómo comés". Nunca ofrece soltar una alergia. Aflojar vuelve a la foto, cambia la respuesta y arma de nuevo. La freidora de aire no se ofrece si ya se ofrece el horno (la reemplaza).
+- Decisión: alergias → palabras: maní, frutos secos (nueces, almendras, avellanas, castañas, pistachos), gluten (trigo, harina, fideos, pasta, pan rallado, tostadas, galletitas, avena), soja, mariscos, pescado y sésamo. Las palabras de una alergia solo se escriben si se confirmó la pantalla de alergias, y las de "no me gusta" solo si se confirmó esa pantalla (si no, no se escribe lo que se tocó y no se confirmó).
+- Decisión: en "¿Algo que no te guste?" el botón principal dice "Saltar por ahora" hasta que se elige algo y después "Siguiente" (no hay botón de texto aparte). Los 24 chips son los ingredientes más usados en las cantidades del recetario, sin sal, agua, pimienta ni aceite.
+
+**Pruebas que cambian.** `r8e65_armado.js` acepta, en las pantallas opcionales cuyo botón principal salta, que diga "Saltar por ahora"; `r5e43_bienvenida.js` (R5-O-02) saltea la pantalla de "no me gusta" para probar lo que no se confirma.
+
+**Pruebas nuevas.** `r8e68_cocina_y_dieta.js`: `R8-K-01` a `R8-K-06` (27 comprobaciones: equipos y qué necesita cada receta, Armame y Sugerime sin lo imposible, selector y buscador apagados con el motivo, dieta, alergias con lo que se guarda, buscador y chips, aviso de límites y aflojar).
+
+### Etapa 69 · Despensa y presupuesto (v22.4.0, rama `rediseno-8-etapa-69-despensa-y-presupuesto`)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (pantallas `casa` y `gastar`; `conBorrador` y `calcular`, que corren a Armame sobre las respuestas sin dejar nada escrito), `fuente/codigo/07-despensa.js` (`BASICOS_ALIAS`: marcar "Leche" o "Harina" también vale para "Leche descremada" o "Harina de trigo"), estilos del monto y el deslizador, `pruebas/r8e69_despensa_y_presupuesto.js`. Riesgos para los datos: la despensa se escribe en `miPlatoFacil_pantry` con su formato (códigos de "Lo básico" o nombres), sin pisar lo que se agregó a mano; el presupuesto, en `shoppingBudget_v1` como siempre.
+
+**Decisiones**
+- Decisión: los 24 básicos son: Frescos (Papa, Cebolla, Ajo, Tomate, Zanahoria, Zapallo, Limón, Banana), Heladera (Huevos, Leche, Queso, Yogur, Manteca, Pollo, Carne) y Alacena (Arroz, Fideos, Aceite, Harina, Azúcar, Sal, Lentejas, Atún en lata, Pan rallado). Los que ya existen en "Lo básico" se guardan con su código (`huevo`, `papa`, `calabaza`…); el resto, con su nombre.
+- Decisión: la estimación de "La semana te sale ≈ $…" es la de la semana que de verdad se arma con ese monto como presupuesto (Armame elige mirando el costo y abarata hasta entrar), no la de la semana sin presupuesto: así coincide con lo que se arma después (lo comprueba `R8-P-03`). Lo que viene marcado es la estimación sin presupuesto redondeada hacia arriba a $1.000; al rehacer el armado viene marcado el presupuesto que ya había.
+- Decisión: el cálculo corre en `conBorrador`: escribe todo lo respondido, arma y calcula, y vuelve a la foto (solo reescribe las claves que cambiaron); el plan y el Deshacer de la semana también vuelven.
+- Decisión: el deslizador va de $10.000 × las porciones de una comida a $80.000 × las porciones de una comida (de $10.000 a $80.000 para una persona, de $25.000 a $200.000 con 2,5 porciones), y se amplía si la estimación o el monto se salen; paso de $1.000.
+- Decisión: el aviso de precios viejos sale con más de 14 días (`diasDeLosPrecios`).
+- Decisión (arreglo de la Etapa 67 que aparece al sumar el presupuesto): con "Cociná una vez, comé dos días" el ajuste por presupuesto de Armame no separa una cena de su almuerzo de mañana (los dos huecos quedan fijos). `volverALaFoto` solo reescribe las claves que cambiaron (si no, la marca de bienvenida se reescribía al calcular).
+
+**Pruebas nuevas.** `r8e69_despensa_y_presupuesto.js`: `R8-P-01` a `R8-P-04` (23 comprobaciones).
+
+### Etapa 70 · Armando y "Tu semana está lista" (v22.5.0, rama `rediseno-8-etapa-69-despensa-y-presupuesto`, validada con la 69)
+
+**Plan corto.** Archivos: `fuente/codigo/55-armado-inicial.js` (los 5 renglones de "Armando tu semana" que se tildan con el cálculo real; "Tu semana está lista" con costo, barra, lista y comidas por día con "Cambiar"), `fuente/codigo/37-ideas-y-hoja.js` (`hoja.avisarAlCerrar`), estilos, `pruebas/r8e70_armando_y_listo.js`. Sin cambios en datos.
+
+**Decisiones**
+- Decisión: los renglones se tildan en este orden y con lo que pasa de verdad: 1 estación (se mira la temporada), 2 se escribe lo respondido y se eligen las comidas (`armar`), 3 se escribe la semana y se calcula la lista (`aplicar` y `costoSemanaPlan`), 4 se revisa el presupuesto y los límites, 5 listo. Entre renglón y renglón hay 160 ms (menos de un segundo en total); con "reducir movimiento" no hay esperas ni animación.
+- Decisión: "Cambiar" abre el selector de siempre; al cerrarlo la pantalla se repinta con el total y la fila nuevos (`hoja.avisarAlCerrar`).
+- Decisión (L-04): la pantalla "Elegí de 3 a 5 ideas" no existe más; Armame ya prefería las comidas guardadas (+2 puntos si no son "de la semana"), y elegir ideas se hace en el selector de siempre. Lo comprueba `R8-L-04`.
+- Decisión (revisor-usuario, Etapa 65): la tarjeta del costo lleva la etiqueta "Lo que cuesta tu semana".
+
+**Pruebas nuevas.** `r8e70_armando_y_listo.js`: `R8-L-01` a `R8-L-04` (16 comprobaciones).
+
+### Etapa 71 · Mi perfil (v22.6.0, rama `rediseno-8-etapa-71-mi-perfil`)
+
+**Plan corto.** Archivos: `fuente/cuerpo/pantallas/32-miPerfil.html` y `fuente/codigo/57-mi-perfil.js` (la pantalla Más → Mi perfil: ocho secciones que reusan las pantallas del armado), `fuente/codigo/55-armado-inicial.js` (la pantalla `estilo`, la pantalla `semana` "¿Completar los huecos o rehacer la semana?", `abrir({rehacer})`, las palabras de alergias y de "no me gusta" como respuestas marcadas), `fuente/cuerpo/pantallas/01-home.html` (el botón "Mi perfil" de Más), `fuente/cuerpo/pantallas/26-preferencias.html` (los enlaces de Y-03), `fuente/codigo/40-primera-vez.js` ("Rehacer el armado" abre con `rehacer:true`), `pruebas/r8e71_mi_perfil.js`. Riesgos para los datos: ninguno nuevo; cada sección guarda solo sus claves, con `ArmadoInicial.guardar` y los formatos de siempre.
+
+**Decisiones**
+- Decisión: cada sección de Mi perfil dibuja los controles de las pantallas del armado con las respuestas de ahora y "Guardar" escribe solo esa sección (`confirmadas` = las pantallas de la sección). Se edita de a una sección. Armame lee las claves cada vez que arma, así que usa lo nuevo la próxima vez.
+- Decisión: "Dónde comprás" junta región, verdura y súper; "Comidas y días", las comidas, los días y "cociná una vez"; "Dieta y alergias", "Cómo comés" y alergias; "Tipo de comida" es la pantalla del armado de B-04 (se adelantó acá para que la sección exista; su comportamiento en Armame es de la Etapa 74). "Mi rutina" sigue en Más (los días de entrenamiento no son una sección de Mi perfil).
+- Decisión: lo que está en "Otros" de ingredientes a evitar ahora se reparte: las alergias cuyas palabras están todas (maní, gluten…) vienen marcadas en "Alergias" y las demás palabras vienen marcadas en "¿Algo que no te guste?". Guardar reemplaza lo confirmado por lo marcado: desmarcar una alergia o destildar un ingrediente saca sus palabras de "Otros"; lo que no se confirmó queda como estaba. (Cambia respecto de la Etapa 68, donde solo se sumaba; sumar sigue valiendo para lo que ya estaba y sigue marcado.)
+- Decisión: "Tipo de comida" viene marcada en "Equilibrada con gustos" en el armado de un usuario nuevo (como pide B-04); sin perfil, la app sigue siendo "equilibrada" y Mi perfil lo muestra así.
+- Decisión (Y-02): "¿Completar los huecos o rehacer la semana?" aparece solo si se rehace el armado (desde Mi perfil o Cómo funciona) y la semana ya tenía comidas al abrirlo; no deja seguir sin elegir y no escribe ni borra nada antes. "Rehacer la semana" usa `armar({modo:"todo"})` con Deshacer; "Completar" no toca lo armado. La decisión de si se pregunta se toma al abrir (si no, el armado, al escribir la semana, cambiaba la lista de pantallas a mitad de camino).
+- Decisión (Y-03): Preferencias conserva sus controles (siguen escribiendo las mismas claves, así nada se pierde ni se rompen las pruebas que los usan) y suma, arriba de "Quién come en casa / región / dónde comprás" y de "Ingredientes a evitar", el enlace "Esto ahora está en Mi perfil". Opción 2 si se prefiere sacarlos de Preferencias: quedaría solo el enlace.
+
+**Pruebas que cambian.** `r8e65_armado.js` (M-02: lo marcado de entrada es `con-gustos`), `r8e68_cocina_y_dieta.js` (K-05: con palabras ya guardadas el botón dice "Siguiente" desde el principio; el escenario del botón "Saltar por ahora" parte sin palabras).
+
+**Pruebas nuevas.** `r8e71_mi_perfil.js`: `R8-Y-01` a `R8-Y-03` (18 comprobaciones).
+
+**Cierre (compuerta de la 72, que cubre la 71).** Capturas del antes y del después de Y-01 a Y-03 (`perfil-lista`, `perfil-editando`, `perfil-rehacer`, `preferencias-enlace`, en claro y oscuro). La primera pasada de la compuerta falló en 3 controles por cambios deliberados de las Etapas 71 y 72, que se adaptan sin bajar ninguna cantidad de pruebas: `r6e53_orden.js` (R6-O-04: Más pasa de 8 a 9 botones por "Mi perfil"; no se quitó ninguno), `r7e57_navegacion.js` (R7-N-02: las entradas de Más son 9 y la tercera es "Mi perfil") y `tamano-construccion.mjs` (R4-25-tamano: el tope de `precios.json` pasa de 80.000 a 100.000 bytes, el que ya puso la Etapa 72 en `construir.mjs`; el de `index.html` no cambia en esta etapa).
+
+**Pendiente para Facundo.** El tope de `precios.json` de 100.000 bytes es una decisión de la Etapa 72 que las reglas de la Ronda 8 no nombran (solo nombran el de `index.html`). Opción 2: dejar `precios.json` en 80.000 y guardar los precios por cadena en un archivo aparte (`datos/precios-cadenas.json`).
+
+### Etapa 72 · Precios por cadena (v22.7.0, rama `rediseno-8-etapa-71-mi-perfil`, validada con la 71)
+
+**Plan corto.** Archivos: `datos/cadenas.json` (los 8 súper y cómo se llaman sus banderas, sin logos), `herramientas/actualizar-precios.mjs` (`leerSepa` y `leerPreciosClaros` suman la mediana por cadena; `componer` la guarda en el campo opcional `cadenas`; `validar` la controla; tope del archivo de 60.000 a 90.000 bytes), `herramientas/construir.mjs` (incrusta y valida `cadenas.json`; tope de `precios.json` de 80.000 a 100.000 bytes), `fuente/codigo/54-perfil.js` (`CADENAS_DATOS`, `Perfil.nombreCadena`), `fuente/codigo/43-precios.js` (`precioAuto` usa el precio de la cadena y la Lista avisa si no hay), `pruebas/r8e72_cadenas.mjs` (Node, sin red, con ZIP de SEPA simulados) y `pruebas/r8e72_cadenas.js`. Sin claves nuevas.
+
+**Decisiones**
+- Decisión: la bandera de cada comercio sale de `comercio.csv` del ZIP de SEPA (`id_comercio|id_bandera|…|comercio_bandera_nombre`); se reconoce por palabras enteras ("COTO CICSA" es Coto; "Día %" es Día; "Diarco" o "Disconti" no son de ninguna). En Precios Claros se usa `banderaDescripcion`, `bandera` o `banderaNombre` de la sucursal si la API la trae (no se pudo comprobar sin red: si no la trae, no hay cadenas y todo sigue igual).
+- Decisión: `datos/precios.json` suma el campo opcional `cadenas`: `{ingrediente: {cadena: {región: [precio, observaciones, sucursales]}}}`. Una cadena entra en una región con 10 observaciones o más en 3 sucursales o más (las observaciones fuera de 1/3 a 3 veces la mediana de la región no cuentan) y a menos de 0,4 a 2,5 veces el precio de la región. Si el archivo pasa el tope se sacan primero las de menos observaciones. Sin SEPA ese día, se conservan las anteriores. Hoy `datos/precios.json` no trae `cadenas` (la tarea de GitHub las suma en la próxima corrida), así que hasta entonces la Lista avisa que no hay precios de la cadena y usa los de la zona.
+- Decisión (Q-02): el orden es Mi precio, precio de la cadena elegida (si la cadena tiene ese producto en tu región), y después lo de siempre. "Otro o varios" no cambia nada. Las frutas y verduras que comprás en la verdulería no usan el súper. La fuente dice "precio en Coto · GBA · fecha". El aviso "Todavía no hay precios de Coto: usamos el promedio de tu zona." sale una sola vez, arriba de la lista, cuando la cadena no tiene ningún precio en tu región.
+- Decisión: la herramienta no tiene logos ni nombres en la app que no estén en `cadenas.json`; la lista del armado (`ArmadoInicial.CADENAS`) sale de ese archivo.
+
+**Pruebas nuevas.** `pruebas/r8e72_cadenas.mjs`: `R8-Q-01` (la mediana por cadena, los pisos, el formato, la validación, conservar y el tope) y `R8-Q-03` (las banderas y el archivo), con el control `comando` de la compuerta; `r8e72_cadenas.js`: `R8-Q-02` (13 comprobaciones).
+
+### Cierre de las Etapas 66 a 72 (integradas en `rediseno-8`)
+Las Etapas 66 a 70 se habían hecho en una cadena de ramas (`rediseno-8-etapa-66-…` hasta `rediseno-8-etapa-69-despensa-y-presupuesto`) sin integrar; la 71 y la 72 quedaron en `rediseno-8-etapa-71-mi-perfil`, la última de la cadena, con la 71 sin cerrar (Y-01 a Y-03 en ⬜ y sin capturas). Al retomar se cerró la 71 (capturas, lista), se pasó la compuerta de la Etapa 72 sobre la punta de la cadena (446 controles, en verde tras adaptar `R6-O-04`, `R7-N-02` y `R4-25-tamano`, ver las Etapas 71 y 72) y la batería completa con DejaVu (1437/1437). Se integró la cadena entera con un solo `merge --no-ff`: las compuertas de las etapas intermedias no se corrieron por separado, la de la 72 las cubre porque valida los ítems de todas las etapas anteriores y la batería completa. Pasos siguientes: Etapa 73 (rama `rediseno-8-etapa-73-la-receta`, lista) y después el recetario.
+### Etapa 73 · La receta (v22.8.0, rama `rediseno-8-etapa-73-la-receta`)
+
+**Plan corto.** Archivos: `fuente/codigo/58-receta.js` (módulo `Receta`: formas de preparación, pasos agrupados, ingredientes que nombra cada paso, nutrición por porción, la clave `miPlatoFacil_variantes_v1`), `fuente/codigo/01-datos-y-estado.js` (el cargador de `datos/ideas.json` pasa los campos opcionales del recetario: `prep`, `coccion`, `porciones`, `equipos`, `dificultad`, `etiquetas`, `variantes`, `estilo`, `forma` y `fuente`), `fuente/codigo/39-comidas.js` y `fuente/cuerpo/pantallas/24-comida.html` (la ficha), `fuente/codigo/18-respaldo-completo.js` (valida la clave nueva al restaurar), `fuente/codigo/44-cantidades-de-platos.js`, `45-armame-la-semana.js`, `40-primera-vez.js`, `21-recetas.js`, `38-selector-de-comida.js` y `10-plan-semanal.js` (leen pasos, cantidades y minutos por `Receta`), estilos al final de `fuente/estilos.css` y `pruebas/r8e73_la_receta.js`. Riesgos para los datos: `miPlatoFacil_variantes_v1` es la única clave nueva; ya estaba como opcional en el respaldo, ahora se valida al restaurar; un respaldo viejo sin ella se restaura igual (lo comprueba `R8-R-05` con `respaldo-v14.9.94.json`).
+
+**Decisiones**
+- Decisión: la forma principal de la receta es la primera forma; su nombre sale del campo opcional `forma` o, si no lo tiene, de sus equipos ("Al horno", "En freidora de aire", "En microondas", "En sartén", "A la olla" si la etiqueta es "de olla", "Sin cocción"). Las variantes traen su `nombre`. Opción 2: exigir `forma` en todas las recetas con variantes.
+- Decisión: las `cantidades` de una variante son solo las que cambian: reemplazan a la fila del mismo ingrediente de la principal y las demás se heredan; lo que la variante no trae (`prep`, `coccion`, `pasos`, `equipos`) lo hereda de la principal. `minutos` de una variante es `prep + coccion` si los dos están.
+- Decisión (R-05): sin elección guardada vale la primera forma que se puede hacer con tu cocina (`Perfil.equipos()`); sin perfil, o con todos los equipos, es la principal, o sea "la primera" como dice la lista. Una elección que ya no corresponde a ninguna forma de la idea se ignora. La clave se escribe solo al tocar un chip; las formas que no se pueden hacer con tu cocina se ven apagadas pero se pueden elegir. Toda la app (Lista, Armame, costo, modo cocina, la receta que se arma desde la idea) lee la forma elegida por `Receta.forma(idea)`.
+- Decisión (R-01): el chip de un paso aparece si el paso nombra el ingrediente por su nombre entero o, si el nombre tiene varias palabras, por su primera palabra (cuando ningún otro ingrediente que la comparta está nombrado entero), sin importar tildes ni plural simple; así "queso fresco" no se confunde con "queso rallado". La misma función (`Receta.sinNombrar`) la va a usar la validación de la Etapa 74 (B-01: "cada ingrediente nombrado en algún paso").
+- Decisión (R-02): la Cocción empieza en el primer paso que usa horno, sartén, olla, microondas o freidora; si el primero ya cocina hay un solo grupo, "Cocción"; si ningún paso cocina, queda la lista numerada de hoy. Como las recetas de hoy no tienen `prep` ni `coccion`, la regla de los pasos alcanza para las 100 ideas actuales. La numeración sigue entre grupos (`start` y `counter-reset` de cada lista).
+- Decisión (R-03): "Por porción: ≈ N kcal · N g de proteína (orientativo)" con las cantidades de la forma elegida; kcal redondeadas a 10. No sale si algún ingrediente no tiene dato de nutrición o no se puede pasar a gramos.
+- Decisión (R-04): el título de la ficha es `IdeasHoja.nombreCorto` (solo si la comida no se renombró); el `text` largo va debajo, en gris, solo si es distinto y más largo. Las tarjetas de Recetas ya mostraban el nombre corto; las de Explorar (Etapa 76) y las de Mis comidas (Etapa 78) se rehacen con el corto y su prueba (`R8-E-01`, `R8-U-09`).
+- Decisión: `#comidaPasosLista` pasó de `<ol>` a `<div>` con una `<ol>` por grupo (y el título del grupo); cada paso es `li > span.paso-texto + div.paso-chips`. Las pruebas viejas cuentan `#comidaPasosLista li` y siguen valiendo.
+
+**Pruebas que cambian.** Ninguna (corren sin cambios `r4e28_ideas`, `r4e29_cien`, `r4e32_respaldo`, `r6e47_cocina`, `r7e61_recetas`, `v188_arreglos`, `r8e71_mi_perfil`).
+
+**Pruebas nuevas.** `r8e73_la_receta.js`: `R8-R-01` a `R8-R-05` (28 comprobaciones: chips por paso con la cantidad del hogar y sin confundir ingredientes parecidos, grupos Preparación y Cocción con su numeración, línea de nutrición con y sin datos, título corto y largo, línea de tiempos, chips de formas con la primera posible marcada, cambio de pasos, minutos y cantidades, la clave exacta, la forma elegida en la Lista, validación, respaldo con y sin la clave y restauración). Como las 100 ideas de hoy todavía no tienen `prep`, `coccion` ni `variantes` (los trae la Etapa 74), la prueba se los pone a una idea del catálogo en la página.
+
+**Capturas.** `receta-ficha`, `receta-variantes` (cocina sin horno) y `receta-variante-elegida`, en claro y oscuro.
+
+**Cierre de la Etapa 73.** Compuerta de la Etapa 73: 452 controles en verde. Batería completa con DejaVu: 1465/1465. Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 74 · Recetario: formato y las 100 de hoy (v22.9.0, rama `rediseno-8-etapa-74-recetario`)
+
+**Plan corto.** Archivos: `herramientas/validar-recetario.mjs` (el formato de `docs/recetario.md`; lo usa `construir.mjs`, que falla con el nombre de la receta y el motivo, y la prueba), `docs/recetario.md` (la especificación, copiada del plan con los detalles de formato de esta etapa), `datos/ideas.json` (las 100 ideas de hoy reescritas), `fuente/codigo/58-receta.js` (`esCasero`, `permiteEstilo`, `caserosEnLaSemana`, `textoClasicos`), `36-sugerencias.js` y `45-armame-la-semana.js` (el estilo de comida), `10-plan-semanal.js` (el resumen de la Semana), `39-comidas.js` y `21-recetas.js` ("Clásico de casa" en la ficha y en las tarjetas), `herramientas/construir.mjs` (tope de `datos/ideas.json` de 150.000 a 450.000 bytes y los topes de `index.html` de 1,2 MB y 340 KB a 1,6 MB y 440 KB, solo por el recetario; opciones `--ideas` y `--congelado`), `pruebas/fixtures/ideas-v21.7.1.json` (el catálogo congelado) y `pruebas/r8e74_recetario.mjs`/`.js`. Riesgos para los datos: ninguna clave nueva; el recetario es un dato incrustado y lo ya guardado en semanas y comidas (que usa el `text` de la idea) no cambia.
+
+**Decisiones**
+- Decisión: las 100 ideas conservan `text`, `corto`, `tipo`, `minutos` y orden. Cada una suma `prep` y `coccion` (que dan `minutos`), `porciones`, `equipos`, `dificultad`, `etiquetas` y `estilo`. Los platos pasan de 4 pasos a 7,6 en promedio y ninguno tiene menos de 6; los desayunos tienen 4 en promedio. Los pasos llevan fuego, temperatura y tiempo.
+- Decisión: ninguna receta pierde un ingrediente ni cambia una cantidad. Lo que se suma son solo **básicos de alacena** (los pasos de siempre usaban vinagre, comino, pimentón, orégano, laurel, canela, hierbas secas y "especias" sin que estuvieran en `cantidades`): no entran en la Lista ni en el costo (el respaldo de ejemplo da la misma semana de $119.263, 33 productos, lo comprueba `R8-M-05`) y no cuentan para la nutrición por porción. Donde un paso de hoy decía "limón" o "ajo en polvo" sin que estuvieran en las cantidades, se cambió por vinagre o por "las especias (ajo en polvo)" para no agregar un producto con precio.
+- Decisión: las 100 de hoy son `equilibrado` (todas tienen verduras, almidón y proteína y 150 g o más de verdura, y ninguna se fríe), como ya pedía `C11-3`. "Clásico de casa" aparece en la ficha y en las tarjetas de Mis comidas y de Recetas cuando la idea es `casero`.
+- Decisión (B-05): `perfil.estilo` decide qué arma Armame y qué sugiere Sugerime. Con "equilibrada", ningún clásico. Con "con gustos", hasta 2 clásicos por semana (cuenta los de cualquier momento del día y los que ya tenía la semana) y un empujón a las cenas de viernes a domingo (más puntos allí, menos en otro lado). Con "casera", sin tope pero con al menos la mitad de los almuerzos y cenas equilibrados (`floor(N/2)`, con N los que se planifican). El selector y la búsqueda siguen mostrando todo: los clásicos se pueden elegir siempre a mano. El resumen de la Semana y la línea "Listo: …" de Armame dicen "N clásicos de casa".
+- Decisión (B-04): la pantalla "¿Qué tipo de comida?" del armado y la sección "Tipo de comida" de Mi perfil ya existían desde la Etapa 71; esta etapa las prueba y les da efecto.
+- Decisión: el formato pide 4 a 12 pasos para platos y 2 a 6 para desayunos (de 220 caracteres como máximo). Los horneados caseros (budín, pan, bizcochuelo) se escriben con 6 pasos como máximo.
+- Decisión: el catálogo congelado `pruebas/fixtures/ideas-v21.7.1.json` ya está en el repositorio y `construir.mjs --ideas <archivo> --congelado` lo construye sin validar. Las baterías viejas todavía no lo necesitan (las 100 de hoy conservan su `text`, su orden y sus minutos); se usará en la Etapa 75 si el recetario más grande cambia lo que eligen las pruebas con semilla fija.
+
+**Pruebas que cambian (misma cantidad por batería).** `r4e28_ideas.js` (R4-28-41 y R4-28-detalle: de 3 a 5 pasos de 140 caracteres pasan a 4 a 12 en los platos y 2 a 6 en los desayunos, de 220 caracteres, y el detalle de la milanesa de pollo ahora tiene de 6 a 12; las unidades de las cantidades suman cucharada y cucharadita; R4-28-lista no cuenta los básicos de alacena, que no van a la Lista; R4-28-nombres: un básico en las cantidades ahora es válido si `esBasicoDeAlacena` lo reconoce, y no suma energía), `r4e29_cien.js` (R4-29-validas: pasos de 2 a 6 en desayunos y 4 a 12 en platos, de 220 caracteres, y un básico de alacena en las cantidades ya no es un error; la ficha de una idea muestra de 2 a 6 pasos en un desayuno). `r6e49_armame.js` no cambió: era un error del código nuevo (`res.asignadas` puede faltar en `conTotalDeAhora`), corregido. `r8e73_la_receta.js`: el CSS de `[hidden]` en los chips de formas.
+
+**Lo que cambia para quien ya usa la app.** Los básicos de alacena que ahora figuran en las cantidades (comino, vinagre, pimentón, orégano, especias, canela, laurel, hierbas secas) no entran en la Lista ni en el costo, salvo para quien los marcó como faltantes en `miPlatoFacil_basicosFaltantes_v1` (Aceite, Sal, Pimienta, Vinagre, Orégano, Pimentón, Comino y Ají molido se pueden marcar): a esa persona le aparecen en la Lista y suman al costo, que es lo que significa esa marca. "Especias", "Canela", "Laurel" e "Hierbas secas" nunca entran. Revisión de código: las tarjetas del catálogo ("N de M ingredientes", "Tenés todo") y los 24 ingredientes de "¿Algo que no te guste?" del armado no cuentan los básicos de alacena; las comidas de desayuno guardadas también pasan por el estilo en Sugerime. Con "equilibrada", Armame no usa comidas guardadas que vienen de un clásico de casa (se pueden elegir a mano). Dos desayunos ("Leche con avena y banana" y "Leche con tostadas y naranja") dicen que se pueden calentar en el microondas o en una cacerola: quedan sin equipos porque calentar es opcional.
+
+**Pruebas nuevas.** `r8e74_recetario.mjs`: `R8-B-01` (17 comprobaciones: el recetario de hoy cumple el formato; la construcción falla con 12 roturas distintas diciendo la receta y el motivo; el recetario viejo se construye solo con `--congelado`; la detección de ingredientes por paso). `r8e74_recetario.js`: `R8-B-02` a `R8-B-05` (26 comprobaciones). El criterio `R8-B-01` pasó de `prueba` a `comando`.
+
+**Revisión de recetas.** Un subagente leyó 45 recetas al azar (15 de las de hoy y 30 nuevas) como alguien que cocina todos los días y marcó 16 problemas: garbanzos y porotos secos con tiempos de hervor cortos (se pusieron 1 hora y media y 1 hora; las recetas que no pedían remojo usan legumbres cocidas), tiempos de prep + cocción que no cerraban con los pasos (ensalada de fideos, hamburguesas con papas, milanesa napolitana, suprema, guisos de legumbres), cantidades por porción de pimienta, nuez moscada y comino demasiado grandes (en las recetas de 4 porciones o más las especias se reducen a la mitad), 1 litro de agua para una porción de sopa, aceite de fritura de 100 a 200 ml por porción (ahora 60 ml) y variantes de freidora con tiempos que no cerraban. Todos se corrigieron antes de cerrar. No se tocó "tostar" (se mantiene sin equipos: la tostadora o la sartén seca).
+
+**Cierre de la Etapa 74.** Compuerta de la Etapa 74: 458 controles en verde. Batería completa con DejaVu: 1491/1491. Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 75 · Recetario: platos nuevos (v22.10.0, rama `rediseno-8-etapa-75-platos-nuevos`)
+
+**Plan corto.** Archivos: `datos/ideas.json` (202 recetas nuevas, con `"fuente":"propia"`, después de las 100; 302 en total, 333 KB), `datos/envases.json` (cuatro básicos de alacena nuevos para los horneados: Polvo de hornear, Levadura, Esencia de vainilla y Bicarbonato), `herramientas/validar-recetario.mjs` y `construir.mjs` (una variante solo tiene que nombrar lo que cambia), `herramientas/probar.mjs` y `pruebas/r5_base.js` (el recetario congelado, ver abajo), `fuente/codigo/58-receta.js` (prender el horno es preparación), `pruebas/r8e75_recetas_nuevas.js`. Riesgos para los datos: ninguna clave nueva; el recetario es un dato incrustado.
+
+**Decisiones**
+- Decisión: las 202 recetas están escritas con palabras de la app (el voseo, sin copiar textos ni pasos de ningún recetario público; solo se miró qué platos son típicos y con qué ingredientes). 109 equilibradas (80 platos y 29 desayunos o meriendas) y 93 de casa (72 platos y 21 horneados y dulces caseros). Mínimos de la especificación: 148 almuerzos o cenas equilibrados (120), 72 clásicos de casa (60), 74 desayunos y 65 meriendas (40 y 40), 155 vegetarianas (30), 75 de 20 minutos o menos (30), 159 solo con hornallas (25), 15 de olla de 6 porciones o más (15), 104 para llevar (20) y 43 con variantes (40). Los clásicos pedidos están: milanesas de carne, pollo, merluza y berenjena (también napolitana y a la suiza), empanadas (carne, pollo, jamón y queso, verdura, humita, atún, cebolla y queso), pizza (mozzarella, fugazzeta, napolitana, morrones), pascualina y tarta de pollo, tortilla de papas, revuelto gramajo, locro, puchero, guisos, carbonada (ya estaba), pastel de choclo, estofado con polenta, ravioles, canelones, lasaña, ñoquis, arroz con pollo, bondiola, matambre a la pizza, hamburguesas, lomito, chop suey, salpicón, croquetas; budín, scones, chipá, pan casero, pan de leche, bizcochuelo, alfajores de maicena, tortitas, muffins, panqueques.
+- Decisión: las variantes (horno, sartén, freidora de aire, microondas) están en 43 recetas: milanesas, hamburguesas, pollo, papas, empanadas, croquetas y tortillas, y en algunas de las 100 de hoy. Una variante hereda de la receta lo que no cambia, y los pasos de una variante nombran solo los ingredientes que ella cambia (aceite). La forma principal de las 100 de hoy se llama por sus equipos ("Al horno") o, cuando no cocinan así ("En cacerola"), por el campo `forma`.
+- Decisión: el aceite de fritura va por porción (60 ml como mucho) y las especias, reducidas a la mitad en las recetas de 4 porciones o más; la nutrición por porción no cuenta los básicos de alacena.
+- Decisión: cobertura de precio y nutrición de los ingredientes: el 97,8 % tiene precio y el 99,9 % nutrición (sin precio en el mapa: cebolla morada, fideos integrales, salsa de soja, pan árabe, mayonesa, aceitunas verdes, bondiola, crema de leche, mostaza, ketchup, nueces, yema de huevo, coco rallado, pasas de uva, mermelada, semillas de girasol, cacao amargo y yogur griego; son el 2,2 % de los ingredientes y la app los estima).
+- Decisión (N-04): la marca de estación sale sola de las cantidades, así que las 148 recetas con verdura o fruta de la estación la tienen en el selector y en Armame (que la prefiere en los empates, como en la v20.11).
+- Decisión: **recetario congelado para las pruebas viejas.** `probar.mjs` construye dos apps: `/index.html` con el recetario de la v21.7.1 (`pruebas/fixtures/ideas-v21.7.1.json`, con `construir.mjs --ideas … --congelado`, que no lo valida) y `/recetario.html` con el de hoy; en `/datos/ideas.json` se sirve el congelado. Las baterías viejas y las del armado corren con el congelado (con 300 recetas cambia lo que eligen Armame y el selector con semilla fija); las del recetario (`r8e74_recetario.js`, `r8e75_recetas_nuevas.js` y las que sigan) piden el de hoy con `H.abrirEn(…, {recetario:true})`. Se cambiaron los topes de las pruebas de formato de pasos para que valgan con los dos (3 a 12 pasos en los platos). Ninguna prueba vieja cambió lo que espera.
+
+**Revisión de recetas.** Cuarenta y cinco recetas al azar (15 de las de hoy y 30 nuevas) las leyó un subagente como alguien que cocina todos los días; sus 16 hallazgos están en el Registro de la Etapa 74 y se corrigieron antes de cerrar.
+
+**Pruebas nuevas.** `r8e75_recetas_nuevas.js`: `R8-N-01` a `R8-N-04` (24 comprobaciones: cantidades por tipo, los clásicos pedidos, los horneados, el formato de todas las recetas, rangos plausibles, 95 % de precio y de nutrición, variantes con pasos, minutos y equipos distintos, estación en el selector).
+
+
+**Cierre de la Etapa 75.** Compuerta de la Etapa 75: 463 controles en verde. Batería completa con DejaVu: 1515/1515. Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 76 · Explorar (v22.11.0, rama `rediseno-8-etapa-76-explorar`)
+
+**Plan corto.** Archivos: `fuente/codigo/59-explorar.js` (módulo `Explorar`: buscador, filas, filtros, hoja de días), `fuente/cuerpo/pantallas/33-explorar.html` (pantalla nueva), `18-misplatos.html` y `21-ideas.html` (el segmento dice Mis comidas | Explorar; la pantalla vieja pasa a llamarse "Búsqueda avanzada"), `fuente/codigo/39-comidas.js` y `55-armado-inicial.js` (la vista recordada "ideas" abre Explorar), `fuente/estilos.css` (filas, tarjetas, hoja), `pruebas/r8e76_explorar.js`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna. Explorar solo lee el recetario, la despensa y el perfil; lo que agrega a la semana lo escribe por el camino de siempre (`Semana` y `MisPlatos`).
+
+**Decisiones**
+- Decisión (E-01): "Ideas" pasa a llamarse "Explorar". La pantalla vieja no se elimina: queda a un toque, en "Búsqueda avanzada y consejos de cocina" al final de Explorar, con todo lo que tenía (tiempo y método, "con lo que tengo", ideas de la IA, consejos de menú, cocción, snacks y pre-entreno). El nombre interno de la pantalla vieja (`#ideas`, `data-comidas-vista="ideas"`) no cambia para no romper rutas ni pruebas.
+- Decisión (E-01): las filas, en orden, son De estación, Rápidas (20 min o menos), Clásicos de casa, Al horno, Cociná una vez, comé dos días, Desayunos y meriendas y Vegetarianas; una fila sin recetas no se muestra. Las recetas que no se pueden hacer con tu cocina o tu dieta se ven apagadas con el motivo ("Necesita horno") y siguen a la vista, no se esconden.
+- Decisión (E-02): el buscador normaliza sin tildes, sin mayúsculas y con plural simple ("milanesas" → "milanesa") y busca en el nombre, el nombre corto, los ingredientes, las etiquetas y los tags; el índice se arma una vez por cantidad de recetas. Con 302 recetas cada búsqueda responde en bastante menos de 100 ms (la prueba lo mide).
+- Decisión (E-03): los filtros viven en una hoja, no en un desplegable; el botón dice "Filtrar · N" con la cantidad activa y "Borrar filtros" solo aparece si hay alguno. "Con lo que tengo" usa la despensa: la mitad de los ingredientes (sin contar los básicos de alacena) o más.
+- Decisión (E-04): "Agregar a la semana" abre una hoja con un toque por día y comida del tipo de la receta (almuerzo y cena para los platos; desayuno y merienda para los desayunos). Lo que el perfil no planifica se ve en gris y con borde punteado, con el aviso "En gris, lo que no planificás: se puede llenar a mano igual", y se puede tocar igual (regla de la ronda: lo que se filtra no se esconde sin aviso). Son 3 toques desde la tarjeta.
+
+**Pruebas que cambian (misma cantidad por batería).** Las pruebas viejas que entraban a Ideas desde el segmento ahora pasan por "Búsqueda avanzada" (`e1_confianza.js`, `e3_hoy.js`, `e4_comidas.js`, `e5_compras.js`, `r4e28_ideas.js`, `r4e29_cien.js`, `r5_base.js`, `r7e61_recetas.js`, `regression.js`) o esperan la pantalla `explorar` donde miran la vista recordada (`C4-2`). No se baja ninguna comprobación. `r8e74_recetario.js` y `r8e75_recetas_nuevas.js` ajustan un selector.
+
+**Pruebas nuevas.** `r8e76_explorar.js`: `R8-E-01` a `R8-E-04` (40 comprobaciones: filas y tarjetas, apagado con motivo y su contraste medido en claro y oscuro, búsqueda con tildes y plurales y tiempo de respuesta, filtros en la hoja con su contador, "Con lo que tengo" con una despensa cargada, los 3 toques para agregar al jueves, los huecos sin planificar en gris que se pueden llenar, y la hoja vieja de agregar con una receta de desayuno). La batería corre con el recetario de hoy (`{recetario:true}`); `R7-R-01` suma una comprobación: la Búsqueda avanzada y su "Con lo que tengo" siguen a un toque de Explorar.
+
+**Revisiones.** `revisor-codigo`: BLOQUEANTE en la primera pasada, con cinco hallazgos que se corrigieron: (1) la rama no tenía lo integrado en `rediseno-8` (se fusionó; la batería de Explorar pasó a usar el recetario de hoy); (2) la hoja de días escondía sin aviso los huecos sin planificar (ahora se ven en gris y se pueden llenar); (3) la hoja vieja de "Agregar a la semana" (desde Búsqueda avanzada o "Con lo que tengo") rechazaba las recetas de desayuno desde que `agregarIdeaALaSemana` valida el tipo de comida, un defecto de la Etapa 70 que ninguna prueba cubría: ahora ofrece las comidas del tipo de la receta y tiene prueba; (4) las tarjetas apagadas bajaban el motivo y los datos a menos de 4,5:1 por un `opacity` en toda la tarjeta (3,20 y 4,34 en claro): ahora solo se atenúan el nombre y el platito, y una prueba mide el contraste (se comprobó que falla con el `opacity` viejo); (5) pruebas debilitadas: `R7-R-01` recuperó su comprobación y `R8-E-03` "usa la despensa" escribe la clave como la lee la app (un arreglo) y exige resultados que cumplan la regla. De las sugerencias se hicieron dos: "Mostrando 60 de N recetas" cuando se recorta y los plurales en "-es" ("limones", "panes").
+`revisor-usuario`: NO BLOQUEANTE. Se corrigió la escena de captura de "agregar" (el fondo no coincidía con la receta). Quedan anotadas, sin cambio: las filas repiten algunas recetas (una receta puede ser de estación, rápida y vegetariana a la vez; es a propósito de cada categoría), "Listo" y "Cerrar" juntos en la hoja de filtros (es el patrón de todas las hojas), y el desajuste de vocabulario entre el título "Explorar" y la pestaña de abajo "Recetas" (de la Ronda 7).
+**Pendientes anotados por `revisor-codigo`, sin cambio en esta etapa:** la búsqueda por subcadena trae "salsa" para "sal" (conviene coincidir por comienzo de palabra), "Ver receta" guarda la receta en Mis comidas sin avisar (es lo que hacía "Ideas"), la hoja de filtros se rehace al tocar un chip y pierde el foco del teclado, y `Explorar.abrir` desde Búsqueda avanzada apila la pantalla. Van a la Etapa 79.
+
+**Cierre de la Etapa 76.** Compuerta de la Etapa 76: 468 controles en verde. Batería completa con DejaVu: 1556/1556. Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 77 · Semana y Lista (v22.12.0, rama `rediseno-8-etapa-77-semana-y-lista`)
+
+**Plan corto.** Archivos: `fuente/codigo/10-plan-semanal.js` (filas de la Semana con el nombre de cada comida y el platito, resumen en dos líneas, hoja del resumen, aviso de 10 segundos, hoja del día), `12-lista-de-compras.js` (renglones sin ⓘ, nota única de estimados, "+ Agregar algo"), `17-productos-extra.js` (la hoja de "Agregar algo" y de editar), `24-consumo-y-habitos.js` (línea de equilibrio), `43-precios.js` (importes "estimado ≈ $…", explicación de la diferencia entre Lista y Semana), `fuente/cuerpo/pantallas/05-plan.html` y `06-compras.html`, `fuente/estilos.css`, `pruebas/r8e77_semana_y_lista.js`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna (`manualShopping_v1` sigue igual) y las cantidades, la Lista y los costos no cambian, solo el texto del importe estimado.
+
+**Decisiones**
+- Decisión (U-01): cada día de la Semana muestra sus comidas planificadas con su nombre (Desayuno, Almuerzo, Merienda, Cena) en una línea chica y gris de 13 px antes del plato; los puntos de colores se reemplazan por el platito chico, con su texto para lectores de pantalla ("El plato lleva: …").
+- Decisión (U-02): arriba quedan dos líneas, "≈ $X de $Y · Entra" (o "Te pasás $Z") y "Equilibrio: N de M · falta …", cada una de 44 px o más y tocable. La hoja del resumen trae lo que estaba a la vista (objetivos, "Con precio: N de M", "Completar N precios", "Listo: N comidas armadas", Deshacer y el detalle de la semana armada). El aviso "Listo: N comidas armadas" con Deshacer se ve 10 segundos **solo después de Armame**; los otros Deshacer (vaciar, repetir la semana, Cambiar, ajustes) no se esconden solos (ver "Revisiones").
+- Decisión (U-03): tocar un día abre ese día con sus comidas y, en cada una, Cambiar, Lo comí y Ver receta.
+- Decisión (U-04): sale el ⓘ de cada renglón de la Lista; el nombre abre la misma ficha y mide 44 px de alto; el casillero marca con 44 px (caja de 26 px con margen tocable). Lo mismo en "Otros productos".
+- Decisión (U-05): ningún renglón dice "sin precio" junto a un importe; los estimados dicen "estimado ≈ $…" y una sola nota ("≈ es un precio estimado, de productos parecidos. Tocá el nombre para poner el tuyo.") los explica.
+- Decisión (U-06): "Otros productos" y el formulario se juntan en "+ Agregar algo", que abre una hoja con producto y cantidad (en la hoja, "Agregar" o "Guardar" es la acción principal en tomate). Lo agregado es un renglón más; tocarlo abre la hoja para editarlo, con Borrar (borde rojo oscuro, nunca lleno). **Cambio respecto de hoy:** borrar ahora pide confirmar con un segundo toque ("¿Borrar …? Tocá otra vez"); antes borraba al primer toque.
+- Decisión (U-07): si el total de la Lista y el de la Semana no coinciden (más de $100 o 2 %), cada pantalla lo explica en una línea con el motivo calculado de los datos: lo que ya tenés en casa, lo ya comprado, los productos que se compran en paquete entero o los que solo están en la Lista. Los productos agregados a mano no tienen precio y no entran en el total, así que no se nombran como motivo.
+
+**Pruebas que cambian (misma cantidad por batería).** `r4e26_lista.js` (R4-26-casilla: la casilla pasa de 26 a 44 px, y en lugar de los botones ⓘ de 44 px se exige que cada nombre, que abre la ficha, mida 44 px de alto), `r5e41_compras.js`, `r6e46_lista.js`, `r7e59_semana.js` (R7-S-03: de puntos a platito con su texto), `r7e60_lista.js`, `e20_un_costo.js` y `m01_modo.js` (textos). Las pruebas viejas de editar y borrar lo agregado a mano (`e5_compras.js`, `r5e41_compras.js`) siguen tocando `[data-manual-edit]` y `[data-manual-delete]`, que ahora están ocultos: protegen la lógica de los datos; el camino que ve la persona (hoja, Borrar con confirmación) lo cubre `R8-U-06`.
+
+**Primera pasada de la compuerta (falló en 7 controles, corregidos).** (1) `R4-26-alto` y `E1-palabras-compras`: la Lista de ejemplo había pasado de 3.293 px y 249 palabras a 3.941 px y 270 porque el nombre (de 44 px) quedaba apilado sobre la cantidad. Ahora el botón de la ficha envuelve el nombre y la cantidad (44 px de alto sin sumar una línea) y el renglón no suma relleno de más: 3.108 px y 261 palabras (topes: 3.300 y 262,8). Para entrar en las palabras se acortaron la frase de diferencia de la Lista ("Semana ≈ $119.263 y Lista ≈ $101.981: ya tenés 4 productos en casa.") y la nota de estimados ("≈ estimado: tocá el nombre para poner tu precio."); la prueba `R8-U-07` cambia su expresión regular y no se aflojó ningún criterio. (2) `R7-V-07`: el nombre "Papa" medía 39 px de ancho; ahora el botón tiene 44 px como mínimo. (3) Pruebas que miraban la interfaz vieja, adaptadas sin bajar la cantidad: `E20-frase` y las dos comprobaciones de `R7-S-02` abren la hoja del resumen para buscar los objetivos y "Completar N precios" (U-02 los sacó de la vista principal), y `R6-O-04` pasa la Lista de 52 a 49 botones (el ⓘ de cada renglón es ahora el nombre, y editar, borrar y el formulario de "Otros productos" están en la hoja de "+ Agregar algo", a un toque; no se eliminó ninguna función).
+
+**Pruebas nuevas.** `r8e77_semana_y_lista.js`: `R8-U-01` a `R8-U-07` (32 comprobaciones).
+
+**Revisiones.** `revisor-codigo`: BLOQUEANTE en la primera pasada, con dos hallazgos bloqueantes que se corrigieron: (1) el aviso de 10 segundos escondía cualquier Deshacer, y sin precios ni metas no hay hoja del resumen donde encontrarlo: ahora solo se esconde el de Armame y los demás quedan fijos, con una prueba; (2) el nombre que abre la ficha medía unos 20 px y la prueba se había aflojado: ahora mide 44 px y la prueba lo exige otra vez. Sugerencias hechas: el control de 44 px de las dos líneas del resumen es real (`>= 43,5`) y tiene foco visible, y el motivo de U-07 sale de los datos (la frase "y los productos que agregaste a mano" era falsa).
+`revisor-usuario`: NO BLOQUEANTE. Se hicieron: "Agregar" de la hoja en tomate, los casilleros de "Otros productos" con el mismo dibujo que los de arriba (en oscuro se veían llenos), la nota de estimados más corta. Quedan anotadas: la Semana es más larga (cada día lista sus comidas con nombre; es lo que pide U-01) y la hoja del resumen tiene "Listo" y "Cerrar" juntos (patrón de las hojas); la captura `semana-dia-sin-planificar-despues` es de la Etapa 67 y se regenera en la Etapa 79.
+**Pendientes anotados por `revisor-codigo`:** `.manual-shop-oculto` deja los botones de editar y borrar viejos como código muerto (se mantienen por las pruebas de datos), y `window.__avisoSemanaTimer` se limpia en cada dibujo de la Semana.
+
+**Cierre de la Etapa 77.** Compuerta de la Etapa 77: 476 controles en verde (a la segunda pasada, ver arriba). Batería completa con DejaVu: 1589/1589. Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 78 · Uso diario: Recetas y tareas (v22.13.0, rama `rediseno-8-etapa-78-recetas-y-tareas`)
+
+**Plan corto.** Archivos: `fuente/codigo/09-mis-platos.js` y `39-comidas.js` (la fila del buscador con "Filtrar", el orden en ⋯, "Limpiar" solo con texto, las tarjetas de Mis comidas), `59-explorar.js` (la hoja de filtros de Explorar también sirve a Mis comidas, con "Qué mostrar"), `fuente/cuerpo/pantallas/18-misplatos.html`, `fuente/estilos.css`, `herramientas/r8-escenas.mjs` y `pruebas/r8e78_recetas_y_tareas.js`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna (el orden y los filtros son variables de la sesión, como antes).
+
+**Cómo se retomó.** La rama de la Etapa 78 había quedado con el código de U-08 y U-09 hecho y la prueba escrita, pero armada sobre commits viejos (traía las primeras versiones de la 77). Se fusionó `rediseno-8` (ya con la 77 cerrada) y se resolvieron dos conflictos (`estilos.css`, que conserva las dos tandas de reglas, y `r8-escenas.mjs`, que toma la escena de Explorar de `rediseno-8`); `index.html` y `sw.js` se reconstruyeron.
+
+**Decisiones**
+- Decisión (U-08): arriba de Recetas queda una sola fila con el buscador y "Filtrar" (la misma hoja de E-03, con un grupo más, "Qué mostrar"). "Limpiar" aparece solo con texto escrito. El orden (Reciente, A–Z, Tipo, Más comido) pasa al ⋯. "+ Nueva" es un botón secundario (borde de tinta, sin relleno).
+- Decisión (U-09): las tarjetas de Mis comidas muestran el nombre corto, "N min · ≈ $X" y el platito; "comido N veces", "incluye estimados", "faltan precios" y el momento del día pasaron a la ficha. Ninguna pasa de 150 px a 390 px. Las comidas guardadas sin minutos (por ejemplo las del respaldo de ejemplo que no los traen) muestran solo el costo.
+- Decisión (U-10): cada tarea tiene su prueba, que cuenta los toques desde Hoy con la ayuda `H.contarToques()` (sin contar lo escrito). Seis cumplen el pedido; "cambiar la cena de mañana" da 4 toques (3 hasta abrir el selector). Queda en ⚠️ en `docs/ronda-8-lista.md`, con el motivo y las 2 opciones.
+
+**Pruebas que cambian (misma cantidad por batería).** `e4_comidas.js` (la estructura de la tarjeta: ahora nombre y platito; los componentes y las etiquetas que mostraba salen de la tarjeta por U-09) y `r7e61_recetas.js` (R7-R-01: el costo de la tarjeta se lee como "≈ $…", ya sin "por porción", y la estructura es la misma que en `e4_comidas.js`). Las dos solo miran la interfaz que cambia; ninguna protege datos.
+
+**Primera pasada de la compuerta (falló en 6 controles, corregidos).** (1) Defecto mío: con Recetas vacía, "+ Nueva" quedaba secundaria y el ⋯ del orden aparecía sin nada que ordenar (`R7-O-02`, `R6-O-03`/`R6-O-04`). Ahora "+ Nueva" es secundaria solo con comidas guardadas (U-08) y la principal cuando no hay ninguna, y el ⋯ se esconde en la pantalla vacía. (2) La tarjeta de U-09 había sacado "En el plan" (y los ingredientes y "Rinde N"). Los ingredientes y "Rinde" están en la ficha; "En el plan" volvió a la tarjeta, junto a "Clásico de casa", porque no es una de las cosas que U-09 manda a la ficha y no tiene otro lugar. (3) Pruebas que miraban la tarjeta o la fila vieja, adaptadas sin bajar ninguna cantidad (solo miran la interfaz): `l01_biblioteca.js` (L2: la tarjeta muestra tiempo y "En el plan"; el detalle, ingredientes, rinde y pasos) y `r3_saved.js` (G2: la tarjeta muestra el nombre y la ficha, los ingredientes) estaban interrumpidas por `.comida-card__componentes`, así que contaban de menos; `e7_precios.js` (C7-2: la tarjeta dice solo "≈ $1.550"); `r6e53_orden.js` (R6-O-03: con comidas, Recetas no tiene ninguna acción llena porque U-08 pide "+ Nueva" secundaria; R6-O-04: Recetas pasa de 26 a 19 botones con datos, porque el orden y "Qué mostrar" están en el ⋯ y en la hoja de Filtrar, a un toque) y `r7e62_vacios.js` (R7-O-02: con una comida vuelve el buscador con "Filtrar").
+
+**Pruebas nuevas.** `r8e78_recetas_y_tareas.js`: `R8-U-08` a `R8-U-10` (21 comprobaciones).
+
+**Capturas.** `recetas-fila` y `recetas-filtrar` (antes: código de la v22.12.0; después), en claro y oscuro; `tareas-u10-antes.txt` y `tareas-u10-despues.txt` con los toques de cada tarea.
+
+**Revisiones.** `revisor-usuario`: NO BLOQUEANTE; U-08 y U-09 HECHO y U-10 con el ⚠️ justificado (motivo creíble y opciones razonables). Se hizo una de sus sugerencias: el placeholder del buscador ya no se corta ("Buscar platos y recetas"). Quedan anotadas, sin cambio: "★ Fruta en trozos con huevo y pan…" se recorta con puntos suspensivos para respetar los 150 px (el nombre entero está en la ficha), las comidas sin datos de nutrición muestran el platito vacío, el kicker "Mis comidas" repite la pestaña de arriba, y "Tarta de zapallitos" repetida es del respaldo de ejemplo. `revisor-codigo` no corre en esta etapa (no toca datos, Armame, la lista, el recetario ni los precios).
+
+**Cierre de la Etapa 78.** Compuerta de la Etapa 78: 479 controles en verde (a la segunda pasada, ver arriba; la primera corrida se perdió por un reinicio del contenedor y se repitió entera). Batería completa con DejaVu: 1610/1610. U-08 y U-09 en ✅; U-10 en ⚠️ (la cena de mañana da 4 toques, ver `docs/ronda-8-lista.md`). Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 79 · Cierre (v22.14.0, rama `rediseno-8-etapa-79-cierre`)
+
+**Plan corto.** Archivos: `pruebas/r8e79_cierre.js` (`R8-FIN`), `docs/validacion/criterios.json` (el control `R8-FIN`), `docs/ronda-8-lista.md` (resumen: 61 ✅ y 1 ⚠️), `fuente/codigo/59-explorar.js` y `fuente/estilos.css` (lo que la Etapa 76 dejó para el cierre), `herramientas/r8-escenas.mjs` (escenas de captura), `docs/informe-ronda-8.md` y el PR `rediseno-8` → `main`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna.
+
+**Decisiones**
+- Decisión: `R8-FIN` recorre el armado con toques de verdad (`H.toque`), sin teclear. Con las respuestas marcadas: 16 pantallas (hola, donde, super, quienes, comidas, dias, entreno, cocina, dieta, estilo, alergias, evitar, casa, gastar, armando, listo), **14 toques** (la meta era 32 o menos) y 0 escritos; "Tu semana está lista" muestra el total y la lista, y "Ver la semana" abre la semana armada (7 días con comidas). Con todo distinto (2 adultos y 2 chicos, solo almuerzo y cena, de lunes a viernes, sin horno, vegetariano, alergia al maní, "Comida de casa" y el presupuesto mínimo del deslizador) lo guardado es lo elegido y lo armado ocupa solo los 10 almuerzos y cenas de lunes a viernes, sin horno, sin carne y sin maní; con "Comida de casa" salieron 10 de 10 equilibradas (la regla pide la mitad como mínimo). Con ese presupuesto la pantalla final dice "Te pasás $55.535": el hogar de 4 no entra en $30.000 y la app lo dice en lugar de esconderlo.
+- Decisión (pendientes de la Etapa 76, cada uno con su prueba que falla sin el arreglo): (1) el buscador de Explorar coincide por comienzo de palabra ("sal" ya no trae lo que solo tiene "ensalada": con el buscador anterior traía 53 recetas de más); (2) la hoja de filtros mantiene el foco en el chip tocado; (3) volver a Explorar desde "Búsqueda avanzada" corta la pila hasta la Explorar que ya está, sin apilar otra; (4) la hoja de una receta dice "Ver receta la guarda en Mis comidas".
+- Decisión (revisor-usuario): un "Siguiente" que todavía no se puede tocar se veía igual de activo (no había estilo de `:disabled` para los botones del pie del armado); ahora se ve apagado, con prueba. El placeholder del buscador de Recetas pasa a "Buscar comidas" para que no se corte a 320 px.
+- Decisión: las capturas del después de C-02 a C-04, L-01 a L-03 y K-06 se regeneraron porque las escenas no mostraban lo que decían: las de "Sin planificar" partían del plan completo del respaldo de ejemplo (y de lo que dejaba la escena anterior en `localStorage`), "Armando tu semana" salía ya terminada porque las capturas emulan "reducir movimiento" (ahora la escena congela el cálculo en el tercer renglón) y las del armado no fijaban el reloj. No cambió ningún código de la app por esto.
+
+**Revisión.** `revisor-usuario`, recorrido final a 390, 360 y 320 px en claro y en oscuro (capturas en `capturas/final-390`, `final-360` y `final-320`, no versionadas): NO BLOQUEANTE; ninguna pantalla se vuelve inutilizable a 320 px, no hay scroll horizontal fuera de los carruseles de Explorar, ni botones tapados por el botón fijo, y hay una sola acción llena por pantalla. Sobre las tareas de U-10 opina que las seis cumplidas son razonables y que el ⚠️ de la cena de mañana (4 toques) es honesto y no debería tratarse como pendiente; sugiere medir también "tildar un producto en el súper" (1 toque), que queda anotada. Sugerencias hechas: el "Siguiente" apagado, el placeholder y las escenas. Quedan anotadas, sin cambio (cosméticas): el renglón "Listo: N comidas armadas" de la Semana repite el cartel de arriba y "Deshacer" y "Abaratar" quedan pegados al texto a 320 px; la hoja del resumen termina "Con precio: 33 de 35 productos ·" con un punto medio suelto y "Completar N precios" va alineado a la izquierda; "Lo comí" y "Ver receta" parten el texto en dos renglones a 320 px; casi todas las tarjetas del selector llevan "de estación" y hay títulos truncados; los chips marcados en oscuro se distinguen por un tinte suave (un tilde o un borde más grueso ayudaría); el control de archivo de "Ya la usaba" sale en inglés (es del navegador); y la cabecera de Lista tiene cuatro bloques informativos antes de la primera fila. De sus hallazgos, dos eran de las capturas y no de la app: la "semana vacía" de `semana-tras-armado` (el reloj de la escena; `R8-FIN` comprueba que "Ver la semana" muestra la semana armada) y el mensaje doble de `recetas-fila` (un filtro arrastrado de otra escena).
+
+**Cierre de la Etapa 79.** Compuerta de la Etapa 79: 481 controles en verde. Batería completa con DejaVu: 1627/1627. `index.html`: 1.502.384 bytes (tope 1,6 MB) y 374 KB con gzip (tope 440 KB). Integrada en `rediseno-8` con `merge --no-ff`; `main` ya estaba dentro de `rediseno-8`. Queda el PR `rediseno-8` → `main` sin mergear, con `docs/informe-ronda-8.md` como descripción.

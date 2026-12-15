@@ -216,7 +216,7 @@ function abrirHueco(dia,slot){
     let idea=null;
     try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
     const hayPasos=!!(idea&&Array.isArray(idea.pasos)&&idea.pasos.length);
-    if(MisPlatos.loadSaved().some(p=>p.id===it.id))acciones.append(botonHoja(hayPasos?"Ver receta"+(idea.minutos?" · "+idea.minutos+" min":""):"Ver ingredientes","button--soft",{
+    if(MisPlatos.loadSaved().some(p=>p.id===it.id))acciones.append(botonHoja(hayPasos?"Ver receta"+(Receta.minutos(idea)?" · "+Receta.minutos(idea)+" min":""):"Ver ingredientes","button--soft",{
       huecoReceta:it.id
     }))
   }
@@ -302,7 +302,7 @@ function seccionesSelector(h,q){
   const nombre=it=>labels.get(it.id)||nombreCortoDeComida(it),coincide=t=>!n||normalizeSearchText(t).includes(n);
   // v19.4 (R5-C-04): una comida guardada que no cumple la dieta (o lo que evitás) se ve apagada y dice por qué; sigue a un toque por si querés usarla igual.
   const motivoDe=it=>{
-    try{return dietaMotivo(mealName(it)+" "+Semana.extractIngredients(it).join(" "))}catch(e){return ""}
+    try{return dietaMotivo(mealName(it)+" "+Semana.extractIngredients(it).join(" "))||Equipos.motivoComida(it)}catch(e){return ""}
   };
   // Etapa 49 (R6-A-03): lo que no te gustó (dos o más "No" seguidos) va al final, con la nota "No te gustó".
   const noGusta=new Set(items.filter(it=>{try{return Gustos.disgustada(Gustos.claveDe(mealName(it)))}catch(e){return false}}).map(it=>it.id));
@@ -341,15 +341,18 @@ function seccionesSelector(h,q){
   if(h.slot==="almuerzo"||h.slot==="cena"){
     let ideas=[];
     try{
-      ideas=sugerenciasPara(h.slot,diaDeRutina(fechaDelDiaDelPlan(h.dia))).filter(x=>x.tipo==="idea"&&coincide(x.idea.text+" "+(x.idea.tags||[]).join(" ")))
+      // Ronda 8 (K-02): lo que no se puede hacer con tu cocina también se ve, apagado y con el motivo ("Necesita horno"), después de lo que sí.
+      ideas=sugerenciasPara(h.slot,diaDeRutina(fechaDelDiaDelPlan(h.dia)),{conImposibles:true}).filter(x=>x.tipo==="idea"&&coincide(x.idea.text+" "+(x.idea.tags||[]).join(" ")))
     }catch(e){
     }
     // Una idea que ya está en Mis comidas (guardada con su nombre) aparece una sola vez, ahí.
     const yaEstan=new Set(items.map(it=>normalizeSearchText(mealName(it)))),vistas=new Set();
     ideas=ideas.filter(x=>{const k=normalizeSearchText(x.idea.text);if(yaEstan.has(k)||vistas.has(k))return false;vistas.add(k);return true});
     ideas.sort((a,b)=>b.peso-a.peso);
-    out.push(seccion("Ideas","ideas",ideas.slice(0,n?20:6).map(x=>{
-      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=x.idea.text;b.append(ce("span","selector-item__nombre",""+x.idea.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((x.idea.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
+    const motivoIdea=x=>{try{return Equipos.motivoIdea(x.idea)}catch(e){return ""}},posibles=ideas.filter(x=>!motivoIdea(x)),imposibles=ideas.filter(x=>motivoIdea(x));
+    ideas=[...posibles.slice(0,n?20:6),...imposibles.slice(0,n?10:2)];
+    out.push(seccion("Ideas","ideas",ideas.map(x=>{
+      const motivo=motivoIdea(x),b=ce("button","selector-item"+(motivo?" is-apagado":""));b.type="button";b.dataset.selectorIdea=x.idea.text;b.append(ce("span","selector-item__nombre",""+x.idea.text));if(motivo)b.append(ce("span","selector-item__motivo",motivo));if(typeof Estacion!=="undefined"&&Estacion.deLista((x.idea.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
     }),n?"Ninguna idea coincide.":avisoSinSugerencias()));
     const pocas=dietaAvisoPocas();
     if(pocas)out.at(-1).append(ce("p","screen__hint",pocas))

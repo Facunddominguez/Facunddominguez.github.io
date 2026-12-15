@@ -31,11 +31,12 @@
   T.ok("L1 Mis comidas muestra platos y recetas propias en una sola pantalla", scr() === "misplatos" && $("misplatos").querySelector(".screen__title").textContent === "Recetas" && !!$("misplatos").querySelector(".segmento") && plates.length === 2 && cards("receta").length === 3 && recipes.map(c => c.dataset.recipeId).join(",") === "recipe_lib0001,recipe_lib0002" && $("savedHint").textContent === "Tenés 5 comidas guardadas.", $("savedHint").textContent);
   // L2 Tarjeta de receta: ingredientes, tiempo, rinde y si está en el plan; el detalle muestra rinde y pasos
   const [guiso, tarta] = recipes;
-  const tarjetaOk = guiso.querySelector(".comida-card__componentes").textContent === "Lentejas, Zanahoria" && /60 min/.test(guiso.textContent) && /Rinde 4/.test(guiso.textContent) && /En el plan/.test(guiso.textContent) && !/En el plan/.test(tarta.textContent);
+  // Ronda 8 (U-09): la tarjeta ya no lista ingredientes ni "Rinde": quedan en el detalle (se comprueban abajo). Sigue el tiempo y si está en el plan.
+  const tarjetaOk = !guiso.querySelector(".comida-card__componentes") && /60 min/.test(guiso.textContent) && /En el plan/.test(guiso.textContent) && !/En el plan/.test(tarta.textContent);
   guiso.click(); await wait(60);
-  const detalleOk = /Rinde 4 porciones/.test($("recipeReadIngredients").textContent) && $("recipeReadSteps").querySelectorAll("li").length === 2;
+  const detalleOk = /Rinde 4 porciones/.test($("recipeReadIngredients").textContent) && /Lentejas/.test($("recipeReadIngredients").textContent) && /Zanahoria/.test($("recipeReadIngredients").textContent) && $("recipeReadSteps").querySelectorAll("li").length === 2;
   $("recipeReadBack").click(); await wait(60);
-  T.ok("L2 la tarjeta de receta muestra ingredientes, tiempo, rinde y si está en el plan; el detalle, rinde y pasos", tarjetaOk && detalleOk, guiso.textContent);
+  T.ok("L2 la tarjeta de receta muestra tiempo y si está en el plan; el detalle, ingredientes, rinde y pasos (Ronda 8, U-09: antes la tarjeta también los listaba)", tarjetaOk && detalleOk, guiso.textContent);
   // L3 La copia que usa el plan no se repite; la de una receta borrada se ve con aviso
   const orphan = cards("receta").find(n => /la receta original se borró/.test(n.textContent)), copies = list.querySelector(".saved-recipes");
   T.ok("L3 la copia del plan no se repite y la de una receta borrada se ve con aviso", !!orphan && /Milanesas viejas/.test(orphan.textContent) && !!copies && copies.querySelectorAll(".summary__line").length === 1 && !shown(copies)); // (R5-G-01: ahora es un bloque a la vista, no un desplegable; en modo simple sigue oculto)

@@ -1,0 +1,1 @@
+En la v22.8.0 la construcción no validaba el recetario: datos/ideas.json se incrustaba tal cual, sin controlar campos, pasos ni ingredientes.

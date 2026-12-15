@@ -1,0 +1,10 @@
+PASA R8-Q-01 leerSepa saca la mediana por cadena (la bandera sale de comercio.csv) en cada región con 10 observaciones o más en 3 sucursales o más: Coto y Día sí · {"coto":{"med":1950,"n":16,"suc":4},"dia":{"med":2500,"n":12,"suc":3}}
+PASA R8-Q-01 una cadena con menos de 3 sucursales en la región (Carrefour, con 2) o sin bandera conocida no se publica, aunque tenga muchas observaciones · coto,dia
+PASA R8-Q-01 el precio general de la región no cambia por mirar las cadenas (la mediana de GBA sigue saliendo de todos los comercios) · {"med":2800,"p25":2250,"p75":3100,"n":63,"com":4}
+PASA R8-Q-01 un ZIP sin comercio.csv (sin nombres de bandera) no da ninguna cadena y los precios por región siguen igual
+PASA R8-Q-01 componer() guarda las cadenas en el campo opcional "cadenas" de datos/precios.json: { ingrediente: { cadena: { región: [precio, observaciones, sucursales] } } } · {"Zanahoria":{"coto":{"GBA":[1950,16,4]},"dia":{"GBA":[2500,12,3]}}}
+PASA R8-Q-01 el archivo con cadenas pasa las validaciones de siempre, y uno sin el campo (como el de hoy) sigue siendo válido
+PASA R8-Q-01 las validaciones rechazan una cadena desconocida, una región inventada, menos de 10 observaciones o de 3 sucursales, un precio fuera de 0,4 a 2,5 veces el de la región, un ingrediente que no está y un formato roto
+PASA R8-Q-01 si esa vez no se pudo bajar SEPA, se conservan las cadenas del archivo anterior
+PASA R8-Q-01 el tope de tamaño del archivo es de 90000 bytes y el archivo real sigue por debajo · 42958
+12/12

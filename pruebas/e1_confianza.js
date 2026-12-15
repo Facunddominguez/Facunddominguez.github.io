@@ -167,7 +167,7 @@
   // E1-7 Las ideas se pueden tocar: detalle con Guardar y Agregar a la semana (con Deshacer si reemplaza)
   // v15.3: Ideas está en Comidas (segmento "Mis comidas | Ideas").
   cargar({}); await abrir(); await irA("miscomidas");
-  await tocar(q('#misplatos [data-comidas-vista="ideas"]'));
+  await tocar(q('#misplatos [data-comidas-vista="ideas"]')); await tocar(q('[data-explorar-avanzada]'));
   const idea = ev("data.menuCatalog[0]"), sinBarra = pantalla() === "ideas" && !$("bottom").classList.contains("is-visible") && !doc().getElementById("adviceFab");
   await tocar(q('#menuIdeas [data-idea-open]'));
   const hojaOk = ev("hoja.abierta()") && $("hojaTitulo").textContent === idea.text && /Lleva:/.test(ev("hoja.elemento").textContent);

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "descripcion": "Los súper del armado (D-02) y cómo se llaman sus banderas en SEPA y en Precios Claros. `banderas` son frases en minúscula y sin tildes que se buscan como palabras enteras dentro del nombre de la bandera (por ejemplo \"coto cicsa\" o \"hipermercado carrefour\"). Sin logos: solo nombres.",
+  "cadenas": [
+    { "id": "coto", "nombre": "Coto", "banderas": ["coto", "coto cicsa"] },
+    { "id": "carrefour", "nombre": "Carrefour", "banderas": ["carrefour"] },
+    { "id": "dia", "nombre": "Día", "banderas": ["dia", "dia argentina", "supermercados dia"] },
+    { "id": "jumbo", "nombre": "Jumbo", "banderas": ["jumbo"] },
+    { "id": "disco", "nombre": "Disco", "banderas": ["disco"] },
+    { "id": "vea", "nombre": "Vea", "banderas": ["vea"] },
+    { "id": "changomas", "nombre": "ChangoMás", "banderas": ["changomas", "chango mas", "chango mas supermercados"] },
+    { "id": "la-anonima", "nombre": "La Anónima", "banderas": ["la anonima", "anonima"] }
+  ]
+}

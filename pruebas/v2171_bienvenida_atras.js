@@ -1,31 +1,26 @@
-// v21.7.1 · "← Atrás" en la bienvenida: vuelve a la tarjeta o al paso anterior sin perder lo elegido. Datos inventados; primer uso.
+// v21.7.1 · "← Atrás" en la bienvenida: vuelve a la pantalla anterior sin perder lo elegido. Datos inventados; primer uso.
+// Ronda 8 (Etapa 65, M-01): la bienvenida es ahora el armado (una pregunta por pantalla); las 7 comprobaciones siguen, sobre sus pantallas.
 (async () => {
-  const H = R5H(), { ok, tocar } = H;
-  const doc = () => H.doc();
-  const q = s => { const e = doc().querySelector(s); if (!e) throw new Error("no está: " + s); return e };
-  const qa = s => [...doc().querySelectorAll(s)];
-  const $ = id => doc().getElementById(id);
+  const H = R8H(), { ok, tocar } = H;
+  const ev = x => H.ev(x), doc = () => H.doc();
   const norm = t => String(t || "").replace(/\s+/g, " ").trim();
-  const paso = () => norm($("bienvenidaPaso").textContent);
-  const tarjeta = () => qa("#bienvenida [data-bienvenida-tarjeta]").filter(H.visible).map(t => t.dataset.bienvenidaTarjeta).join();
-  const atras = () => $("bienvenidaAtras");
+  const atras = () => H.atrasArmado();
   await H.abrir({});
-  ok("V2171-atras en la primera tarjeta no hay 'Atrás' (no hay a dónde volver)", paso() === "Bienvenida" && tarjeta() === "1" && !H.visible(atras()));
-  await tocar(q("[data-bienvenida-tarjeta-sig]"), 200);
+  ok("V2171-atras en la primera pantalla no hay 'Atrás' (no hay a dónde volver)", H.pantallaArmado() === "hola" && !H.visible(atras()));
+  await H.completarArmado();
   const b = atras().getBoundingClientRect();
-  ok("V2171-atras desde la segunda tarjeta aparece '← Atrás', arriba a la izquierda y de 44 px de alto", tarjeta() === "2" && H.visible(atras()) && norm(atras().textContent) === "← Atrás" && b.height >= 44 && b.left < 120, JSON.stringify([b.left, b.height]));
-  await tocar(atras(), 200);
-  ok("V2171-atras 'Atrás' vuelve a la tarjeta anterior", tarjeta() === "1" && !H.visible(atras()));
-  await tocar(q("[data-bienvenida-tarjeta-sig]"), 150); await tocar(q("[data-bienvenida-tarjeta-sig]"), 150); await tocar(q("[data-bienvenida-tarjeta-sig]"), 250);
-  ok("V2171-atras en el Paso 1 de 4 hay 'Atrás' y lleva a la última tarjeta", paso() === "Paso 1 de 4" && H.visible(atras()));
-  await tocar(atras(), 200);
-  ok("V2171-atras del Paso 1 vuelve a la tercera tarjeta, con 'Empezar'", paso() === "Bienvenida" && tarjeta() === "3" && norm(q("[data-bienvenida-tarjeta-sig]").textContent) === "Empezar");
-  await tocar(q("[data-bienvenida-tarjeta-sig]"), 200);
-  await tocar(q('#bienvenida [data-bienvenida-paso="1"] [data-bienvenida-siguiente]'), 200);
-  await tocar(q('[data-bienvenida-dia="2"]'), 150);
-  await tocar(q('#bienvenida [data-bienvenida-paso="2"] [data-bienvenida-siguiente]'), 200);
-  ok("V2171-atras se avanza al Paso 3 de 4", paso() === "Paso 3 de 4");
-  await tocar(atras(), 200);
-  ok("V2171-atras del Paso 3 vuelve al Paso 2 y conserva el día que habías marcado (martes)", paso() === "Paso 2 de 4" && q('[data-bienvenida-dia="2"]').getAttribute("aria-pressed") === "true" && localStorage.getItem("miPlatoFacil_bienvenida_v1") === null);
+  ok("V2171-atras en 'Tu semana está lista' aparece '← Atrás', arriba a la izquierda y de 44 px de alto", H.visible(atras()) && norm(atras().textContent) === "← Atrás" && b.height >= 44 && b.left < 120 && b.top < 120, JSON.stringify([b.left, b.top, b.height]));
+  const orden = H.ordenArmado(), previa = orden[orden.indexOf("armando") - 1];
+  ev('ArmadoInicial.b.estilo = "casera"; ArmadoInicial.confirmadas.add("estilo")');
+  await tocar(atras(), 250);
+  ok("V2171-atras 'Atrás' vuelve a la última pregunta (la anterior a 'Armando tu semana')", H.pantallaArmado() === previa, H.pantallaArmado() + " ≠ " + previa);
+  ok("V2171-atras 'Atrás' desde el final deja el almacenamiento como estaba antes de armar (nada escrito)", H.claves().length === 0, H.claves().join());
+  // Se vuelve hasta la primera pantalla sin escribir nada y lo elegido sigue ahí.
+  let n = 0;
+  while (H.pantallaArmado() !== "hola" && n++ < 30) await tocar(atras(), 150);
+  ok("V2171-atras 'Atrás' una y otra vez llega a la primera pantalla, donde ya no hay 'Atrás'", H.pantallaArmado() === "hola" && !H.visible(atras()), H.pantallaArmado());
+  ok("V2171-atras volver hasta el principio conserva lo elegido (el tipo de comida marcado antes)", ev("ArmadoInicial.b.estilo") === "casera" && H.claves().length === 0);
+  await H.completarArmado();
+  ok("V2171-atras al volver a avanzar hasta el final se escribe todo junto una sola vez (el perfil guarda lo elegido y la marca de bienvenida queda escrita)", JSON.parse(localStorage.getItem("miPlatoFacil_perfil_v1")).estilo === "casera" && localStorage.getItem("miPlatoFacil_bienvenida_v1") === '{"vista":true}');
   return H.terminar();
 })()

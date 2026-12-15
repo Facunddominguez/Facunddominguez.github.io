@@ -33,6 +33,65 @@ cambiarPorciones(delta){
   Comidas.porcionesVista=Math.min(24,Math.max(1,Math.round(base)+delta));
   Comidas.repintarFicha()
 },
+// Ronda 8 (R-04): el nombre largo de la idea, debajo del título.
+pintarTextoLargo(texto){
+  const p=document.getElementById("comidaTextoLargo");
+  if(!p)return;
+  p.hidden=!texto;
+  p.textContent=texto||""
+},
+// Ronda 8 (R-04 y R-05): "Preparación 15 min · Cocción 25 min · Fácil" y los chips con las formas de preparación de la idea.
+pintarForma(idea){
+  const bloque=document.getElementById("comidaFormaBloque"),t=document.getElementById("comidaTiempos"),chips=document.getElementById("comidaVariantes"),aviso=document.getElementById("comidaFormaAviso");
+  if(!bloque)return;
+  const f=idea?Receta.forma(idea):null,linea=f?Receta.lineaTiempos(idea,f):"",formas=idea?Receta.formas(idea):[];
+  t.hidden=!linea;t.textContent=linea;
+  chips.hidden=formas.length<2;
+  chips.replaceChildren();
+  aviso.hidden=true;aviso.textContent="";
+  if(formas.length>1){
+    for(const x of formas){
+      const esta=!!f&&x.nombre===f.nombre,b=ce("button","filter-chip chip-forma"+(esta?" is-selected":"")+(Receta.puede(x)?"":" is-apagado"),x.nombre);
+      b.type="button";b.dataset.comidaForma=x.nombre;b.setAttribute("aria-pressed",esta?"true":"false");
+      chips.append(b)
+    }
+    const m=f?Receta.motivo(f):"";
+    if(m){aviso.hidden=false;aviso.textContent=m+". Elegí otra forma si tenés con qué."}
+  }
+  bloque.hidden=!linea&&formas.length<2
+},
+// Ronda 8 (R-01 y R-02): los pasos en grupos (Preparación y Cocción cuando corresponde), cada uno con los chips de los ingredientes que nombra.
+gruposDePasos(lista,cantidades,personas){
+  const out=[];
+  for(const g of Receta.grupos(lista)){
+    if(g.titulo)out.push(ce("h4","ficha-subgrupo",g.titulo));
+    const ol=ce("ol","comida-pasos");
+    ol.start=g.desde;ol.style.counterReset="paso "+(g.desde-1);
+    g.pasos.forEach(texto=>{
+      const li=ce("li"),t=ce("span","paso-texto",texto);
+      li.append(t);
+      const idx=Receta.ingredientesDelPaso(texto,cantidades);
+      if(idx.length){
+        const fila=ce("div","paso-chips");
+        idx.forEach(i=>{const [n,q,u]=cantidades[i];fila.append(ce("span","paso-chip",n+" · "+IdeasHoja.textoCantidad(q*personas,u)))});
+        li.append(fila)
+      }
+      ol.append(li)
+    });
+    out.push(ol)
+  }
+  return out
+},
+elegirForma(nombre){
+  if(!comidaActual||comidaActual.origen!=="plato")return;
+  const it=MisPlatos.loadSaved().find(x=>x.id===comidaActual.id);
+  let idea=null;
+  try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
+  if(!idea||!Receta.elegir(idea,nombre))return;
+  Comidas.repintarFicha();
+  const b=document.querySelector("#comidaVariantes [aria-pressed=true]");
+  if(b)b.focus()
+},
 repintarFicha(){
   if(!comidaActual)return;
   if(comidaActual.origen==="plato"){
@@ -120,7 +179,7 @@ pasosDeComida(){
     if(!it)return [];
     let idea=null;
     try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
-    if(idea&&Array.isArray(idea.pasos)&&idea.pasos.length)return limpios(idea.pasos);
+    if(idea&&Array.isArray(idea.pasos)&&idea.pasos.length)return limpios(Receta.pasos(idea));
     const rid=recetaDeComida(it),r=rid&&loadRecipeDetails()[rid];
     return r?limpios(r.steps):[]
   }catch(e){
@@ -151,7 +210,7 @@ datosDeCocina(){
     titulo=mealName(it);
     let idea=null;
     try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
-    if(idea&&Array.isArray(idea.cantidades)&&idea.cantidades.length)ingredientes=idea.cantidades.map(([n,q,u])=>n+" · "+IdeasHoja.textoCantidad(q*personas,u));
+    if(idea&&Array.isArray(idea.cantidades)&&idea.cantidades.length)ingredientes=Receta.cantidades(idea).map(([n,q,u])=>n+" · "+IdeasHoja.textoCantidad(q*personas,u));
     else{
       const rid=recetaDeComida(it);
       ingredientes=rid?filas(loadRecipeDetails()[rid]):[];
@@ -351,9 +410,11 @@ function comidaTipoDeComida(type){
   [type]||"Comida"
 }
 function comidaDesdePlato(item){
+  let minutosIdea=0;
+  try{const idea=IdeasHoja.ideaDeComida(item);if(idea)minutosIdea=Receta.minutos(idea)||0}catch(e){}
   const c=item.cooked||0,componentes=[...new Set(Semana.extractIngredients(item).map(x=>String(x).trim()).filter(Boolean))];
   return {
-    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),minutos:0,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
+    tipo:"plato",origen:"plato",id:item.id,nombre:nombreCortoDeComida(item),minutos:minutosIdea,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):"",Receta.esCasero(Receta.ideaDe(item))?"Clásico de casa":""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
   }
 }
 // Una copia del plan (plato con recipeSourceId) cuya receta ya no está: se muestra como receta, con aviso.
@@ -398,12 +459,14 @@ function tarjetaComida(c){
   // Ronda 7 (R-01): en dos columnas, la tarjeta dice el nombre, los minutos, el costo por porción y el platito; el resto va debajo, chico.
   const datos=ce("span","comida-card__datos");
   if(c.minutos)datos.append(ce("span","comida-card__minutos",c.minutos+" min"));
-  const costo=typeof etiquetaCostoComida==="function"?etiquetaCostoComida(c):"";
+  // Ronda 8 (U-09): solo el importe ("≈ $1.929"); "por porción", "incluye estimados" y "faltan precios" están en la ficha.
+  const costo=typeof etiquetaCostoComida==="function"?String(etiquetaCostoComida(c)).replace(/\s+por porción.*$/,"").replace(/\s*·\s*incluye estimados.*$/,""):"";
   if(costo)datos.append(ce("span","comida-card__costo",(c.minutos?" · ":"")+costo));
   if(datos.childNodes.length)b.append(datos);
-  b.append(ce("span","comida-card__componentes",c.componentes.length?c.componentes.join(", "):"Sin ingredientes cargados"));
-  const etiq=c.etiquetas.filter(t=>!/^\d+ min$/.test(t));
-  if(etiq.length)b.append(ce("span","comida-card__etiquetas",etiq.join(" · ")));
+  // Ronda 8 (U-09): la tarjeta es el nombre corto, "20 min · ≈ $1.929" y el platito. "Comido N veces", "incluye estimados", "faltan precios" y el momento del día
+  // pasan a la ficha; acá solo quedan "Clásico de casa" y "En el plan" (lo que cambia cómo se usa la comida) y el aviso de una receta borrada.
+  const marca=c.etiquetas.filter(t=>t==="Clásico de casa"||t==="En el plan");
+  if(marca.length)b.append(ce("span","comida-card__etiquetas",marca.join(" · ")));
   if(c.aviso)b.append(ce("span","comida-card__aviso",c.aviso));
   b.append(Platito.el({componentes:c.componentes,state:c.state},44));
   b.setAttribute("aria-label",c.nombre+(c.tipo==="receta"?" (receta)":"")+". Ver detalle");
@@ -445,9 +508,14 @@ function pintarDetallePlato(it,conservarAviso){
   const c=comidaDesdePlato(it);
   let ideaCab=null,minutos=0;
   try{ideaCab=IdeasHoja.ideaDeComida(it)}catch(e){}
-  if(ideaCab&&ideaCab.minutos)minutos=ideaCab.minutos;
+  if(ideaCab&&Receta.minutos(ideaCab))minutos=Receta.minutos(ideaCab);
   else try{const rid=recetaDeComida(it),rr=rid&&loadRecipeDetails()[rid];if(rr&&rr.minutes)minutos=rr.minutes}catch(e){}
-  pintarCabeceraComida((it.fav?"★ ":"")+c.nombre,c.etiquetas.concat(it.recipeSourceId?["Copia de una receta"]:[]),conservarAviso,c,minutos);
+  // Ronda 8 (R-04): el título es el nombre corto de la idea (si la comida no se renombró) y el largo va debajo, en gris, solo si dice algo más.
+  let nombreFicha=c.nombre;
+  try{nombreFicha=IdeasHoja.nombreCorto(it)}catch(e){}
+  pintarCabeceraComida((it.fav?"★ ":"")+nombreFicha,c.etiquetas.concat(it.recipeSourceId?["Copia de una receta"]:[]),conservarAviso,c,minutos);
+  Comidas.pintarTextoLargo(ideaCab&&normalizeSearchText(mealName(it))===normalizeSearchText(ideaCab.text)?Receta.textoLargoSiAporta(ideaCab):"");
+  Comidas.pintarForma(ideaCab);
   const box=document.getElementById("comidaPlato"),ul=document.getElementById("comidaComponentes"),acts=document.getElementById("comidaPlatoAcciones");
   box.hidden=false;
   // Etapa 28: si la comida es una idea del catálogo, "Qué lleva" trae la cantidad para el hogar y debajo "Cómo se hace" con los pasos.
@@ -455,18 +523,22 @@ function pintarDetallePlato(it,conservarAviso){
   try{idea=IdeasHoja.ideaDeComida(it)}catch(e){}
   const personas=Comidas.porcionesDeFicha(),pasos=document.getElementById("comidaPasos");
   const conCantidades=!!(idea&&Array.isArray(idea.cantidades)&&idea.cantidades.length);
+  const cantidadesIdea=conCantidades?Receta.cantidades(idea):[];
   if(conCantidades){
-    ul.replaceChildren(...idea.cantidades.map(([n,q,u])=>{
+    ul.replaceChildren(...cantidadesIdea.map(([n,q,u])=>{
       const li=ce("li");li.append(Comidas.filaIngrediente(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n,IdeasHoja.textoCantidad(q*personas,u)," · ",n));return li
     }))
   }else ul.replaceChildren(...(c.componentes.length?c.componentes.map(n=>{
     const li=ce("li");li.append(Comidas.filaIngrediente(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n,"","",n));return li
   }):[ce("li",null,"Sin ingredientes cargados")]));
   Comidas.pintarContador(conCantidades?personas:null);
+  // Ronda 8 (R-03): la nutrición por porción, solo si todos los ingredientes tienen datos.
+  const nut=document.getElementById("comidaNutricion"),textoNut=conCantidades?Receta.lineaNutricion(cantidadesIdea):"";
+  if(nut){nut.hidden=!textoNut;nut.textContent=textoNut}
   if(pasos){
     const lista=Comidas.pasosDeComida(),hay=lista.length>0;
     pasos.hidden=!hay;
-    document.getElementById("comidaPasosLista").replaceChildren(...(hay?lista.map(p=>ce("li",null,p)):[]));
+    document.getElementById("comidaPasosLista").replaceChildren(...(hay?Comidas.gruposDePasos(lista,conCantidades?cantidadesIdea:[],personas):[]));
     document.getElementById("comidaPasosTitulo").textContent="Cómo se hace"
   }
   // v19.4 (R5-C-03): "Editar receta" si la comida tiene receta; si no, "Añadir receta". Desde la Ronda 7 (R-02) esas acciones están en ⋯
@@ -552,7 +624,7 @@ document.addEventListener("click",e=>{
     const d=b.dataset;
     if(d.comidaId&&b.classList.contains("comida-card"))return Comidas.abrirComida(d.comidaOrigen,d.comidaId);
     if(d.comidaRecetaDe)return editarRecetaDeComida(d.comidaRecetaDe);
-    if(d.comidasVista==="ideas")return abrirIdeas(false);
+    if(d.comidasVista==="ideas")return Explorar.abrir();
     if(d.comidasVista==="mias")return openTab("miscomidas");
     if(d.comidaNueva!==undefined)return Comidas.abrirNuevaComida();
     if(d.conLoQueTengo!==undefined)return abrirIdeas(true);
@@ -564,6 +636,7 @@ document.addEventListener("click",e=>{
     }
     if(d.comidaCocinar!==undefined)return ModoCocina.abrir();
     if(d.comidaPorciones!==undefined)return Comidas.cambiarPorciones(Number(d.comidaPorciones));
+    if(d.comidaForma!==undefined)return Comidas.elegirForma(d.comidaForma);
     if(d.comidaLoComi!==undefined&&!d.cookSaved){
       if(comidaActual&&comidaActual.origen==="receta")document.getElementById("recipeReadCookNow").click();
       return

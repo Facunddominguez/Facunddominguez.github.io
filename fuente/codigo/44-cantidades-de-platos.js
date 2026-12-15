@@ -154,7 +154,7 @@ function cantidadesDePlatoArmado(item){
   // Etapa 28: una comida que es una idea del catálogo usa las cantidades de la idea (por persona) en vez del cálculo por porciones.
   try{
     const idea=IdeasHoja.ideaDeComida(item);
-    if(idea&&Array.isArray(idea.cantidades))return idea.cantidades.map(([name,q,unit])=>({name,q,unit}))
+    if(idea&&Array.isArray(idea.cantidades))return Receta.cantidades(idea).map(([name,q,unit])=>({name,q,unit}))
   }catch(e){
   }
   const out=[],sumar=(nombre,q,unit)=>{

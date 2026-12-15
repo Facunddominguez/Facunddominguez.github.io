@@ -18,7 +18,11 @@
   T.ok("G1a Mis comidas separa platos y recetas, sin repetir la copia del plan", plateCards.length === 1 && recipeCards.length === 1 && recipeCards[0].dataset.recipeId === "recipe_test0001" && !!box && box.querySelectorAll(".summary__line").length === 1 && box.getClientRects().length === 0);
   T.ok("G1b el resumen cuenta las comidas (1 plato y 1 receta, por sus tarjetas)", document.getElementById("savedHint").textContent === "Tenés 2 comidas guardadas." && plateCards.length + recipeCards.length === 2, document.getElementById("savedHint").textContent);
   const card = recipeCards[0];
-  T.ok("G2 la tarjeta de receta muestra nombre e ingredientes", card.querySelector(".comida-card__nombre").textContent === "Papas al horno" && card.querySelector(".comida-card__componentes").textContent === "Papa, Romero" && /Receta/.test(card.querySelector(".comida-card__etiquetas").textContent));
+  // Ronda 8 (U-09): la tarjeta muestra el nombre; los ingredientes pasaron a la ficha (se abre con un toque).
+  const nombreTarjeta = card.querySelector(".comida-card__nombre").textContent === "Papas al horno" && !card.querySelector(".comida-card__componentes");
+  card.click(); await wait(60);
+  const ingFicha = document.getElementById("recipeReadIngredients").textContent;
+  T.ok("G2 la tarjeta de receta muestra el nombre y su ficha, los ingredientes", nombreTarjeta && /Papa/.test(ingFicha) && /Romero/.test(ingFicha), ingFicha);
   go("ingredientes"); recipeDetailsEditing = "recipe_test0001"; renderRecipeDetails(); document.getElementById("recipeDetailsTitle").value = "Papas rústicas"; document.getElementById("recipeDetailsSave").click(); await wait(20);
   // v15.1: la Semana muestra un día a la vez; el plan de la prueba está en el lunes.
   planDiaElegido = "lunes"; go("plan"); await wait(40);

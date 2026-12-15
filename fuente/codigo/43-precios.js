@@ -258,6 +258,13 @@ function precioAuto(nombre){
   const it=Precios.itemDe(nombre,d);
   if(!it)return null;
   const r=regionPrecios();
+  // Ronda 8 (Q-02): con un súper elegido en el armado y un precio de esa cadena en tu región, se usa ese (después de Mi precio, que gana siempre).
+  // (Las frutas y verduras que comprás en la verdulería no pasan por el súper.)
+  const cad=typeof Perfil!=="undefined"?Perfil.cadena():null,enVerduleria=(it.k==="frutas"||it.k==="verduras")&&dondeCompro()==="verduleria";
+  if(cad&&cad!=="otro"&&!enVerduleria){
+    const x=d.meta.cadenas&&d.meta.cadenas[it.n]&&d.meta.cadenas[it.n][cad]&&d.meta.cadenas[it.n][cad][r];
+    if(Array.isArray(x)&&x[0]>0&&Number.isFinite(x[0]))return {it,precio:x[0],region:r,fuente:"cadena",cadena:cad,rango:null,aprox:false}
+  }
   // Etapa 30: con "Verdulería" (por defecto), las frutas y verduras con precio de INDEC (de tu región o, si falta, de GBA) usan INDEC antes que SEPA (el supermercado es más caro).
   const verduleria=(it.k==="frutas"||it.k==="verduras")&&dondeCompro()==="verduleria";
   for(const [f,reg] of (verduleria?[["indec",r],["indec","GBA"],["sepa",r],["sepa","GBA"]]:[["sepa",r],["indec",r],["sepa","GBA"],["indec","GBA"]])){
@@ -345,7 +352,7 @@ function precioDe(nombre,q,unit){
   },nombre,q,unit);
   if(base===null)return null;
   return {
-    costo:base*p.precio,propio:false,fuente:fuentePrecios(p.region,p.fuente),origen:p.fuente,aprox:p.aprox,region:p.region,rangoCosto:p.rango?[base*p.rango[0],base*p.rango[1]]:null
+    costo:base*p.precio,propio:false,fuente:p.fuente==="cadena"?"precio en "+Perfil.nombreCadena(p.cadena)+" · "+p.region+" · "+fechaCortaPrecios((datosSepaPrecios(preciosDataset())||{}).fecha):fuentePrecios(p.region,p.fuente),origen:p.fuente,aprox:p.aprox,region:p.region,rangoCosto:p.rango?[base*p.rango[0],base*p.rango[1]]:null
   }
 }
 // Rango de precios de un ingrediente por unidad (para Comparar alternativas): lo más barato y lo típico (mediana) de Mi
@@ -578,6 +585,33 @@ function costoDelDiaPlan(diaDado){
   }
   return costo
 }
+// Ronda 8 (U-07): si el total de la Lista y el de la Semana no coinciden, cada pantalla lo explica en una línea con el motivo real.
+// `donde` es "lista" o "semana". La Lista suma lo que falta comprar (descuenta lo que tenés en la Despensa y lo ya comprado); la Semana, lo que usan las comidas del plan.
+function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
+  if(!(totalLista>0)||!(totalSemana>0))return "";
+  const dif=totalSemana-totalLista;
+  if(Math.abs(dif)<=Math.max(100,totalSemana*0.02))return "";
+  const n=(k,u,p)=>k+" "+(k===1?u:p),tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,razones=[];
+  if(dif>0){
+    if(tenes)razones.push("ya tenés en casa "+n(tenes,"producto","productos"));
+    if(comprados)razones.push("ya compraste "+n(comprados,"producto","productos"));
+    if(!razones.length)razones.push("la Lista solo suma lo que todavía falta comprar")
+  }else{
+    // El motivo sale de los datos: productos que se compran en paquete entero (cuestan más que lo que usa la semana) y productos que solo están en la Lista.
+    let enteros=0,soloLista=0;
+    for(const x of items){
+      if(x.group!=="pendiente")continue;
+      const l=costoDeProducto(x,"lista").costo,s=costoDeProducto(x,"semana").costo;
+      if(l>0&&!(s>0))soloLista++;
+      else if(l>s*1.001+1)enteros++
+    }
+    if(enteros)razones.push("se compran paquetes enteros ("+n(enteros,"producto rinde","productos rinden")+" más de lo que usa la semana)");
+    if(soloLista)razones.push("la Lista suma "+n(soloLista,"producto","productos")+" que no usan las comidas del plan");
+    if(!razones.length)razones.push("la Lista y la Semana redondean distinto los paquetes")
+  }
+  const motivo=razones.join(" y ");
+  return donde==="lista"?"Semana "+formatoPesos(totalSemana)+" y Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
+}
 // ≈ costo de una comida del plan para todo el hogar, o "" si no hay precios o cantidades. Con estimados lo dice.
 function costoDeLaComida(item,porciones,dia,slot){
   if(!preciosActivos()||!preciosDataset()||!item)return "";
@@ -622,6 +656,18 @@ function pintarCostoDia(){
     barra.textContent=txt;
     barra.classList.toggle("is-pasa",pasa);
     barra.hidden=!txt
+  }
+  // Ronda 8 (U-07): si el total de la Lista no coincide con el de la Semana, una línea dice por qué.
+  {
+    const dif=document.getElementById("planDiferencia");
+    let t="";
+    try{
+      if(dif&&u&&!Semana.viendoProxima()){
+        const items=shoppingDisplayItems("esta"),pr=preciosDeLaLista(items);
+        if(pr)t=explicarDiferenciaTotales("semana",pr.total,u.semana,items)
+      }
+    }catch(e){}
+    if(dif){dif.textContent=t;dif.hidden=!t}
   }
   p.textContent=t;
   p.hidden=!t;
@@ -1159,7 +1205,7 @@ function preciosDeLaLista(items,modo){
       if(c.tipo==="estimado"){
         estimados++;
         total+=c.costo;
-        porClave.set(x.key,"sin precio · estimado "+formatoPesos(c.costo));
+        porClave.set(x.key,"estimado "+formatoPesos(c.costo));
         porDetalle.set(x.key,"Estimado con el precio típico de su categoría. Tocá el nombre para poner tu precio.")
       }else{
         sinEstimar++;
@@ -1206,6 +1252,18 @@ function pintarPreciosCompras(p){
   if(f){
     f.textContent=p&&p.conPrecio>0?[fuentePrecios(undefined,"sepa").replace(" · mediana",""),antiguedadPrecios()].filter(Boolean).join(" · "):"";
     f.hidden=!f.textContent
+  }
+  // Ronda 8 (Q-02): con un súper elegido y sin precios suyos en tu región, la Lista lo dice una sola vez.
+  const sc=document.getElementById("comprasSinCadena");
+  if(sc){
+    const cad=typeof Perfil!=="undefined"?Perfil.cadena():null,d=preciosDataset();
+    let hay=true;
+    if(cad&&cad!=="otro"&&d){
+      const r=regionPrecios(),todas=d.meta.cadenas||{};
+      hay=Object.values(todas).some(x=>x&&x[cad]&&Array.isArray(x[cad][r]))
+    }
+    sc.textContent=preciosActivos()&&cad&&cad!=="otro"&&!hay?"Todavía no hay precios de "+Perfil.nombreCadena(cad)+": usamos el promedio de tu zona.":"";
+    sc.hidden=!sc.textContent
   }
   const v=document.getElementById("comprasPreciosViejos");
   if(v){
@@ -1291,7 +1349,11 @@ function atribucionPrecios(){
     v.id="comprasPreciosViejos";
     v.setAttribute("role","status");
     v.hidden=true;
-    lista.after(f,v,a)
+    const sc=ce("p","screen__hint");
+    sc.id="comprasSinCadena";
+    sc.setAttribute("role","status");
+    sc.hidden=true;
+    lista.after(f,v,sc,a)
   }
   document.addEventListener("click",e=>{
     if(e.target.closest&&e.target.closest("[data-precios-aviso]"))go("preferencias")

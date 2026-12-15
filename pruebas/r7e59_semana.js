@@ -30,10 +30,12 @@
     await armada({ ...normal(), ...PRES(30000) });
     const pasa = $("planPresupuesto");
     ok("R7-S-02 si se pasa dice 'Te pasás $X' en rojo oscuro (#9F1D1D)", /Te pasás \$[\d.]+$/.test(norm(pasa.textContent)) && H.css(pasa, "color") === H.rgb("#9F1D1D") && pasa.classList.contains("is-pasa"), norm(pasa.textContent));
-    const obj = $("planObjetivos");
-    ok("R7-S-02 los objetivos de la semana van en una línea debajo ('Verduras 14/10 ✓ · Legumbres …') y 'Completar N precios' queda en esa línea como enlace", visible(obj) && /Verduras \d+\/\d+/.test(norm(obj.textContent)) && !!obj.querySelector("[data-completar-precios]") && /^Completar \d+ precios?$/.test(norm(obj.querySelector("[data-completar-precios]").textContent)) && barra.getBoundingClientRect().bottom <= obj.getBoundingClientRect().top + 1, norm(obj.textContent));
-    const enlace = obj.querySelector("[data-completar-precios]");
-    ok("R7-S-02 el enlace Completar precios mide 44 px de alto y abre la pantalla de siempre", enlace.getBoundingClientRect().height >= 43.5, String(enlace.getBoundingClientRect().height));
+    // Ronda 8 (U-02): los objetivos y "Completar N precios" salieron de la vista principal: están en la hoja que abren las dos líneas del resumen.
+    $("planEquilibrio").click(); await espera(400);
+    const hojaS = doc().querySelector(".hoja"), obj = hojaS, enlace = hojaS && hojaS.querySelector("[data-completar-precios]");
+    ok("R7-S-02 los objetivos de la semana ('Verduras 14/10 ✓ · Legumbres …') y 'Completar N precios' como enlace están en la hoja del resumen (Ronda 8, U-02: antes iban en una línea debajo de la barra)", visible(obj) && /Verduras \d+\/\d+/.test(norm(obj.textContent)) && !!enlace && /^Completar \d+ precios?$/.test(norm(enlace.textContent)) && barra.getBoundingClientRect().bottom <= $("planEquilibrio").getBoundingClientRect().top + 1 && !visible($("planObjetivos")), norm(obj ? obj.textContent : ""));
+    ok("R7-S-02 el enlace Completar precios mide 44 px de alto y abre la pantalla de siempre", !!enlace && enlace.getBoundingClientRect().height >= 43.5, String(enlace ? enlace.getBoundingClientRect().height : 0));
+    ev("hoja.cerrar()"); await espera(250);
     const sinPres = normal(); delete sinPres.miPlatoFacil_shoppingBudget_v1;
     await armada(sinPres);
     ok("R7-S-02 sin presupuesto la barra muestra solo el total ('≈ $X esta semana')", /^≈ \$[\d.]+ esta semana$/.test(norm($("planPresupuesto").textContent)), norm($("planPresupuesto").textContent));
@@ -45,7 +47,7 @@
     ok("R7-S-03 el día va en un círculo y hoy va destacado en tomate", filas.every(f => f.querySelector(".semana-fila__dia") && Math.round(f.querySelector(".semana-fila__dia").getBoundingClientRect().width) === 44) && H.css(circ, "background-color") === H.rgb("#C8442B") && filas.filter(f => f.classList.contains("es-hoy")).length === 1 && /^L ?26$/.test(norm(circ.textContent)), norm(circ.textContent));
     const f0 = filas[0], alm = f0.querySelector(".semana-fila__almuerzo"), cen = f0.querySelector(".semana-fila__cena");
     ok("R7-S-03 cada fila dice el almuerzo (en negrita) y la cena debajo, con el nombre de la comida", !!alm && !!cen && Number(H.css(alm, "font-weight")) >= 700 && alm.getBoundingClientRect().bottom <= cen.getBoundingClientRect().top + 2 && alm.textContent.trim().length > 3 && cen.textContent.trim().length > 3, norm(f0.textContent));
-    ok("R7-S-03 los puntos de color de los grupos de la semana: cada día muestra de 1 a 4 puntos con los colores de verdura, proteína, almidón o fruta", filas.every(f => { const d = [...f.querySelectorAll(".semana-fila__puntos .punto-g")]; return d.length >= 1 && d.length <= 4 }) && [...f0.querySelectorAll(".punto-g")].every(d => [H.rgb("#4F7A3A"), H.rgb("#B5523B"), H.rgb("#C99A2E"), H.rgb("#E07A2E")].includes(H.css(d, "background-color"))), f0.querySelectorAll(".punto-g").length + " puntos");
+    ok("R7-S-03 (Ronda 8, U-01) los puntos de colores se reemplazan por el platito chico del día, con su texto para lectores de pantalla ('El plato lleva: …')", filas.every(f => { const p = f.querySelector(".semana-fila__puntos svg.platito"); return !!p && /^El plato lleva: /.test(p.getAttribute("aria-label")) && p.getAttribute("role") === "img" }) && !f0.querySelector(".punto-g"), (f0.querySelector(".semana-fila__puntos svg") || { getAttribute: () => "sin platito" }).getAttribute("aria-label"));
     // Afuera y Sobra visibles
     await abrir(normal()); ev('Semana.clearSlot("viernes", "cena"); SemanaAjustes.cambiar(a => { a.afuera["viernes|cena"] = { gasto: 12500 } }, Semana.semanaActual())');
     ev('ArmameSemana.correr("todo")'); await espera(900);
