@@ -502,6 +502,7 @@
     {"id":"R8-76-lista","etapa":76,"hecho":"docs/ronda-8-lista.md: los ítems de la etapa 76 están en ✅ con su prueba y su captura del después.","tipo":"comando","comando":"node herramientas/controlar-lista-r8.mjs 76"},
     {"id":"R8-77-lista","etapa":77,"hecho":"docs/ronda-8-lista.md: los ítems de la etapa 77 están en ✅ con su prueba y su captura del después.","tipo":"comando","comando":"node herramientas/controlar-lista-r8.mjs 77"},
     {"id":"R8-78-lista","etapa":78,"hecho":"docs/ronda-8-lista.md: los ítems de la etapa 78 están en ✅ con su prueba y su captura del después.","tipo":"comando","comando":"node herramientas/controlar-lista-r8.mjs 78"},
+    {"id":"R8-FIN","etapa":79,"hecho":"Ronda 8 · cierre: el armado de punta a punta como usuario nuevo con las respuestas marcadas (16 pantallas, 32 toques o menos, sin escribir, \"Tu semana está lista\" con el total y la lista) y con todo distinto (2 adultos y 2 chicos, solo almuerzo y cena, de lunes a viernes, sin horno, vegetariano, alergia al maní, \"Comida de casa\" y un presupuesto bajo), más lo que la Etapa 76 dejó para el cierre (buscador por comienzo de palabra, foco de la hoja de filtros, pila de Explorar y aviso de Ver receta).","tipo":"prueba","prueba":"R8-FIN"},
     {"id":"R8-79-lista","etapa":79,"hecho":"docs/ronda-8-lista.md: los ítems de la etapa 79 están en ✅ con su prueba y su captura del después; los 62 están en ✅ o en ⚠️ con motivo.","tipo":"comando","comando":"node herramientas/controlar-lista-r8.mjs 79"}
   ]
 }

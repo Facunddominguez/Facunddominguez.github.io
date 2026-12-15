@@ -27,7 +27,8 @@ indice(){
 buscar(consulta){
   const t=Explorar.palabras(consulta);
   // Plural en "-es" ("limones", "panes"): si "limone" no está, se prueba sin la "e".
-  const esta=(f,x)=>f.texto.includes(x)||(x.length>3&&x.endsWith("e")&&f.texto.includes(x.slice(0,-1)));
+  // Ronda 8 (Etapa 79): se coincide por comienzo de palabra ("sal" encuentra "sal" y "salsa", pero no "ensalada"); el texto del índice lleva un espacio antes de cada palabra.
+  const esta=(f,x)=>f.texto.includes(" "+x)||(x.length>3&&x.endsWith("e")&&f.texto.includes(" "+x.slice(0,-1)));
   return Explorar.indice().filter(f=>t.every(x=>esta(f,x))).map(f=>f.idea)
 },
 // ---- filtros ----
@@ -92,7 +93,10 @@ tarjeta(idea){
 // ---- la pantalla ----
 abrir(){
   if(activeTab!=="miscomidas")openTab("miscomidas");
-  if(stack.at(-1)!=="explorar")go("explorar");
+  // Ronda 8 (Etapa 79): desde "Búsqueda avanzada" se vuelve a la Explorar que ya está en la pila, sin apilar otra.
+  const i=stack.lastIndexOf("explorar");
+  if(i>=0&&stack.at(-1)!=="explorar"){stack.length=i+1;go("explorar")}
+  else if(stack.at(-1)!=="explorar")go("explorar");
   Explorar.pintar()
 },
 pintar(){
@@ -193,6 +197,8 @@ abrirFiltros(){
   const caja=ce("div","explorar-filtros");
   const pintarCaja=()=>{
     const f=Explorar.filtros,n=Explorar.activos();
+    // Ronda 8 (Etapa 79): al repintar la hoja el foco vuelve al mismo chip (si no, el teclado y el lector de pantalla lo pierden).
+    const antes=document.activeElement&&caja.contains(document.activeElement)?(document.activeElement.dataset.explorarFiltro||document.activeElement.dataset.savedKind||(document.activeElement.dataset.explorarBorrar!==undefined?"borrar":"")):"";
     caja.replaceChildren();
     if(document.getElementById("misplatos")&&document.getElementById("misplatos").classList.contains("is-active")){
       const gk=ce("div","ideas-filtro");gk.setAttribute("role","group");gk.setAttribute("aria-label","Qué mostrar");gk.append(ce("span","ideas-filtro__titulo","Qué mostrar"));
@@ -215,6 +221,10 @@ abrirFiltros(){
     const b=ce("button","filter-chip"+(f.tengo?" is-selected":""),"Con lo que tengo");b.type="button";b.dataset.explorarFiltro="tengo:1";b.setAttribute("aria-pressed",f.tengo?"true":"false");
     const fl=ce("div","filter-row");fl.append(b);g.append(ce("span","ideas-filtro__titulo","Despensa"),fl);caja.append(g);
     if(n){const bb=ce("button","button button--text","Borrar filtros");bb.type="button";bb.dataset.explorarBorrar="";caja.append(bb)}
+    if(antes){
+      const vuelve=[...caja.querySelectorAll("button")].find(b=>(b.dataset.explorarFiltro||b.dataset.savedKind||(b.dataset.explorarBorrar!==undefined?"borrar":""))===antes)||caja.querySelector("button");
+      if(vuelve)vuelve.focus()
+    }
   };
   Explorar._repintarFiltros=pintarCaja;
   pintarCaja();
@@ -241,7 +251,7 @@ abrirIdea(idea){
   if(idea.estilo==="casero")datos.push("Clásico de casa");
   const nombres=[...new Set(idea.cantidades.map(c=>c[0]).filter(n=>!esBasicoDeAlacena(n)))];
   const cuerpo=ce("div","explorar-hoja");
-  cuerpo.append(ce("p","screen__hint",datos.join(" · ")+(motivo?" · "+motivo:"")),ce("p",null,"Lleva: "+nombres.slice(0,8).map((x,i)=>i?x.toLowerCase():x).join(", ")+"."));
+  cuerpo.append(ce("p","screen__hint",datos.join(" · ")+(motivo?" · "+motivo:"")),ce("p",null,"Lleva: "+nombres.slice(0,8).map((x,i)=>i?x.toLowerCase():x).join(", ")+"."),ce("p","screen__hint","Ver receta la guarda en Mis comidas."));
   hoja.abrir({titulo:idea.corto||idea.text,contenido:[cuerpo],botones:[
     ["Agregar a la semana","button--primary",()=>Explorar.abrirDias(idea)],
     ["Ver receta","button--secondary",()=>Explorar.verReceta(idea)]
