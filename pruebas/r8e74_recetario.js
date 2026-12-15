@@ -2,12 +2,13 @@
 // Miran lo que lleva la app (el recetario incrustado) y la pantalla. El recetario viejo está en pruebas/fixtures/ideas-v21.7.1.json.
 (async () => {
   const H = R8H(), { ok, espera } = H;
+  const abrirReal = (iso, datos) => H.abrirEn(iso, datos, { recetario: true }); // el recetario de hoy (las pruebas viejas usan el congelado de la v21.7.1)
   const ev = x => H.ev(x), doc = () => H.doc(), q = H.q, qa = H.qa, $ = id => doc().getElementById(id);
   const norm = H.norm, J = k => JSON.parse(localStorage.getItem(k) || "null"), visible = H.visible;
   const PERFIL = "miPlatoFacil_perfil_v1";
   const viejo = (await (await fetch("/tests/fixtures/ideas-v21.7.1.json", { cache: "no-store" })).json()).ideas;
   try {
-  await H.abrirEn("2026-11-23", { ...H.MARCA });
+  await abrirReal("2026-11-23", { ...H.MARCA });
   const hoy = JSON.parse(ev("JSON.stringify(IDEAS_DATOS.ideas)"));
   // ---- B-01 (en la app): el mismo formato que valida la construcción ----
   const sinNombrar = ev("JSON.stringify(IDEAS_DATOS.ideas.filter(i => Receta.sinNombrar(i.cantidades, i.pasos).length).map(i => i.text))");
@@ -56,7 +57,7 @@
       return !!c0 && c0[1] === true && !!c1 && c1[1] === false && f0 && !f1;
     })());
   // ---- B-04: ¿Qué tipo de comida? ----
-  await H.abrirEn("2026-11-23", {});
+  await abrirReal("2026-11-23", {});
   const orden = ev("JSON.stringify(ArmadoInicial.activas())");
   const ia = JSON.parse(orden).indexOf("dieta"), ie = JSON.parse(orden).indexOf("estilo");
   ok("R8-B-04 el armado tiene '¿Qué tipo de comida?' justo después de '¿Cómo comés?'", ie === ia + 1 && ie > 0, orden);
@@ -69,7 +70,7 @@
   await H.toque(tarjetas[2], 150);
   await H.completarArmado();
   ok("R8-B-04 la elección se guarda en perfil_v1.estilo (casera)", (J(PERFIL) || {}).estilo === "casera", localStorage.getItem(PERFIL));
-  await H.abrirEn("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo: "casera" }) });
+  await abrirReal("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo: "casera" }) });
   ev('openTab("mas")'); await espera(200); await H.toque(q("#sectionSettings [data-open-mi-perfil]"), 300);
   const sec = q('#miPerfilSecciones [data-seccion="estilo"]');
   ok("R8-B-04 Mi perfil muestra la sección 'Tipo de comida' con lo elegido", !!sec && /Comida de casa/.test(norm(sec.textContent)));
@@ -77,12 +78,12 @@
   await H.toque(q('#miPerfilSecciones [data-opcion="estilo:equilibrada"]'), 150);
   await H.toque(q('#miPerfilSecciones [data-perfil-guardar]'), 300);
   ok("R8-B-04 se cambia en Mi perfil (Guardar escribe perfil_v1.estilo)", (J(PERFIL) || {}).estilo === "equilibrada");
-  await H.abrirEn("2026-11-23", { ...H.MARCA });
+  await abrirReal("2026-11-23", { ...H.MARCA });
   ok("R8-B-04 sin perfil_v1 el estilo vale 'equilibrada'", ev("Perfil.estilo()") === "equilibrada");
   // ---- B-05: Armame y Sugerime respetan el estilo ----
   const marcarCaseros = n => ev(`(() => { const pl = data.menuCatalog.filter(i => ideaIngredientes(i).length); pl.forEach((i, k) => { i.estilo = k >= ${n} ? "casero" : "equilibrado" }); return pl.length })()`);
   const armar = async estilo => {
-    await H.abrirEn("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo }) });
+    await abrirReal("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo }) });
     marcarCaseros(20);
     ev('openTab("semana")'); await espera(200); await ev('ArmameSemana.correr("todo")'); await espera(600);
     const plan = JSON.parse(ev("JSON.stringify(loadPlan())")), saved = JSON.parse(ev("JSON.stringify(MisPlatos.loadSaved())"));
@@ -98,11 +99,11 @@
   const cgC = cg.filter(f => f.casero);
   ok("R8-B-05 con 'con gustos' propone 2 como máximo, de preferencia en cenas de viernes a domingo", cg.length >= 20 && cgC.length >= 1 && cgC.length <= 2 && cgC.every(f => f.s === "cena" && ["viernes", "sabado", "domingo"].includes(f.d)), JSON.stringify(cgC));
   ok("R8-B-05 el resumen de la Semana dice cuántos clásicos de casa hay ('2 clásicos de casa')", /\b2 clásicos de casa\b/.test(objetivos) || /\b1 clásico de casa\b/.test(objetivos), objetivos);
-  const caC = ca.filter(f => f.casero && ["almuerzo", "cena"].includes(f.s)), caPlato = ca.filter(f => ["almuerzo", "cena"].includes(f.s));
+  const caC = ca.filter(f => f.casero && ["almuerzo", "cena"].includes(f.s)), caPlato = ca.filter(f => ["almuerzo", "cena"].includes(f.s)), caTodos = ca.filter(f => f.casero).length;
   ok("R8-B-05 con 'comida de casa' no hay tope, pero al menos la mitad de los almuerzos y cenas son equilibrados", caC.length > 2 && caC.length <= Math.floor(caPlato.length / 2) && caPlato.length - caC.length >= caPlato.length / 2, `${caC.length} de ${caPlato.length}`);
-  ok("R8-B-05 el resumen de la Semana cuenta los clásicos de la comida de casa", new RegExp(caC.length + " clásicos de casa").test(objetivosCasera), objetivosCasera);
+  ok("R8-B-05 el resumen de la Semana cuenta los clásicos de la comida de casa", new RegExp(caTodos + " clásicos de casa").test(objetivosCasera), objetivosCasera);
   // Sugerime y el selector
-  await H.abrirEn("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo: "equilibrada" }) });
+  await abrirReal("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo: "equilibrada" }) });
   marcarCaseros(20);
   const sug = e => { localStorage.setItem(PERFIL, JSON.stringify({ v: 1, estilo: e })); return JSON.parse(ev(`JSON.stringify(["almuerzo","cena"].flatMap(s => sugerenciasPara(s, "Día libre").filter(x => x.tipo === "idea").map(x => Receta.esCasero(x.idea))))`)) };
   ok("R8-B-05 Sugerime con 'equilibrada' no propone clásicos; con 'comida de casa' sí", !sug("equilibrada").some(Boolean) && sug("casera").some(Boolean));
@@ -114,7 +115,7 @@
       const dos = ev("Receta.caserosEnLaSemana()");
       return dos === 2 && !sug("con-gustos").some(Boolean);
     })());
-  await H.abrirEn("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo: "equilibrada" }) });
+  await abrirReal("2026-11-23", { ...H.MARCA, [PERFIL]: JSON.stringify({ v: 1, estilo: "equilibrada" }) });
   marcarCaseros(20);
   ev('openTab("semana"); abrirSelector("miercoles", "cena")'); await espera(700);
   const casero = ev('data.menuCatalog.filter(i => i.estilo === "casero")[5].text');

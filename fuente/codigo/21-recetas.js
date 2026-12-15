@@ -396,7 +396,7 @@ function recipePantryScore(entry,own,amounts,pantry,stock){
 }
 // Una idea del catálogo cuenta como disponible lo que tenés marcado en la despensa o con cantidad suficiente en las existencias.
 function ideaPantryScore(entry,pantry,stock){
-  const filas=((entry.item&&entry.item.cantidades)||[]).filter(f=>Array.isArray(f)&&f[0]);
+  const filas=((entry.item&&entry.item.cantidades)||[]).filter(f=>Array.isArray(f)&&f[0]&&!esBasicoDeAlacena(f[0]));
   if(!filas.length)return {known:false,have:0,total:0,complete:false,missing:[],unknown:[]};
   let have=0;
   const faltan=[];

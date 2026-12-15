@@ -62,7 +62,9 @@
 
   // E20-frase: "Semana ≈ $X · hoy ≈ $Y" y "Con precio: N de M productos · Completar K precios"; faltan cuenta productos distintos.
   ev('openTab("semana")'); await espera(500);
-  const estado = texto("planPreciosEstado"), boton = doc().querySelector("#planObjetivos [data-completar-precios]"); // Ronda 7 (S-02): el enlace visible está en la línea de los objetivos
+  const estado = texto("planPreciosEstado"); // Ronda 8 (U-02): el enlace está en la hoja que abre el resumen de la Semana
+  doc().getElementById("planEquilibrio").click(); await espera(400);
+  const boton = doc().querySelector(".hoja [data-completar-precios]");
   const m = /Con precio: (\d+) de (\d+) productos/.exec(estado);
   const distintos = ev(`new Set(shoppingDisplayItems().map(x => x.key)).size`), apariciones = ev(`Semana.planEntriesFlat().reduce((n, e) => n + 1, 0)`);
   const faltanDistintos = prods.filter(p => p.tipo !== "real").length;

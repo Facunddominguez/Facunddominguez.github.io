@@ -627,7 +627,7 @@ ArmadoInicial.ingredientesFrecuentes=function(){
   const cuenta=new Map();
   for(const idea of data.menuCatalog.concat(data.desayunoCatalog||[]))for(const c of Array.isArray(idea.cantidades)?idea.cantidades:[]){
     const nombre=String(c[0]||"").trim(),k=normalizeSearchText(nombre);
-    if(!k||/^(sal|agua|pimienta|aceite)$/.test(k))continue;
+    if(!k||/^(sal|agua|pimienta|aceite)$/.test(k)||esBasicoDeAlacena(nombre))continue;
     const e=cuenta.get(k)||{nombre,n:0};
     e.n++;
     cuenta.set(k,e)

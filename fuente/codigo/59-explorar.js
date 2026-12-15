@@ -26,7 +26,9 @@ indice(){
 },
 buscar(consulta){
   const t=Explorar.palabras(consulta);
-  return Explorar.indice().filter(f=>t.every(x=>f.texto.includes(x))).map(f=>f.idea)
+  // Plural en "-es" ("limones", "panes"): si "limone" no está, se prueba sin la "e".
+  const esta=(f,x)=>f.texto.includes(x)||(x.length>3&&x.endsWith("e")&&f.texto.includes(x.slice(0,-1)));
+  return Explorar.indice().filter(f=>t.every(x=>esta(f,x))).map(f=>f.idea)
 },
 // ---- filtros ----
 activos(){
@@ -108,7 +110,7 @@ pintar(){
     // Lo que se puede hacer primero; lo apagado, al final.
     const ok=r.filter(i=>!Explorar.motivo(i)),mal=r.filter(i=>Explorar.motivo(i));
     r=ok.concat(mal);
-    cuenta.textContent=r.length===1?"1 receta":r.length+" recetas";
+    cuenta.textContent=r.length===1?"1 receta":r.length>60?"Mostrando 60 de "+r.length+" recetas: escribí o filtrá para acotar":r.length+" recetas";
     res.replaceChildren(...r.slice(0,60).map(Explorar.tarjeta));
     vacio.hidden=r.length>0
   }else{
@@ -247,19 +249,22 @@ abrirIdea(idea){
 },
 abrirDias(idea){
   const pool=idea.desayuno?"desayuno":"plato",slots=SLOTS.filter(s=>slotPool(s[0])===pool),caja=ce("div","explorar-dias");
+  let sinPlan=0;
   for(const [d,dn] of DAYS){
-    const fila=ce("div","explorar-dia"),libres=slots.filter(([s])=>Perfil.planifica(d,s));
-    if(!libres.length)continue;
+    const fila=ce("div","explorar-dia");
     fila.append(ce("span","explorar-dia__nombre",dn));
-    for(const [s,sn] of libres){
-      const b=ce("button","filter-chip",sn.replace(/^\S+\s/,""));b.type="button";b.dataset.explorarAgregar=d+"|"+s;b.setAttribute("aria-label",dn+", "+sn.replace(/^\S+\s/,""));
+    for(const [s,sn] of slots){
+      const plan=Perfil.planifica(d,s),nombre=sn.replace(/^\S+\s/,"");
+      const b=ce("button","filter-chip"+(plan?"":" is-sinplan"),nombre);b.type="button";b.dataset.explorarAgregar=d+"|"+s;b.setAttribute("aria-label",dn+", "+nombre+(plan?"":", sin planificar"));
+      if(!plan)sinPlan++;
       fila.append(b)
     }
     caja.append(fila)
   }
-  if(!caja.childNodes.length)caja.append(ce("p","screen__hint","No planificás esta comida en ningún día. Cambialo en Más → Mi perfil."));
   Explorar._idea=idea;
-  hoja.abrir({titulo:"Agregar a la semana",contenido:[ce("p","screen__hint",(idea.corto||idea.text)+": tocá el día y la comida."),caja],botones:[["Volver","button--text",()=>Explorar.abrirIdea(idea)]]})
+  const avisos=[ce("p","screen__hint",(idea.corto||idea.text)+": tocá el día y la comida.")];
+  if(sinPlan)avisos.push(ce("p","screen__hint","En gris, lo que no planificás: se puede llenar a mano igual."));
+  hoja.abrir({titulo:"Agregar a la semana",contenido:avisos.concat(caja),botones:[["Volver","button--text",()=>Explorar.abrirIdea(idea)]]})
 },
 agregar(dia,slot){
   const idea=Explorar._idea;
