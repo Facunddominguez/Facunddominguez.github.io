@@ -33,6 +33,22 @@ cambiarPorciones(delta){
   Comidas.porcionesVista=Math.min(24,Math.max(1,Math.round(base)+delta));
   Comidas.repintarFicha()
 },
+// v22.14.1: una receta que rinde varias porciones (un budín, un locro) se cocina entera: "Ver la receta entera (8 porciones)" pone
+// el contador en lo que rinde. Solo cambia lo que se ve, como el contador.
+pintarEntera(idea,personas){
+  const b=document.getElementById("comidaEntera");
+  if(!b)return;
+  const n=idea&&Number(idea.porciones)>1?Number(idea.porciones):0;
+  b.hidden=!n||personas===n;
+  if(n)b.textContent="Ver la receta entera ("+n+" porciones)"
+},
+verEntera(){
+  let idea=null;
+  try{const it=comidaActual&&MisPlatos.loadSaved().find(x=>x.id===comidaActual.id);idea=it&&IdeasHoja.ideaDeComida(it)}catch(e){}
+  if(!idea||!(Number(idea.porciones)>1))return;
+  Comidas.porcionesVista=Number(idea.porciones);
+  Comidas.repintarFicha()
+},
 // Ronda 8 (R-04): el nombre largo de la idea, debajo del título.
 pintarTextoLargo(texto){
   const p=document.getElementById("comidaTextoLargo");
@@ -532,6 +548,7 @@ function pintarDetallePlato(it,conservarAviso){
     const li=ce("li");li.append(Comidas.filaIngrediente(typeof Estacion!=="undefined"?Estacion.conEjemplos(n):n,"","",n));return li
   }):[ce("li",null,"Sin ingredientes cargados")]));
   Comidas.pintarContador(conCantidades?personas:null);
+  Comidas.pintarEntera(conCantidades?idea:null,personas);
   // Ronda 8 (R-03): la nutrición por porción, solo si todos los ingredientes tienen datos.
   const nut=document.getElementById("comidaNutricion"),textoNut=conCantidades?Receta.lineaNutricion(cantidadesIdea):"";
   if(nut){nut.hidden=!textoNut;nut.textContent=textoNut}
@@ -636,6 +653,7 @@ document.addEventListener("click",e=>{
     }
     if(d.comidaCocinar!==undefined)return ModoCocina.abrir();
     if(d.comidaPorciones!==undefined)return Comidas.cambiarPorciones(Number(d.comidaPorciones));
+    if(d.comidaEntera!==undefined)return Comidas.verEntera();
     if(d.comidaForma!==undefined)return Comidas.elegirForma(d.comidaForma);
     if(d.comidaLoComi!==undefined&&!d.cookSaved){
       if(comidaActual&&comidaActual.origen==="receta")document.getElementById("recipeReadCookNow").click();
