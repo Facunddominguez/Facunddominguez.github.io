@@ -33,6 +33,12 @@
     ok("R8-FIN 'Tu semana está lista' muestra el total (≈ $…) y la lista (N productos)", /≈ \$[\d.]+/.test(total) && /Lista · \d+ productos?/.test(lista) && qa("#bienvenida .armado__dia").length > 0, total + " | " + lista);
     ok("R8-FIN con el armado terminado, la semana y la lista existen: comidas planificadas y productos en la lista", Object.keys(J("miPlatoFacil_plan") || {}).length === 7 && Number(ev("shoppingDisplayItems().length")) > 5, ev("shoppingDisplayItems().length") + " productos");
 
+    // "Ver la semana" abre la semana que se acaba de armar (la de hoy), con sus comidas.
+    await H.toque(H.botonSecundario(), 600);
+    const rango = norm((doc().getElementById("planSemanaRango") || { textContent: "" }).textContent), filas = qa("#planDias .semana-fila");
+    const conPlato = filas.filter(f => [...f.querySelectorAll(".semana-fila__almuerzo, .semana-fila__cena")].some(e => norm(e.textContent) && !/^(Elegir|Sin planificar)/.test(norm(e.textContent))));
+    ok(`R8-FIN "Ver la semana" abre Semana con la semana armada: 7 días, ${conPlato.length} con comidas, y el rango incluye hoy`, doc().querySelector(".screen.is-active").id === "plan" && filas.length === 7 && conPlato.length >= 5 && !/Te pasás|empezás de cero/.test(norm((doc().getElementById("planVacia") || { innerText: "" }).innerText)), `${rango} · ${filas.length} filas · ${conPlato.length} con comidas · ${doc().querySelector(".screen.is-active").id}`);
+
     // ---- 2. Con todo distinto ----
     await abrir();
     H.reiniciarToques();
@@ -79,6 +85,11 @@
     const total2 = costoTxt();
     ok("R8-FIN con un presupuesto bajo la pantalla final dice el total contra el monto y cuánto sobra o falta", /≈ \$[\d.]+ de \$[\d.]+/.test(total2) && /(sobran|te pasás|pasás|Entra)/i.test(total2), total2);
 
+    // Un botón del pie del armado que todavía no se puede tocar se ve apagado (antes se veía igual de activo).
+    await abrir(); await H.avanzarHasta("donde");
+    const sig = H.botonPrincipal(); sig.disabled = true; await espera(50);
+    ok("R8-FIN un 'Siguiente' deshabilitado del armado se ve apagado (opacidad menor a 0,5, sin cursor de mano)", Number(H.css(sig, "opacity")) < 0.5 && H.css(sig, "cursor") === "default", H.css(sig, "opacity") + " " + H.css(sig, "cursor"));
+    sig.disabled = false;
     // ---- Pendientes que la Etapa 76 dejó para el cierre ----
     await H.abrirEn("2026-11-12", { ...H.MARCA }, { recetario: true });
     ev('openTab("miscomidas")'); await espera(300);

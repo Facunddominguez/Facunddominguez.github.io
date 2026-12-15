@@ -4368,3 +4368,5 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 #comprasList .shop-item>label{padding:0}
 /* Ronda 8 (U-08): sin comidas guardadas no hay nada que ordenar: el ⋯ del orden no se ve. */
 #misplatos.is-vacia [data-guardadas-menu]{display:none}
+/* Ronda 8 (Etapa 79): un botón del pie del armado que todavía no se puede tocar (por ejemplo, "Siguiente" sin elegir) se ve apagado. */
+.armado__pie .button:disabled{opacity:.4;cursor:default}
