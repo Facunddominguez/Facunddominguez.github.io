@@ -125,5 +125,13 @@ try {
   const v1 = spawnSync(process.execPath, [join(RAIZ, 'herramientas/actualizar-precios.mjs'), '--verificar', '--archivo-json', archivoDiez], { encoding: 'utf8' });
   ok('R4-25-datos --verificar pasa con los datos de hoy y falla con un archivo con un precio 10 veces mayor que la mediana de su categoría',
     v0.status === 0 && itemsEnGba(real.items) >= 100 && v1.status === 1 && new RegExp(fr.n + ' \\w+ \\d+ se aparta más de 4 veces').test(v1.stderr), (v0.stderr + v1.stderr).split('\n').slice(0, 3).join(' | '));
+  // Diciembre de 2026: la mediana de "almacén/kg" subió a unos $6.500 y la harina y el azúcar (INDEC: $1.128 y $1.608 el kilo, precios reales) quedaron más de 4 veces
+  // por debajo: el workflow de precios fallaba en --verificar y no guardaba nada. Los básicos baratos van en excepcionesPlausibilidad (datos/precios-notas.json).
+  const alm = (n, v) => ({ n, b: 'kg', k: 'almacén', p: { GBA: v } });
+  const itemsDic = [alm('Harina de trigo', 1127.84), alm('Azúcar', 1608.23), alm('X1', 6000), alm('X2', 6500), alm('X3', 6675), alm('X4', 7000), alm('X5', 8000)];
+  const notasExc = JSON.parse(readFileSync(join(RAIZ, 'datos/precios-notas.json'), 'utf8')).excepcionesPlausibilidad;
+  const sinExcDic = fueraDeRango(itemsDic, [], ['GBA']).map(x => x.n).sort(), conExcDic = fueraDeRango(itemsDic, notasExc.map(x => x.n), ['GBA']);
+  ok('R4-25-datos la harina de trigo y el azúcar están en excepcionesPlausibilidad (con su motivo): con la mediana de "almacén/kg" de diciembre de 2026 --verificar no los rechaza',
+    sinExcDic.join() === 'Azúcar,Harina de trigo' && conExcDic.length === 0 && ['Harina de trigo', 'Azúcar'].every(n => (notasExc.find(x => x.n === n) || {}).motivo), `sin excepciones: ${sinExcDic.join(', ')} · con: ${conExcDic.map(x => x.n).join(', ') || 'ninguno'}`);
 } finally { rmSync(dir, { recursive: true, force: true }) }
 process.exit(fallas ? 1 : 0);
