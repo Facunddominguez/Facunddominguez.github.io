@@ -106,6 +106,7 @@
     "r8e73_la_receta.js",
     "r8e74_recetario.js",
     "r8e75_recetas_nuevas.js",
-    "r8e76_explorar.js"
+    "r8e76_explorar.js",
+    "r8e77_semana_y_lista.js"
   ]
 }

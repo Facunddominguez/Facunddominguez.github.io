@@ -56,13 +56,15 @@
   // Sin categoría ni precio (nada que estimar): el total dice "al menos" y el producto figura como faltante.
   const raro = JSON.parse(ev(`(() => { const x = { key: "zz", name: "Producto inventado sin dato", units: new Map([["g", 100]]), group: "pendiente" }; const pr = preciosDeLaLista([x], "semana"); return JSON.stringify({ t: pr.total, faltan: pr.faltan, sin: pr.sinEstimar, txt: [...pr.porClave.values()][0], resumen: resumenPrecios(pr) }) })()`));
   ok("E20-sin-cero ningún costo trata un faltante como $0: se estima con la mediana de la categoría y se marca, y lo que no se puede estimar dice 'al menos'",
-    estimados.every(p => p.costo > 0) && textosEst.every(t => /^sin precio · estimado ≈ \$[\d.]+$/.test(t)) && textosSin.every(t => t === "sin precio") &&
+    estimados.every(p => p.costo > 0) && textosEst.every(t => /^estimado ≈ \$[\d.]+$/.test(t)) && textosSin.every(t => t === "sin precio") &&
     cm.costo > cm.solo && cm.estimados === 1 && cm.faltan === 1 && raro.t === 0 && raro.sin === 1 && raro.faltan === 1 && raro.txt === "sin precio" && /al menos/.test(raro.resumen),
     JSON.stringify({ estimados: estimados.length, sinNada: sinNada.length, textosEst: textosEst.slice(0, 3), cm, raro }));
 
   // E20-frase: "Semana ≈ $X · hoy ≈ $Y" y "Con precio: N de M productos · Completar K precios"; faltan cuenta productos distintos.
   ev('openTab("semana")'); await espera(500);
-  const estado = texto("planPreciosEstado"), boton = doc().querySelector("#planObjetivos [data-completar-precios]"); // Ronda 7 (S-02): el enlace visible está en la línea de los objetivos
+  const estado = texto("planPreciosEstado"); // Ronda 8 (U-02): el enlace está en la hoja que abre el resumen de la Semana
+  doc().getElementById("planEquilibrio").click(); await espera(400);
+  const boton = doc().querySelector(".hoja [data-completar-precios]");
   const m = /Con precio: (\d+) de (\d+) productos/.exec(estado);
   const distintos = ev(`new Set(shoppingDisplayItems().map(x => x.key)).size`), apariciones = ev(`Semana.planEntriesFlat().reduce((n, e) => n + 1, 0)`);
   const faltanDistintos = prods.filter(p => p.tipo !== "real").length;

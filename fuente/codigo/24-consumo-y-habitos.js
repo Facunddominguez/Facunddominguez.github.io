@@ -92,6 +92,20 @@ function resumenObjetivosSemana(plan,saved,goals){
   }
   return partes.join(" · ")
 }
+// Ronda 8 (U-02): "Equilibrio: 3 de 4 · falta pescado". Los grupos son los de los objetivos de hábitos; sin objetivos, "".
+function equilibrioSemana(plan,saved,goals){
+  const byId=new Map((saved||[]).map(p=>[p.id,p])),nombres={verduras:"verduras",legumbres:"legumbres",pescado:"pescado",fruta:"fruta"},counts={};
+  for(const g of HABIT_GROUPS)counts[g]=0;
+  for(const [day] of DAYS)for(const [slot] of SLOTS){
+    const it=plan&&plan[day]&&plan[day][slot]?byId.get(plan[day][slot]):null;
+    if(!it)continue;
+    for(const g of plateGroups(it))if(g in counts)counts[g]++
+  }
+  const con=HABIT_GROUPS.filter(g=>(goals||{})[g]);
+  if(!con.length)return "";
+  const falta=con.filter(g=>counts[g]<goals[g]).map(g=>nombres[g]),ok=con.length-falta.length;
+  return "Equilibrio: "+ok+" de "+con.length+(falta.length?" · falta "+(falta.length>1?falta.slice(0,-1).join(", ")+" y "+falta.at(-1):falta[0]):" ✓")
+}
 function plateGroups(item){
   const g=new Set();
   if(!item)return [];

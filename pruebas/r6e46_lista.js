@@ -127,7 +127,9 @@
 
   // ---- L-06: "Agregar producto" debajo de la lista ----
   const panel = $("manualShoppingPanel"), lista = $("comprasList");
-  ok("R6-L-06 'Agregar producto' queda debajo de la lista (y sigue funcionando)", H.visible(panel) && panel.getBoundingClientRect().top >= lista.getBoundingClientRect().bottom - 1 && /Agregar producto/.test(panel.innerText) && !!$("manualShopName") && !!$("manualShopSubmit"), Math.round(panel.getBoundingClientRect().top) + " vs " + Math.round(lista.getBoundingClientRect().bottom));
+  const agregarAlgo = doc().querySelector("[data-manual-abrir=\"\"]");
+  ok("R6-L-06 (Ronda 8, U-06) '+ Agregar algo' queda debajo de la lista y abre una hoja con producto y cantidad (y sigue funcionando)", H.visible(agregarAlgo) && /\+ Agregar algo/.test(agregarAlgo.innerText) && agregarAlgo.getBoundingClientRect().top >= lista.getBoundingClientRect().bottom - 1 && !!$("manualShopName") && !!$("manualShopSubmit"), Math.round(panel.getBoundingClientRect().top) + " vs " + Math.round(lista.getBoundingClientRect().bottom));
+  await tocar(agregarAlgo, 300); ok("R8-U-06 la hoja trae el formulario con producto y cantidad a la vista", H.visible($("manualShopName")) && H.visible($("manualShopAmount")) && !!doc().querySelector(".hoja #manualShoppingForm"));
   $("manualShopName").value = "Detergente"; $("manualShopAmount").value = "1 botella";
   await tocar($("manualShopSubmit"), 300);
   ok("R6-L-06 un producto agregado abajo aparece en 'Otros productos' y se guarda", /Detergente/.test($("manualShopList").innerText) && /Detergente/.test(localStorage.getItem("miPlatoFacil_manualShopping_v1") || ""));

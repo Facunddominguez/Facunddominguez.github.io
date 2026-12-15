@@ -313,9 +313,20 @@ shoppingRow(x,i,checked,detail){
   const extra=x.precioTxt?(imp?imp[1]:x.precioTxt):"",cant=[k>0?base.slice(k+2):"",extra.replace(/[\s·]+$/,"")].filter(Boolean).join(" · ");
   // Los separadores (": " y " · ") van en spans ocultos para la vista pero presentes en el texto: lo que se copia, se lee con un lector de pantalla
   // y miran las pruebas sigue siendo "Papa: 1,2 kg · ≈ $1.555".
-  lab.append(ce("span","shop-item__titulo",k>0?base.slice(0,k):base));
-  if(k>0)lab.append(ce("span","sr-only",": "));
-  if(cant)lab.append(ce("span","shop-item__cantidad",cant));
+  // Ronda 8 (U-04): sale el ⓘ de cada renglón; tocar el nombre abre la misma información (nutrientes, fuente y precio). El casillero sigue marcando.
+  // El botón envuelve el nombre y la cantidad: mide 44 px de alto sin sumar una línea más a cada renglón.
+  const titulo=ce("button","shop-item__ficha");
+  titulo.type="button";
+  titulo.dataset.fichaIngrediente=x.name;
+  titulo.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
+  titulo.addEventListener("click",ev=>{
+    ev.preventDefault();ev.stopPropagation();
+    Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
+  });
+  titulo.append(ce("span","shop-item__titulo",k>0?base.slice(0,k):base));
+  if(k>0)titulo.append(ce("span","sr-only",": "));
+  if(cant)titulo.append(ce("span","shop-item__cantidad",cant));
+  lab.append(titulo);
   if(x.precioTxt&&k>0)lab.append(ce("span","sr-only",extra.replace(/[\s·]+$/,"")?" ":" · "));
   if(imp)lab.append(ce("span","shop-item__precio",imp[2]));
   // v20.11 (R6-E-03): lo de estación lleva la marca "de estación". Va como ::after del texto (CSS), así el texto de la fila
@@ -326,20 +337,12 @@ shoppingRow(x,i,checked,detail){
   cb.dataset.shopKey=x.key;
   cb.id="shopItem_"+i;
   lab.htmlFor=cb.id;
-  const info=ce("button","shop-item__ficha","ⓘ");
-  info.type="button";
-  info.dataset.fichaIngrediente=x.name;
-  info.setAttribute("aria-label","Ficha de "+x.name+": nutrientes y precio");
-  info.addEventListener("click",ev=>{
-    ev.preventDefault();ev.stopPropagation();
-    Comidas.abrirNutrientesDeIngrediente(x.name,false,x.exacto||"")
-  });
   // El texto ya tacha por su label; el espacio libre de la fila (márgenes y huecos) lo hace este toque.
   row.addEventListener("click",ev=>{
     if(ev.target===cb||ev.target.closest("label,button,a"))return;
     cb.click()
   });
-  row.append(cb,lab,info);
+  row.append(cb,lab);
   if(detail)row.append(ce("span","shop-item__detail",Ingredientes.textoLegible(detail)));
   return row
 },
@@ -419,8 +422,8 @@ comprasText(){
   for(const sec of SECCIONES_SUPER){
     const l=pend.filter(x=>x.seccion===sec);
     if(l.length)lines.push(...(lines.length?[""]:[]),"*"+sec+"*",...l.map(x=>{
-      const p=precios&&precios.porClave.get(x.key),est=p&&/^sin precio · estimado/.test(p),real=p&&!est&&p!=="sin precio";
-      return "• "+Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)+(real?" · "+p:est?" · "+p.replace("sin precio · estimado","estimado"):"")
+      const p=precios&&precios.porClave.get(x.key),est=p&&/^estimado/.test(p),real=p&&!est&&p!=="sin precio";
+      return "• "+Ingredientes.textoLegible(x.cortar?Compras.nombreCorto(x.text):x.text)+(real?" · "+p:est?" · "+p:"")
     }))
   }
   if(!lines.length&&!extras)return "";
@@ -563,6 +566,16 @@ function renderCompras(){
   }catch(e){
   }
   summary.textContent=pending.length+" pendientes · "+tachados+" tachados"+resumenPrecios(precios);
+  // Ronda 8 (U-07): si el total de la Lista no coincide con el de la Semana, una línea dice por qué (solo con el período de esta semana).
+  {
+    const dif=document.getElementById("comprasDiferencia");
+    let t="";
+    try{
+      const c=precios&&Compras.periodoActual()==="esta"?costosDelPlan():null;
+      if(c)t=explicarDiferenciaTotales("lista",precios.total,c.semana,items)
+    }catch(e){}
+    if(dif){dif.textContent=t;dif.hidden=!t}
+  }
   pintarPreciosCompras(precios);
   hint.textContent="Despensa aparte.";
   const nodes=[],equiv=Compras.equivalenciaSugerida(items);
@@ -606,7 +619,7 @@ function renderCompras(){
       volver.setAttribute("aria-label","Volver a la lista: "+nombre);
       volver.title="Volver a la lista";
       if(x.suggestion)fila.title=x.suggestion.text;
-      fila.insertBefore(volver,fila.querySelector(".shop-item__ficha"));
+      fila.append(volver);
       g.append(fila)
     }
     nodes.push(g)
@@ -623,6 +636,10 @@ function renderCompras(){
     box.append(ce("h3","compras-seccion__titulo","En el carrito ("+carrito.length+")"));
     for(const x of carrito)box.append(Compras.shoppingRow(x,i++,true,""));
     nodes.push(box)
+  }
+  // Ronda 8 (U-05): un solo renglón al final explica qué es un estimado; los renglones dicen "≈ $…" y "estimado".
+  if(pend.some(x=>/^estimado/.test(String(precios&&precios.porClave.get(x.key)||"")))){
+    nodes.push(ce("p","screen__hint compras-nota-estimado","≈ estimado: tocá el nombre para poner tu precio."))
   }
   cont.replaceChildren(...nodes);
   {const barra=document.getElementById("comprasBarra");if(barra)barra.hidden=!items.length}
