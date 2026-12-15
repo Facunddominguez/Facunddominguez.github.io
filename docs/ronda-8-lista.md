@@ -70,11 +70,13 @@ Cada ítem tiene un control `R8-<ID>` en `docs/validacion/criterios.json` y una 
 
 ## Etapa 79 · Cierre
 
-Pendiente: prueba `R8-FIN`, recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y en oscuro, y resumen.
+- Prueba `R8-FIN` (`pruebas/r8e79_cierre.js`, 15 comprobaciones): con las respuestas marcadas el usuario nuevo llega a "Tu semana está lista" en 16 pantallas, 14 toques (la meta era 32 o menos) y sin escribir; con todo distinto (2 adultos y 2 chicos, solo almuerzo y cena, de lunes a viernes, sin horno, vegetariano, alergia al maní, "Comida de casa" y el presupuesto mínimo) lo guardado es lo elegido y lo armado ocupa solo los 10 almuerzos y cenas de lunes a viernes, sin lo que se evita.
+- También cubre lo que la Etapa 76 dejó para el cierre: el buscador de Explorar coincide por comienzo de palabra, la hoja de filtros mantiene el foco, volver a Explorar desde la búsqueda avanzada no apila otra pantalla y la hoja de una receta avisa que "Ver receta" la guarda en Mis comidas.
+- Recorrido final con `revisor-usuario` a 390, 360 y 320 px, en claro y oscuro (capturas en `capturas/final-390`, `final-360` y `final-320`, no versionadas): ver el Registro de la Etapa 79.
 
 ## Resumen (Etapa 79)
 
-⬜ 62
+61 ítems en ✅ y 1 en ⚠️ (U-10: cambiar la cena de mañana da 4 toques, no 3), 0 pendientes. ✅ 61 · ⚠️ 1 · ⬜ 0.
 
 ## Ítems en ⚠️ (no hechos)
 
