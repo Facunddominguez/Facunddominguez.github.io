@@ -66,7 +66,7 @@
   // C4-3 Adaptador: la misma tarjeta para platos y recetas, sin juntar ni escribir los datos
   const cp = ev("comidaDesdePlato(MisPlatos.loadSaved().find(x => !x.recipeSourceId))"), cr = ev("comidaDesdeReceta(Object.values(loadRecipeDetails())[0], loadRecipeAmounts(), false)");
   const mismasClaves = JSON.stringify(Object.keys(cp).sort()) === JSON.stringify(Object.keys(cr).sort()) && cp.tipo === "plato" && cr.tipo === "receta";
-  const estructura = tarjetas().every(c => c.querySelector(".comida-card__nombre") && c.querySelector(".comida-card__componentes") && c.querySelector(".comida-card__etiquetas"));
+  const estructura = tarjetas().every(c => c.querySelector(".comida-card__nombre") && !!c.querySelector(".platito")) /* Ronda 8, U-09: la tarjeta es nombre, minutos y costo, y el platito */;
   const platosGuardados = guardados().filter(x => !x.recipeSourceId).length, recetasGuardadas = Object.keys(recetas()).length;
   const huerfanas = guardados().filter(x => x.recipeSourceId && !recetas()[x.recipeSourceId]).length;
   for (const k of ["recetas", "platos", "todo"]) await tocar(q('[data-saved-kind="' + k + '"]'));

@@ -101,7 +101,7 @@ pintar(){
   const q=document.getElementById("explorarBuscar"),n=Explorar.activos(),buscando=!!Explorar.consulta.trim()||n>0;
   if(q&&q.value!==Explorar.consulta)q.value=Explorar.consulta;
   document.getElementById("explorarLimpiar").hidden=!Explorar.consulta;
-  document.getElementById("explorarFiltrar").textContent=n?"Filtrar · "+n:"Filtrar";
+  Explorar.etiquetaFiltrar();
   const res=document.getElementById("explorarResultados"),vacio=document.getElementById("explorarVacio"),cuenta=document.getElementById("explorarCuenta");
   filas.hidden=buscando;res.hidden=!buscando;cuenta.hidden=!buscando;
   if(buscando){
@@ -128,6 +128,59 @@ pintar(){
     }).filter(Boolean))
   }
 },
+// ---- Mis comidas (Ronda 8, U-08): la misma hoja de filtros y el orden en ⋯ ----
+// Una comida guardada (el modelo de tarjetaComida) cumple los filtros según lo que se sabe de ella: minutos, equipos de su idea o de sus pasos, momento, tipo y despensa.
+cumpleComida(c){
+  const f=Explorar.filtros;
+  if(!Explorar.activos())return true;
+  let idea=null,item=null;
+  try{item=c.origen==="plato"?MisPlatos.loadSaved().find(x=>x.id===c.id):null;idea=item?IdeasHoja.ideaDeComida(item):null}catch(e){}
+  const m=idea?Explorar.minutosDe(idea):(c.minutos||0);
+  if(f.tiempo==="20"&&!(m>0&&m<=20))return false;
+  if(f.tiempo==="40"&&!(m>0&&m<=40))return false;
+  if(f.tiempo==="mas"&&!(m>40))return false;
+  if(f.equipos.length){
+    let eq=[];
+    if(idea)eq=Receta.formas(idea).flatMap(x=>x.equipos);
+    else if(c.origen==="receta"){try{const r=loadRecipeDetails()[c.id];const mt=Equipos.metodos([r.title,(r.steps||[]).join(" ")].join(" "));if(mt.has("horno"))eq.push("horno");if(mt.has("sarten")||mt.has("olla"))eq.push("hornallas")}catch(e){}}
+    if(!eq.some(e=>f.equipos.includes(e)))return false
+  }
+  if(f.tipo&&((c.etiquetas||[]).includes("Clásico de casa")?"casero":"equilibrado")!==f.tipo)return false;
+  const des=item?item.type==="desayuno":(c.etiquetas||[]).includes("Desayuno o merienda");
+  if(f.momento==="desayuno"&&!(des&&(!idea||(idea.etiquetas||[]).includes("desayuno"))))return false;
+  if(f.momento==="merienda"&&!(des&&(!idea||(idea.etiquetas||[]).includes("merienda"))))return false;
+  if(f.momento==="almuerzo-cena"&&des)return false;
+  if(f.dificultad&&!(idea&&idea.dificultad===f.dificultad))return false;
+  if(f.tengo){
+    try{
+      const tengo=MarcasDespensa.pantryMarkedMatcher(),stock=Object.values(loadStockQuantities()).filter(s=>s.quantity>0).map(s=>ingredientKey(s.name));
+      const nombres=(c.componentes||[]).filter(n=>!esBasicoDeAlacena(n));
+      const hay=nombres.filter(n=>tengo.has(n)||stock.includes(ingredientKey(n))).length;
+      if(!(hay>0&&hay/nombres.length>=0.5))return false
+    }catch(e){return false}
+  }
+  return true
+},
+etiquetaFiltrar(){
+  const n=Explorar.activos();
+  document.querySelectorAll("[data-explorar-filtrar]").forEach(b=>{b.textContent=n?"Filtrar · "+n:"Filtrar"})
+},
+// "Limpiar" solo aparece con texto escrito.
+pintarGuardadas(){
+  const q=document.getElementById("savedSearch"),l=document.querySelector("#misplatos [data-clear-search]");
+  if(l)l.hidden=!(q&&q.value.trim());
+  Explorar.etiquetaFiltrar()
+},
+abrirOrden(){
+  const caja=ce("div","explorar-filtros"),g=ce("div","ideas-filtro");g.setAttribute("role","group");g.setAttribute("aria-label","Ordenar");
+  g.append(ce("span","ideas-filtro__titulo","Ordenar por"));
+  const fila=ce("div","filter-row");
+  for(const [v,t] of [["reciente","Reciente"],["az","A–Z"],["tipo","Tipo"],["cocinado","Más comido"]]){
+    const b=ce("button","filter-chip"+(savedSort===v?" is-selected":""),t);b.type="button";b.dataset.sort=v;b.setAttribute("aria-pressed",savedSort===v?"true":"false");fila.append(b)
+  }
+  g.append(fila);caja.append(g);
+  hoja.abrir({titulo:"Ordenar",contenido:[caja],botones:[["Listo","button--primary",()=>hoja.cerrar()]],foco:false})
+},
 // ---- la hoja de filtros ----
 GRUPOS:[
   ["tiempo","Tiempo",[["20","20 min o menos"],["40","40 min o menos"],["mas","Más de 40 min"]],false],
@@ -141,6 +194,12 @@ abrirFiltros(){
   const pintarCaja=()=>{
     const f=Explorar.filtros,n=Explorar.activos();
     caja.replaceChildren();
+    if(document.getElementById("misplatos")&&document.getElementById("misplatos").classList.contains("is-active")){
+      const gk=ce("div","ideas-filtro");gk.setAttribute("role","group");gk.setAttribute("aria-label","Qué mostrar");gk.append(ce("span","ideas-filtro__titulo","Qué mostrar"));
+      const fk=ce("div","filter-row");
+      for(const [v,t] of [["todo","Todo"],["platos","Platos"],["recetas","Recetas"],["semana","De la semana"]]){const b=ce("button","filter-chip"+(savedKind===v?" is-selected":""),t);b.type="button";b.dataset.savedKind=v;b.setAttribute("aria-pressed",savedKind===v?"true":"false");fk.append(b)}
+      gk.append(fk);caja.append(gk)
+    }
     for(const [clave,titulo,opciones,multiple] of Explorar.GRUPOS){
       const g=ce("div","ideas-filtro");g.setAttribute("role","group");g.setAttribute("aria-label",titulo);
       g.append(ce("span","ideas-filtro__titulo",titulo));
@@ -167,11 +226,13 @@ alternar(clave,valor){
   else if(clave==="tengo")f.tengo=!f.tengo;
   else f[clave]=f[clave]===valor?null:valor;
   Explorar.pintar();
+  try{renderSaved()}catch(e){}
   if(Explorar._repintarFiltros)Explorar._repintarFiltros()
 },
 borrarFiltros(){
   Explorar.filtros={tiempo:null,equipos:[],tipo:null,momento:null,dificultad:null,tengo:false};
   Explorar.pintar();
+  try{renderSaved()}catch(e){}
   if(Explorar._repintarFiltros)Explorar._repintarFiltros()
 },
 // ---- una receta: Agregar a la semana (día y comida en un solo toque) o Ver receta ----
@@ -227,6 +288,7 @@ document.addEventListener("click",e=>{
     if(d.explorarBorrar!==undefined)return Explorar.borrarFiltros();
     if(d.explorarLimpiar!==undefined){Explorar.consulta="";Explorar.pintar();const q=document.getElementById("explorarBuscar");if(q)q.focus();return}
     if(d.explorarAvanzada!==undefined)return abrirIdeas(false);
+    if(d.guardadasMenu!==undefined)return Explorar.abrirOrden();
     if(d.explorarAgregar!==undefined){const [dia,slot]=d.explorarAgregar.split("|");return Explorar.agregar(dia,slot)}
   }catch(err){
     if(typeof hoja!=="undefined"&&hoja.estado)hoja.estado.textContent=err.message
@@ -235,3 +297,5 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{
   if(e.target&&e.target.id==="explorarBuscar"){Explorar.consulta=e.target.value;Explorar.pintar()}
 });
+
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="savedSearch")Explorar.pintarGuardadas()});

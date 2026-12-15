@@ -40,7 +40,7 @@
     // En cuanto hay una comida guardada vuelven el buscador y los filtros.
     await H.abrirTema("claro", { miPlatoFacil_saved: JSON.stringify([{ id: "plato_vacio1", savedAt: new Date().toISOString(), type: "plato", title: "Almuerzo / Cena · Día libre", lines: ["Verduras: Tomate", "Almidones: Arroz", "Proteínas: Huevo"], sig: "r7-o02", text: "r7-o02", cooked: 0, state: null, note: "Arroz con huevo" }]) }); H.sinAnimar();
     ev('openTab("miscomidas")'); await espera(500);
-    ok("R7-O-02 con una comida guardada la pantalla de Recetas vuelve a mostrar el buscador y los filtros", visible($("savedSearch")) && visible($("savedKindRow")) && qa("#savedList .comida-card").length === 1, qa("#savedList .comida-card").length + "");
+    ok("R7-O-02 con una comida guardada la pantalla de Recetas vuelve a mostrar el buscador y los filtros (Ronda 8, U-08: 'Filtrar' en la misma fila, con 'Qué mostrar' en su hoja)", visible($("savedSearch")) && qa("#misplatos [data-explorar-filtrar]").some(visible) && qa("#savedList .comida-card").length === 1, qa("#savedList .comida-card").length + "");
   } catch (e) { H.T.push("FALLA excepción en la batería: " + String(e.stack).split("\n").slice(0, 4).join(" | ")) }
   return H.terminar();
 })()

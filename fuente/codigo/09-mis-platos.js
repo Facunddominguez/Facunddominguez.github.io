@@ -399,6 +399,9 @@ function renderSaved(){
   const vacia=!nP&&!nR&&!copies.length&&!storeError;
   const pantalla=document.getElementById("misplatos");
   if(pantalla)pantalla.classList.toggle("is-vacia",vacia);
+  // Ronda 8 (U-08): con comidas, "+ Nueva" es secundaria; sin ninguna es la única acción de la pantalla y sigue siendo la principal (R7-O-02).
+  const nueva=document.querySelector("#misplatos [data-comida-nueva]");
+  if(nueva){nueva.classList.toggle("button--primary",vacia);nueva.classList.toggle("button--secondary",!vacia)}
   if(vacia){
     list.replaceChildren(Interfaz.emptyState("recetas","Todavía no guardaste comidas","Tocá + Nueva para armar un plato o escribir una receta."));
     return
@@ -414,6 +417,9 @@ function renderSaved(){
       comidas.push(...orphansF.map(it=>comidaDesdeCopia(it,"Copia del plan: la receta original se borró.")))
     }
   }
+  // Ronda 8 (U-08): los filtros de la hoja (tiempo, equipo, tipo, momento, dificultad y despensa) valen también acá.
+  if(typeof Explorar!=="undefined"&&Explorar.activos()){const sin=comidas.length;const ok=comidas.filter(Explorar.cumpleComida);comidas.length=0;comidas.push(...ok);if(!ok.length&&sin&&hint)hint.textContent="Ninguna comida cumple los filtros. Tocá Filtrar → Borrar filtros."}
+  if(typeof Explorar!=="undefined")Explorar.pintarGuardadas();
   const nodes=[];
   if(storeError&&savedKind!=="platos")nodes.push(ce("p","screen__hint",storeError));
   if(comidas.length)nodes.push(...ordenarComidas(comidas).map(tarjetaComida));

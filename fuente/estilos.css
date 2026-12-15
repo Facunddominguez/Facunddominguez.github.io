@@ -4354,6 +4354,17 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .semana-resumen-hoja__linea{margin:0;font-weight:600}
 .semana-resumen-hoja__armado{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--linea)}
 #planAviso[hidden],#comprasDiferencia[hidden],#planDiferencia[hidden],#planEquilibrio[hidden]{display:none}
+/* Ronda 8 · Etapa 78: tarjetas de Mis comidas (U-09): nombre corto, minutos y costo, y el platito; 150 px de alto como máximo a 390 px */
+.comida-card{max-height:150px;overflow:hidden}
+.comida-card__nombre{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* Ronda 8 · Etapa 78: Recetas (U-08): una fila con el buscador y Filtrar; el orden va en ⋯ */
+.guardadas-oculto{display:none}
+#misplatos .menu-search{display:flex;gap:8px;align-items:center}
+#misplatos .menu-search input{flex:1 1 auto;min-width:0;min-height:44px}
+#misplatos .menu-search .button{flex:0 0 auto;margin:0;min-height:44px}
+#misplatos [data-clear-search][hidden]{display:none}
 /* Ronda 8 (U-04): el nombre mide 44 px de alto, así que el renglón no suma relleno de más (R4-26-alto: la Lista de ejemplo en 3.300 px o menos). */
 #comprasList .shop-item{min-height:52px;padding:4px 0 4px 2px}
 #comprasList .shop-item>label{padding:0}
+/* Ronda 8 (U-08): sin comidas guardadas no hay nada que ordenar: el ⋯ del orden no se ve. */
+#misplatos.is-vacia [data-guardadas-menu]{display:none}

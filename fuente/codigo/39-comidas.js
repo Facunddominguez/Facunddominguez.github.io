@@ -410,9 +410,11 @@ function comidaTipoDeComida(type){
   [type]||"Comida"
 }
 function comidaDesdePlato(item){
+  let minutosIdea=0;
+  try{const idea=IdeasHoja.ideaDeComida(item);if(idea)minutosIdea=Receta.minutos(idea)||0}catch(e){}
   const c=item.cooked||0,componentes=[...new Set(Semana.extractIngredients(item).map(x=>String(x).trim()).filter(Boolean))];
   return {
-    tipo:"plato",origen:"plato",id:item.id,nombre:mealName(item),minutos:0,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):"",Receta.esCasero(Receta.ideaDe(item))?"Clásico de casa":""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
+    tipo:"plato",origen:"plato",id:item.id,nombre:nombreCortoDeComida(item),minutos:minutosIdea,componentes,state:item.state,etiquetas:[comidaTipoDeComida(item.type),c>0?"Comido "+c+" ve"+(c===1?"z":"ces"):"",Receta.esCasero(Receta.ideaDe(item))?"Clásico de casa":""].filter(Boolean),fav:!!item.fav,cocinado:c,enPlan:false,fecha:item.savedAt||"",aviso:""
   }
 }
 // Una copia del plan (plato con recipeSourceId) cuya receta ya no está: se muestra como receta, con aviso.
@@ -457,12 +459,14 @@ function tarjetaComida(c){
   // Ronda 7 (R-01): en dos columnas, la tarjeta dice el nombre, los minutos, el costo por porción y el platito; el resto va debajo, chico.
   const datos=ce("span","comida-card__datos");
   if(c.minutos)datos.append(ce("span","comida-card__minutos",c.minutos+" min"));
-  const costo=typeof etiquetaCostoComida==="function"?etiquetaCostoComida(c):"";
+  // Ronda 8 (U-09): solo el importe ("≈ $1.929"); "por porción", "incluye estimados" y "faltan precios" están en la ficha.
+  const costo=typeof etiquetaCostoComida==="function"?String(etiquetaCostoComida(c)).replace(/\s+por porción.*$/,"").replace(/\s*·\s*incluye estimados.*$/,""):"";
   if(costo)datos.append(ce("span","comida-card__costo",(c.minutos?" · ":"")+costo));
   if(datos.childNodes.length)b.append(datos);
-  b.append(ce("span","comida-card__componentes",c.componentes.length?c.componentes.join(", "):"Sin ingredientes cargados"));
-  const etiq=c.etiquetas.filter(t=>!/^\d+ min$/.test(t));
-  if(etiq.length)b.append(ce("span","comida-card__etiquetas",etiq.join(" · ")));
+  // Ronda 8 (U-09): la tarjeta es el nombre corto, "20 min · ≈ $1.929" y el platito. "Comido N veces", "incluye estimados", "faltan precios" y el momento del día
+  // pasan a la ficha; acá solo quedan "Clásico de casa" y "En el plan" (lo que cambia cómo se usa la comida) y el aviso de una receta borrada.
+  const marca=c.etiquetas.filter(t=>t==="Clásico de casa"||t==="En el plan");
+  if(marca.length)b.append(ce("span","comida-card__etiquetas",marca.join(" · ")));
   if(c.aviso)b.append(ce("span","comida-card__aviso",c.aviso));
   b.append(Platito.el({componentes:c.componentes,state:c.state},44));
   b.setAttribute("aria-label",c.nombre+(c.tipo==="receta"?" (receta)":"")+". Ver detalle");
