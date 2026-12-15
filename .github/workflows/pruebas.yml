@@ -12,7 +12,8 @@ permissions:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # v22.14.1: con la Ronda 8 la batería pasó de 1267 a 1627 pruebas y no entraba en 20 minutos (el 15/12/2026 se cortó).
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: index.html al día con fuente/
