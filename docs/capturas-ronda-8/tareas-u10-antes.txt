@@ -1,0 +1,10 @@
+R8-U-10 · toques desde Hoy, sin contar lo que se escribe · código de la v22.12.0 (Etapa 77 integrada, antes de la Etapa 78)
+(lo mide la prueba R8-U-10, pruebas/r8e78_recetas_y_tareas.js)
+
+OK  R8-U-10 marcar 'Lo comí' en la comida de ahora: 1 toques (1 o menos)
+OK  R8-U-10 ver cuánto sale la semana: 1 toques (1 o menos)
+OK  R8-U-10 agregar 'detergente' a la lista: 3 toques (3 o menos)
+OK  R8-U-10 encontrar y abrir una receta de milanesas: 2 toques (3 o menos)
+OK  R8-U-10 agregar una receta de Explorar al jueves: 5 toques (5 o menos)
+OK  R8-U-10 empezar a cocinar la comida de ahora paso a paso: 2 toques (2 o menos)
+OK  R8-U-10 llegar a cambiar la cena de mañana (Semana, mañana, Cambiar): 3 toques (3 o menos)

@@ -70,12 +70,23 @@
     const b = qa("button").find(x => visible(x) && /^Cocinar paso a paso$/.test(norm(x.textContent)));
     if (b) await H.toque(b, 500)
   }, () => !!q(".cocina") && visible($("cocinaCuerpo")));
-  await tarea("llegar a cambiar la cena de mañana (Semana, mañana, Cambiar)", 3, async () => {
+  const mananaDia = () => ev('(() => { const i = DAYS.findIndex(d => d[0] === todayPlanDay()); return DAYS[(i + 1) % 7][0] })()');
+  await tarea("llegar al selector de la cena de mañana (Semana, mañana, Cambiar)", 3, async () => {
     await H.toque(q('[data-section-tab="semana"]'), 400);
-    const manana = ev('(() => { const i = DAYS.findIndex(d => d[0] === todayPlanDay()); return DAYS[(i + 1) % 7][0] })()');
-    await H.toque(qa("#planDias .semana-fila").find(f => f.dataset.planDia === manana), 400);
+    await H.toque(qa("#planDias .semana-fila").find(f => f.dataset.planDia === mananaDia()), 400);
     await H.toque(q('.hoja [data-hueco-cambiar$="|cena"]'), 400)
   }, () => !!q(".hoja .selector") || /Elegí|Cambiar/.test((q(".hoja") || { innerText: "" }).innerText));
+  // El pedido dice "cambiar la cena de mañana, 3 o menos". Cambiarla de verdad suma el toque de elegir la comida nueva: son 4 (⚠️ en docs/ronda-8-lista.md, con 2 opciones). La prueba mide los 4 y que el plan cambió.
+  {
+    await armado(); H.reiniciarToques();
+    const dia = mananaDia(), antes = ev(`(loadPlan()["${dia}"] || {}).cena || null`);
+    await H.toque(q('[data-section-tab="semana"]'), 400);
+    await H.toque(qa("#planDias .semana-fila").find(f => f.dataset.planDia === dia), 400);
+    await H.toque(q('.hoja [data-hueco-cambiar$="|cena"]'), 400);
+    await H.toque(qa(".hoja .selector-item:not(.is-actual):not(.is-apagado)")[0], 500);
+    const n = H.contarToques(), despues = ev(`(loadPlan()["${dia}"] || {}).cena || null`);
+    ok(`R8-U-10 cambiar la cena de mañana de verdad: ${n} toques (Semana, mañana, Cambiar y elegir la comida nueva; el pedido era 3 o menos, ver ⚠️ en la lista)`, n === 4 && !!despues && despues !== antes, `${n} toques · ${antes} → ${despues}`);
+  }
   } catch (e) { ok("R8-U-00 la batería no se interrumpe: " + String(e.stack).split("\n").slice(0, 3).join(" | "), false) }
   return H.terminar();
 })()

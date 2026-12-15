@@ -4155,3 +4155,20 @@ Las Etapas 66 a 70 se habían hecho en una cadena de ramas (`rediseno-8-etapa-66
 **Pendientes anotados por `revisor-codigo`:** `.manual-shop-oculto` deja los botones de editar y borrar viejos como código muerto (se mantienen por las pruebas de datos), y `window.__avisoSemanaTimer` se limpia en cada dibujo de la Semana.
 
 **Cierre de la Etapa 77.** Compuerta de la Etapa 77: 476 controles en verde (a la segunda pasada, ver arriba). Batería completa con DejaVu: 1589/1589. Integrada en `rediseno-8` con `merge --no-ff`.
+
+### Etapa 78 · Uso diario: Recetas y tareas (v22.13.0, rama `rediseno-8-etapa-78-recetas-y-tareas`)
+
+**Plan corto.** Archivos: `fuente/codigo/09-mis-platos.js` y `39-comidas.js` (la fila del buscador con "Filtrar", el orden en ⋯, "Limpiar" solo con texto, las tarjetas de Mis comidas), `59-explorar.js` (la hoja de filtros de Explorar también sirve a Mis comidas, con "Qué mostrar"), `fuente/cuerpo/pantallas/18-misplatos.html`, `fuente/estilos.css`, `herramientas/r8-escenas.mjs` y `pruebas/r8e78_recetas_y_tareas.js`. Riesgos para los datos: ninguno; no hay claves nuevas ni cambia el formato de ninguna (el orden y los filtros son variables de la sesión, como antes).
+
+**Cómo se retomó.** La rama de la Etapa 78 había quedado con el código de U-08 y U-09 hecho y la prueba escrita, pero armada sobre commits viejos (traía las primeras versiones de la 77). Se fusionó `rediseno-8` (ya con la 77 cerrada) y se resolvieron dos conflictos (`estilos.css`, que conserva las dos tandas de reglas, y `r8-escenas.mjs`, que toma la escena de Explorar de `rediseno-8`); `index.html` y `sw.js` se reconstruyeron.
+
+**Decisiones**
+- Decisión (U-08): arriba de Recetas queda una sola fila con el buscador y "Filtrar" (la misma hoja de E-03, con un grupo más, "Qué mostrar"). "Limpiar" aparece solo con texto escrito. El orden (Reciente, A–Z, Tipo, Más comido) pasa al ⋯. "+ Nueva" es un botón secundario (borde de tinta, sin relleno).
+- Decisión (U-09): las tarjetas de Mis comidas muestran el nombre corto, "N min · ≈ $X" y el platito; "comido N veces", "incluye estimados", "faltan precios" y el momento del día pasaron a la ficha. Ninguna pasa de 150 px a 390 px. Las comidas guardadas sin minutos (por ejemplo las del respaldo de ejemplo que no los traen) muestran solo el costo.
+- Decisión (U-10): cada tarea tiene su prueba, que cuenta los toques desde Hoy con la ayuda `H.contarToques()` (sin contar lo escrito). Seis cumplen el pedido; "cambiar la cena de mañana" da 4 toques (3 hasta abrir el selector). Queda en ⚠️ en `docs/ronda-8-lista.md`, con el motivo y las 2 opciones.
+
+**Pruebas que cambian (misma cantidad por batería).** `e4_comidas.js` (la estructura de la tarjeta: ahora nombre y platito; los componentes y las etiquetas que mostraba salen de la tarjeta por U-09) y `r7e61_recetas.js` (R7-R-01: el costo de la tarjeta se lee como "≈ $…", ya sin "por porción", y la estructura es la misma que en `e4_comidas.js`). Las dos solo miran la interfaz que cambia; ninguna protege datos.
+
+**Pruebas nuevas.** `r8e78_recetas_y_tareas.js`: `R8-U-08` a `R8-U-10` (21 comprobaciones).
+
+**Capturas.** `recetas-fila` y `recetas-filtrar` (antes: código de la v22.12.0; después), en claro y oscuro; `tareas-u10-antes.txt` y `tareas-u10-despues.txt` con los toques de cada tarea.
