@@ -685,9 +685,19 @@ ArmadoInicial.registrar({
   boton:b=>b.despensa.length?"Seguir · "+b.despensa.length+(b.despensa.length===1?" elegido":" elegidos"):"Seguir",
   pintar(caja,b){
     const A=ArmadoInicial,f=A.filtroCasa||"todos";
-    A.grupo(caja,null,[A.chip("Todos",f==="todos","filtro:todos"),...A.GRUPOS_CASA.map(([id,nombre])=>A.chip(nombre,f===id,"filtro:"+id))],"armado__chips armado__filtros");
+    // v22.14.2: los filtros eran chips iguales a los de los productos y se confundían con algo para marcar. Ahora son un selector segmentado
+    // (una barra con cuatro partes, la elegida resaltada) y los productos van debajo, con su título.
+    const filtros=A.grupo(caja,null,[["todos","Todos"],...A.GRUPOS_CASA].map(([id,nombre])=>{
+      const s=ce("button","armado__segmento",nombre);
+      s.type="button";
+      s.dataset.opcion="filtro:"+id;
+      s.setAttribute("aria-pressed",String(f===id));
+      return s
+    }),"armado__segmentos");
+    filtros.setAttribute("role","group");
+    filtros.setAttribute("aria-label","Mostrar");
     const visibles=A.CASA_INFO.filter(x=>f==="todos"||x[2]===f);
-    A.grupo(caja,null,visibles.map(([id,nombre])=>A.chip(nombre,b.despensa.includes(id),"casa:"+id)))
+    A.grupo(caja,"Tocá lo que tenés",visibles.map(([id,nombre])=>A.chip(nombre,b.despensa.includes(id),"casa:"+id)))
   },
   click(boton,b){
     const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");

@@ -4200,3 +4200,7 @@ Las Etapas 66 a 70 se habían hecho en una cadena de ramas (`rediseno-8-etapa-66
 - **La v22.14.0 no se publicó.** Las pruebas de GitHub (en el PR #21 y en "Publicar en GitHub Pages" después del merge) se cortaron a los 20 minutos, el `timeout-minutes` de `pruebas.yml` y de `publicar.yml`: con la Ronda 8 la batería pasó de 1267 a 1627 pruebas y ya no entra. Como la publicación espera a las pruebas, se saltó y la app en línea quedó en la versión anterior. El tope pasa a 45 minutos en los dos flujos.
 - La falla de la tarea de precios (la harina y el azúcar rechazados por plausibilidad) la arregla aparte el PR #22.
 - Prueba nueva: `pruebas/v22141_recetario.js` (11). Ninguna prueba se borró ni se cambió.
+
+### Arreglos v22.14.2 (rama `despensa-filtros`)
+
+- **"¿Qué tenés en casa?": los filtros se confundían con los productos.** Todos, Frescos, Heladera y Alacena eran chips iguales a los 24 básicos (mismo tamaño, borde y forma), así que parecían algo más para marcar. Ahora son un selector segmentado: una barra de fondo hundido con cuatro partes de 48 px, sin borde, y la elegida con fondo de superficie (en oscuro, además, un borde fino). Los productos van debajo, con el título "Tocá lo que tenés". Los datos y lo que hace cada filtro no cambian. Prueba nueva: `pruebas/v22142_despensa_filtros.js` (6).
