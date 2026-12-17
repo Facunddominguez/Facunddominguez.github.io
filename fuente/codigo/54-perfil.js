@@ -87,6 +87,39 @@ cadena(){
   const p=Perfil.leer();
   return p?p.cadena:null
 },
+// v22.15.0: cuánto suele costar en una cadena lo que usa la app, contra la región (con las marcas que vende cada una):
+// [índice, ingredientes, mismo producto?] de datos/precios.json → cadenasIndice, o null si no hay datos.
+indiceCadena(id,region){
+  try{
+    const d=preciosDataset(),m=d&&d.meta&&d.meta.cadenasIndice&&d.meta.cadenasIndice[region],x=m&&m[id];
+    return Array.isArray(x)&&x[0]>0&&x[1]>0?x:null
+  }catch(e){return null}
+},
+// "≈ 11 % más barato que el promedio de tu zona"; a menos de 3 %, "En el promedio de tu zona".
+textoIndiceCadena(x){
+  const pct=Math.round((x[0]-1)*100);
+  if(Math.abs(pct)<3)return "En el promedio de tu zona";
+  return "≈ "+Math.abs(pct)+" % más "+(pct<0?"barato":"caro")+" que el promedio de tu zona"
+},
+// La nota de "¿En qué súper?": de dónde sale la comparación y, si hay datos, cuánto cambia el MISMO producto (mismo código de barras) entre súper.
+notaCadenas(region){
+  let m={};
+  try{const d=preciosDataset();m=(d&&d.meta&&d.meta.cadenasIndice&&d.meta.cadenasIndice[region])||{}}catch(e){}
+  const f=Perfil.fechaPreciosCadena(),mp=Object.values(m).filter(x=>Array.isArray(x)&&x.length===3).map(x=>Math.round(Math.abs(x[2]-1)*100));
+  let t="Comparo lo que suele costar en cada súper lo que usa la app"+(f?", con precios del "+f:"")+".";
+  if(mp.length){
+    const n=Math.max(...mp);
+    t+=n<2?" Con el mismo producto, los precios son casi iguales: la diferencia la hacen las marcas que vende cada uno.":" Con el mismo producto, la diferencia es de hasta "+n+" %: el resto lo hacen las marcas que vende cada uno."
+  }
+  return t
+},
+// La fecha de los precios de góndola (SEPA) como "15/12", o "".
+fechaPreciosCadena(){
+  try{
+    const d=preciosDataset(),f=d&&d.meta&&d.meta.sepa&&d.meta.sepa.fecha;
+    return /^\d{4}-\d{2}-\d{2}$/.test(f||"")?f.slice(8,10)+"/"+f.slice(5,7):""
+  }catch(e){return ""}
+},
 // El nombre visible de un súper ("coto" → "Coto"); "otro" → "Otro o varios"; null si no se conoce.
 nombreCadena(id){
   if(id==="otro")return "Otro o varios";

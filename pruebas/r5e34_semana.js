@@ -70,12 +70,12 @@
   ok("R5-S-15 con un plan guardado, Semana muestra 'Mis planes' (sin planes no); elegirlo lo aplica a la semana que se ve, el aviso lo dice y Deshacer devuelve lo anterior",
     !sinPlanes && vacio && !!boton && nombres.includes("Semana liviana") && aplicado && /Semana liviana/.test(aviso) && deshecho, JSON.stringify({ sinPlanes: !!sinPlanes, vacio, nombres, aplicado, aviso, deshecho }));
 
-  // R5-S-19: "Mis recetas" es una sección del selector, junto a Recientes, Mis comidas e Ideas.
+  // R5-S-19: "Mis recetas" es una sección del selector, junto a Recientes, Mis comidas e Ideas (desde la v22.15.0 se llama "Del recetario").
   ev('openTab("semana")'); await espera(150); ev('abrirSelector("lunes", "almuerzo")'); await espera(250);
   const titulos = [...doc().querySelectorAll(".hoja .selector-seccion__titulo")].map(t => t.textContent);
   const recetas = doc().querySelector('.hoja [data-selector-seccion="recetas"]');
   ok("R5-S-19 elegir una comida muestra las secciones Recientes, Mis comidas, Mis recetas e Ideas, y la receta guardada está en Mis recetas",
-    JSON.stringify(titulos) === JSON.stringify(["Recientes", "Mis comidas", "Mis recetas", "Ideas"]) && !!recetas && /Papas al horno/.test(recetas.textContent) && !/Papas al horno/.test(doc().querySelector('.hoja [data-selector-seccion="mias"]').textContent), JSON.stringify(titulos));
+    JSON.stringify(titulos) === JSON.stringify(["Recientes", "Mis comidas", "Mis recetas", "Del recetario"]) && !!recetas && /Papas al horno/.test(recetas.textContent) && !/Papas al horno/.test(doc().querySelector('.hoja [data-selector-seccion="mias"]').textContent), JSON.stringify(titulos));
   await H.cerrarHoja();
 
   // R5-S-17: chips de los días con aire (8 px o más) y sin encimarse, a 390 y a 320 px; sin la barra ni el "4/4".

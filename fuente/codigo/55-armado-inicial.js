@@ -455,7 +455,17 @@ ArmadoInicial.registrar({
   id:"super",titulo:"¿En qué súper?",ayuda:"Es opcional. Si lo sabés, uso sus precios cuando los tenga.",opcional:true,
   pintar(caja,b){
     const A=ArmadoInicial;
-    A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)))
+    // v22.15.0: si hay comparación de precios para tu región (datos/precios.json → cadenasIndice), cada súper dice cuánto más barato o caro
+    // suele salir y van del más barato al más caro: elegís sabiendo, sin una sugerencia aparte después. Sin datos de la región, los nombres como siempre.
+    const conIndice=A.CADENAS.filter(([id])=>id!=="otro").map(([id,nombre])=>[id,nombre,Perfil.indiceCadena(id,b.region)]);
+    if(!conIndice.some(c=>c[2])){
+      A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)));
+      return
+    }
+    const orden=conIndice.map((c,i)=>[...c,i]).sort((x,y)=>(x[2]?x[2][0]:9)-(y[2]?y[2][0]:9)||x[3]-y[3]);
+    A.grupo(caja,null,[...orden.map(([id,nombre,x])=>A.tarjetaOpcion(nombre,x?Perfil.textoIndiceCadena(x):"Sin datos de tu zona",b.cadena===id,"cadena:"+id)),
+      A.tarjetaOpcion("Otro o varios","Uso el promedio de tu zona",b.cadena==="otro","cadena:otro")],"armado__opciones armado__cadenas");
+    caja.append(ce("p","armado__nota armado__cadenas-nota",Perfil.notaCadenas(b.region)))
   },
   click(boton,b){
     const [k,v]=String(boton.dataset.opcion||"").split(":");
@@ -685,9 +695,19 @@ ArmadoInicial.registrar({
   boton:b=>b.despensa.length?"Seguir · "+b.despensa.length+(b.despensa.length===1?" elegido":" elegidos"):"Seguir",
   pintar(caja,b){
     const A=ArmadoInicial,f=A.filtroCasa||"todos";
-    A.grupo(caja,null,[A.chip("Todos",f==="todos","filtro:todos"),...A.GRUPOS_CASA.map(([id,nombre])=>A.chip(nombre,f===id,"filtro:"+id))],"armado__chips armado__filtros");
+    // v22.14.2: los filtros eran chips iguales a los de los productos y se confundían con algo para marcar. Ahora son un selector segmentado
+    // (una barra con cuatro partes, la elegida resaltada) y los productos van debajo, con su título.
+    const filtros=A.grupo(caja,null,[["todos","Todos"],...A.GRUPOS_CASA].map(([id,nombre])=>{
+      const s=ce("button","armado__segmento",nombre);
+      s.type="button";
+      s.dataset.opcion="filtro:"+id;
+      s.setAttribute("aria-pressed",String(f===id));
+      return s
+    }),"armado__segmentos");
+    filtros.setAttribute("role","group");
+    filtros.setAttribute("aria-label","Mostrar");
     const visibles=A.CASA_INFO.filter(x=>f==="todos"||x[2]===f);
-    A.grupo(caja,null,visibles.map(([id,nombre])=>A.chip(nombre,b.despensa.includes(id),"casa:"+id)))
+    A.grupo(caja,"Tocá lo que tenés",visibles.map(([id,nombre])=>A.chip(nombre,b.despensa.includes(id),"casa:"+id)))
   },
   click(boton,b){
     const A=ArmadoInicial,[k,v]=String(boton.dataset.opcion||"").split(":");
