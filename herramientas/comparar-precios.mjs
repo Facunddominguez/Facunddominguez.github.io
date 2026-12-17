@@ -28,3 +28,10 @@ for (const n of ['Arroz', 'Leche', 'Tomate', 'Fideos secos', 'Carne vacuna', 'Ac
 }
 const cuenta = d => Object.values(d.cadenas || {}).reduce((t, x) => t + Object.values(x).reduce((u, y) => u + Object.keys(y).length, 0), 0);
 console.log(`\nprecios por cadena publicados: ${cuenta(viejo)} → ${cuenta(nuevo)}`);
+// Contra INDEC (relevado en todo tipo de comercios, independiente de SEPA): cuánto se aparta el precio de súper de cada uno, en los
+// ingredientes que tienen los dos en GBA. Una mediana más chica quiere decir más parecido al promedio de INDEC.
+const apartamiento = d => { const v = []; for (const i of d.items) if (i.s && i.s.GBA > 0 && i.p && i.p.GBA > 0) v.push([i.n, Math.abs(Math.log(i.s.GBA / i.p.GBA))]); return v };
+const av = apartamiento(viejo), an = apartamiento(nuevo), med = v => { const s = v.map(x => x[1]).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : NaN };
+const comunes = an.filter(([n]) => av.some(x => x[0] === n));
+const masCerca = comunes.filter(([n, x]) => x < av.find(y => y[0] === n)[1] - 0.01).length, masLejos = comunes.filter(([n, x]) => x > av.find(y => y[0] === n)[1] + 0.01).length;
+console.log(`\n== Contra INDEC en GBA (${comunes.length} ingredientes con los dos): apartamiento mediano publicado ${(Math.exp(med(av)) * 100 - 100).toFixed(1)} % · nuevo ${(Math.exp(med(an)) * 100 - 100).toFixed(1)} % · más cerca ${masCerca}, más lejos ${masLejos}`);
