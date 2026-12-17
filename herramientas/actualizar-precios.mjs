@@ -217,7 +217,7 @@ export function validar(d, { catalogo, mapa = null, hoy = new Date().toISOString
       if (!m || typeof m !== 'object' || Array.isArray(m) || !Object.keys(m).length) { e.push(`cadenasIndice: ${r} sin cadenas`); continue }
       for (const [cad, x] of Object.entries(m)) {
         if (!ids.has(cad)) { e.push(`cadenasIndice: ${r} tiene una cadena desconocida (${cad})`); continue }
-        if (!Array.isArray(x) || x.length !== 2 || !x.every(Number.isFinite) || !(x[0] >= 0.5 && x[0] <= 2) || !(x[1] >= CADENA_MIN_EAN_REGION)) e.push(`cadenasIndice: ${r} · ${cad} tiene que ser [índice entre 0,5 y 2, productos comparados (${CADENA_MIN_EAN_REGION} o más)]`);
+        if (!Array.isArray(x) || (x.length !== 2 && x.length !== 3) || !x.every(Number.isFinite) || !(x[0] >= 0.5 && x[0] <= 2) || !(x[1] >= CADENA_MIN_INGREDIENTES) || (x.length === 3 && !(x[2] >= 0.5 && x[2] <= 2))) e.push(`cadenasIndice: ${r} · ${cad} tiene que ser [índice entre 0,5 y 2, ingredientes (${CADENA_MIN_INGREDIENTES} o más), y opcional el índice con el mismo producto entre 0,5 y 2]`);
       }
     }
   }
@@ -293,11 +293,12 @@ const SEPA_MAX_OBS = 200000;
 export const SEPA_MIN_OBS = 10, SEPA_MIN_COMERCIOS = 3, MAX_BYTES_JSON = 90000;
 // Precio por cadena (Ronda 8, Etapa 72): por región, una cadena entra con al menos 10 observaciones en 3 sucursales o más.
 export const CADENA_MIN_OBS = 10, CADENA_MIN_SUCURSALES = 3;
-// v22.15.0: el precio de cada cadena se calcula comparando los MISMOS productos (mismo código de barras) con las demás empresas. Hacen falta
-// 3 productos iguales para un ingrediente, y 20 en toda la región para el índice general de la cadena (el que muestra el armado).
-export const CADENA_MIN_EAN = 3, CADENA_MIN_EAN_REGION = 20;
-// Sin productos iguales para comparar (verdura suelta, carne por kilo), la mediana de la cadena solo se publica si no se aparta más de 1,5 veces.
-export const CADENA_TOPE_SIN_EAN = 1.5;
+// v22.15.0: el precio de una cadena (la mediana de lo que vende) se publica solo si no se aparta más de 1,5 veces del de la región: más allá, la
+// diferencia es de marcas o cortes (el arroz premium de Disco, la carne de Vea), no de precio.
+export const CADENA_TOPE = 1.5;
+// v22.15.0: el índice de cada cadena por región (el que muestra "¿En qué súper?") sale de 20 ingredientes o más; el de "mismo producto"
+// (mismo código de barras que otras empresas), de 3 productos por ingrediente y 20 en la región.
+export const CADENA_MIN_INGREDIENTES = 20, CADENA_MIN_EAN = 3, CADENA_MIN_EAN_REGION = 20;
 const MASA = { kg: 1, kgm: 1, kgr: 1, 'kg.': 1, kgs: 1, g: 0.001, gr: 0.001, grm: 0.001, 'gr.': 0.001, grs: 0.001, gs: 0.001 };
 const VOLUMEN = { l: 1, lt: 1, ltr: 1, 'lt.': 1, lts: 1, 'l.': 1, ml: 0.001, 'ml.': 0.001, cm3: 0.001, cc: 0.001, 'cc.': 0.001 };
 const CUENTA = new Set(['uni', 'ud', 'un', 'un.', 'uni.', 'unidad', 'ea', 'u', 'unid', 'unid.', 'ud.', 'cu']);
@@ -451,17 +452,10 @@ function estadistica(v) {
   return { med: q(0.5), p25: q(0.25), p75: q(0.75) };
 }
 const mediana = v => estadistica(v.slice()).med;
-// v22.15.0: precio de la región con cada empresa pesando lo mismo (el id_comercio de SEPA: Disco, Jumbo y Vea son una sola, Cencosud).
-// Antes era la mediana de todas las observaciones, y la empresa con más sucursales (Día, 429 en GBA) definía el precio de la zona.
-// Hace falta que 3 empresas tengan 3 observaciones o más; si no, queda la mediana de todas.
-export function medianaPorEmpresa(porCom, min, max) {
-  const meds = [];
-  for (const v of porCom.values()) { const w = v.filter(x => x >= min && x <= max); if (w.length >= 3) meds.push(mediana(w)) }
-  return meds.length >= 3 ? mediana(meds) : null;
-}
-// v22.15.0: el índice de cada cadena para un ingrediente, con los productos que vende igual que otras empresas: para cada código de barras,
-// el precio de referencia es la mediana entre empresas (cada una con su mediana) y la cadena se compara contra eso. El índice es la mediana
-// de esas comparaciones. Devuelve Map(cadena → { indice, eans, razones }).
+// v22.15.0: cuánto más cara o barata es una cadena con los MISMOS productos (mismo código de barras) que venden otras empresas: para cada
+// código, la referencia es la mediana entre empresas (cada una con su mediana) y la cadena se compara contra eso. Devuelve, para un
+// ingrediente, Map(cadena → { indice, eans, razones }). Con datos de SEPA del 16/12/2026 dio, en GBA, entre 0,98 y 1,06: la diferencia
+// entre súper casi no está en el mismo producto sino en las marcas que vende cada uno.
 export function indicesPorEan(porEan) {
   const razones = new Map();
   for (const x of porEan.values()) {
@@ -522,16 +516,12 @@ function sumarCadena(mapa, n, reg, cadena, valor, sucursal) {
   if (a.v.length < 20000) a.v.push(valor);
 }
 // De lo acumulado por ingrediente, región y cadena a Map(ingrediente → Map(cadena → Map(región → {med, n, suc}))), con el piso de observaciones y sucursales.
-function cadenasDeAcumulado(acum, medRegionDe, indicesDe = () => null) {
+function cadenasDeAcumulado(acum, medRegionDe) {
   const out = new Map();
   for (const [n, porReg] of acum) for (const [reg, porCad] of porReg) {
     const medReg = medRegionDe(n, reg); if (!(medReg > 0)) continue;
-    const ind = indicesDe(n, reg);
     for (const [cad, a] of porCad) {
       const r = resumenCadena(a, medReg); if (!r) continue;
-      // v22.15.0: con 3 productos iguales o más, la cadena lleva su índice (componer() lo aplica al precio de la región).
-      const i = ind && ind.get(cad);
-      if (i) { r.indice = i.indice; r.eans = i.eans }
       let m = out.get(n); if (!m) out.set(n, m = new Map());
       let mc = m.get(cad); if (!mc) m.set(cad, mc = new Map());
       mc.set(reg, r);
@@ -595,12 +585,11 @@ export async function leerSepa(archivo, mapa) {
           const reg = regionDeSuc.get(c[0].trim() + '|' + c[1].trim() + '|' + c[2].trim());
           if (!reg) { cuentas.sinRegion++; continue }
           const m = acum.get(r.n);
-          let a = m.get(reg); if (!a) m.set(reg, a = { v: [], vistos: 0, sem: 12345, com: new Set(), porCom: new Map() });
+          let a = m.get(reg); if (!a) m.set(reg, a = { v: [], vistos: 0, sem: 12345, com: new Set() });
           a.com.add(c[0].trim() + '|' + c[1].trim()); a.vistos++; cuentas.validas++;
           const cadena = cadenaDeBandera(banderas.get(c[0].trim() + '|' + c[1].trim()));
           if (cadena) sumarCadena(acumCad, r.n, reg, cadena, p, c[0].trim() + '|' + c[1].trim() + '|' + c[2].trim());
-          // v22.15.0: lo de cada empresa (id_comercio) y, si el producto tiene código de barras, lo de cada código.
-          { let pc = a.porCom.get(c[0].trim()); if (!pc) a.porCom.set(c[0].trim(), pc = []); if (pc.length < 5000) pc.push(p) }
+          // v22.15.0: si el producto tiene código de barras, lo de cada empresa y cada cadena con ese código (para "mismo producto").
           const ean = c[3].trim();
           if (c[4].trim() === '1' && /^\d{8,14}$/.test(ean)) sumarEan(acumEan, r.n, reg, ean, c[0].trim(), cadena, p);
           if (a.v.length < SEPA_MAX_OBS) a.v.push(p);
@@ -617,26 +606,20 @@ export async function leerSepa(archivo, mapa) {
         const v = a.v.filter(x => x >= bruto.med / 3 && x <= bruto.med * 3);
         if (v.length < SEPA_MIN_OBS || a.com.size < SEPA_MIN_COMERCIOS) { if (reg === 'GBA') cuentas.pocos.push(`${n}: ${v.length} obs, ${a.com.size} comercios`); continue }
         const e = estadistica(v);
-        // Acotada al rango del 25 % al 75 % de todas las observaciones (el que se publica con ella): si una empresa con pocas sucursales
-        // tira la mediana afuera, queda en el borde del rango.
-        const porEmpresa = medianaPorEmpresa(a.porCom, bruto.med / 3, bruto.med * 3);
-        const med = porEmpresa === null ? e.med : Math.min(e.p75, Math.max(e.p25, porEmpresa));
-        out.set(reg, { med, p25: e.p25, p75: e.p75, n: a.vistos, com: a.com.size });
+        out.set(reg, { med: e.med, p25: e.p25, p75: e.p75, n: a.vistos, com: a.com.size });
       }
       if (out.size) items.set(n, out);
     }
     // Lo mismo por cadena, contra la mediana de la región (sin las observaciones fuera de 1/3 a 3 veces).
-    const indices = new Map(); // `${n}|${reg}` → Map(cadena → índice)
-    const general = new Map(); // región → cadena → comparaciones (de todos los ingredientes)
-    for (const [n, porReg] of acumEan) for (const [reg, porEan] of porReg) {
+    const general = new Map(); // región → cadena → comparaciones con el mismo producto (de todos los ingredientes)
+    for (const [, porReg] of acumEan) for (const [reg, porEan] of porReg) {
       const ind = indicesPorEan(porEan);
       if (!ind.size) continue;
-      indices.set(n + '|' + reg, ind);
       let g = general.get(reg); if (!g) general.set(reg, g = new Map());
       for (const [cad, i] of ind) { let r = g.get(cad); if (!r) g.set(cad, r = []); r.push(...i.razones) }
     }
-    const cadenas = cadenasDeAcumulado(acumCad, (n, reg) => { const a = acum.get(n) && acum.get(n).get(reg); return a && a.v.length ? estadistica(a.v.slice()).med : 0 }, (n, reg) => indices.get(n + '|' + reg) || null);
-    // Índice general de cada cadena en cada región: la mediana de todas sus comparaciones con productos iguales (20 o más).
+    const cadenas = cadenasDeAcumulado(acumCad, (n, reg) => { const a = acum.get(n) && acum.get(n).get(reg); return a && a.v.length ? estadistica(a.v.slice()).med : 0 });
+    // "Mismo producto" de cada cadena en cada región: la mediana de todas sus comparaciones con productos iguales (20 o más).
     const indicesCadena = new Map();
     for (const [reg, g] of general) for (const [cad, r] of g) if (r.length >= CADENA_MIN_EAN_REGION) {
       let m = indicesCadena.get(reg); if (!m) indicesCadena.set(reg, m = new Map());
@@ -922,26 +905,32 @@ export function componer({ previo, indec, sepa, mapa, hoy, excepciones = [] }) {
       for (const [cad, regs] of deSepa.get(o.n)) for (const [reg, e] of regs) {
         const ref = (o.s && o.s[reg]) || (o.p && o.p[reg]);
         if (!(ref > 0)) continue;
-        // v22.15.0: con productos iguales, el precio de la región por el índice de la cadena (entre 0,5 y 2). Sin productos iguales, la mediana
-        // de la cadena, solo si no se aparta más de 1,5 veces de la región (si no, la diferencia es de marcas o cortes, no de precio).
-        let v;
-        if (e.indice > 0) v = redondeoPrecio(ref * Math.min(2, Math.max(0.5, e.indice)), m.b);
-        else { v = redondeoPrecio(e.med, m.b); if (v / ref > CADENA_TOPE_SIN_EAN || v / ref < 1 / CADENA_TOPE_SIN_EAN) continue }
-        if (!(v > 0) || v / ref > 2.5 || v / ref < 0.4) continue;
+        // v22.15.0: la mediana de lo que vende la cadena, solo a menos de 1,5 veces de la región (antes, hasta 2,5).
+        const v = redondeoPrecio(e.med, m.b);
+        if (!(v > 0) || v / ref > CADENA_TOPE || v / ref < 1 / CADENA_TOPE) continue;
         (porCad[cad] || (porCad[cad] = {}))[reg] = [v, e.n, e.suc];
       }
     } else if (previoCad && previoCad[o.n]) Object.assign(porCad, previoCad[o.n]);
     if (Object.keys(porCad).length) cadenas[o.n] = porCad;
   }
-  // v22.15.0: índice general de cada cadena por región ({ región: { cadena: [índice, productos comparados] } }), para comparar súper en la app.
+  // v22.15.0: índice de cada cadena por región, para "¿En qué súper?": { región: { cadena: [índice, ingredientes, mismo producto?] } }.
+  // El índice es la mediana, entre los ingredientes que tienen precio de la cadena, de (precio de la cadena / precio de la región): cuánto
+  // suele costar ahí lo que usa la app, con las marcas que vende cada una. El tercero (si hay) es la comparación con el mismo código de barras.
   const cadenasIndice = {};
-  const idsCadena = new Set(cadenasConocidas().map(c => c.id));
-  if (sepa && sepa.indicesCadena) {
-    for (const [reg, m] of sepa.indicesCadena) {
-      if (!REGIONES.includes(reg)) continue;
-      for (const [cad, x] of m) if (idsCadena.has(cad) && x.indice >= 0.5 && x.indice <= 2) (cadenasIndice[reg] || (cadenasIndice[reg] = {}))[cad] = [Math.round(x.indice * 100) / 100, x.productos];
+  if (sepa) {
+    const idsCadena = new Set(cadenasConocidas().map(c => c.id)), razones = {};
+    for (const o of items) for (const [cad, regs] of Object.entries(cadenas[o.n] || {})) for (const [reg, x] of Object.entries(regs)) {
+      const ref = (o.s && o.s[reg]) || (o.p && o.p[reg]);
+      if (ref > 0 && idsCadena.has(cad)) ((razones[reg] || (razones[reg] = {}))[cad] || (razones[reg][cad] = [])).push(x[0] / ref);
     }
-  } else if (!sepa && previo && previo.cadenasIndice) Object.assign(cadenasIndice, previo.cadenasIndice);
+    for (const [reg, porCad] of Object.entries(razones)) for (const [cad, r] of Object.entries(porCad)) {
+      if (r.length < CADENA_MIN_INGREDIENTES) continue;
+      const ind = Math.round(mediana(r) * 100) / 100;
+      if (ind < 0.5 || ind > 2) continue;
+      const mp = sepa.indicesCadena && sepa.indicesCadena.get(reg) && sepa.indicesCadena.get(reg).get(cad);
+      (cadenasIndice[reg] || (cadenasIndice[reg] = {}))[cad] = mp && mp.indice >= 0.5 && mp.indice <= 2 ? [ind, r.length, Math.round(mp.indice * 100) / 100] : [ind, r.length];
+    }
+  } else if (previo && previo.cadenasIndice) Object.assign(cadenasIndice, previo.cadenasIndice);
   if (conSepaAntes >= 8 && saltos / conSepaAntes > 0.25) throw new Error(`Más de un cuarto de los precios de SEPA saltó contra la semana anterior (${saltos} de ${conSepaAntes}): probablemente cambió el formato`);
   const datos = { version: 1, revisado: hoy, mes: base.mes, fuente: base.fuente, regiones: REGIONES };
   const sp = sepa ? { fecha: sepa.fecha, recurso: sepa.recurso, productos: sepa.cuentas.filas, sucursales: sepa.cuentas.sucursales, comercios: sepa.cuentas.comercios } : (previo && previo.sepa);

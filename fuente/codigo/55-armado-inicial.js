@@ -455,8 +455,8 @@ ArmadoInicial.registrar({
   id:"super",titulo:"¿En qué súper?",ayuda:"Es opcional. Si lo sabés, uso sus precios cuando los tenga.",opcional:true,
   pintar(caja,b){
     const A=ArmadoInicial;
-    // v22.15.0: si hay comparación de precios para tu región (los mismos productos en cada cadena), cada súper dice cuánto más barato o caro
-    // sale y van del más barato al más caro: elegís sabiendo, sin una sugerencia aparte después. Sin datos de la región, los nombres como siempre.
+    // v22.15.0: si hay comparación de precios para tu región (datos/precios.json → cadenasIndice), cada súper dice cuánto más barato o caro
+    // suele salir y van del más barato al más caro: elegís sabiendo, sin una sugerencia aparte después. Sin datos de la región, los nombres como siempre.
     const conIndice=A.CADENAS.filter(([id])=>id!=="otro").map(([id,nombre])=>[id,nombre,Perfil.indiceCadena(id,b.region)]);
     if(!conIndice.some(c=>c[2])){
       A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)));
@@ -465,8 +465,7 @@ ArmadoInicial.registrar({
     const orden=conIndice.map((c,i)=>[...c,i]).sort((x,y)=>(x[2]?x[2][0]:9)-(y[2]?y[2][0]:9)||x[3]-y[3]);
     A.grupo(caja,null,[...orden.map(([id,nombre,x])=>A.tarjetaOpcion(nombre,x?Perfil.textoIndiceCadena(x):"Sin datos de tu zona",b.cadena===id,"cadena:"+id)),
       A.tarjetaOpcion("Otro o varios","Uso el promedio de tu zona",b.cadena==="otro","cadena:otro")],"armado__opciones armado__cadenas");
-    const f=Perfil.fechaPreciosCadena();
-    caja.append(ce("p","armado__nota armado__cadenas-nota","Comparando los mismos productos en las góndolas de tu zona"+(f?", con precios del "+f:"")+"."))
+    caja.append(ce("p","armado__nota armado__cadenas-nota",Perfil.notaCadenas(b.region)))
   },
   click(boton,b){
     const [k,v]=String(boton.dataset.opcion||"").split(":");

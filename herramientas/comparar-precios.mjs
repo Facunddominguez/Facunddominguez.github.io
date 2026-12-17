@@ -16,8 +16,8 @@ const r = cambios.map(c => c[3]).sort((a, b) => a - b);
 console.log(`ingredientes ${cambios.length} · cambio mediano ×${r[r.length >> 1].toFixed(2)} · p10 ×${r[Math.floor(r.length * 0.1)].toFixed(2)} · p90 ×${r[Math.floor(r.length * 0.9)].toFixed(2)}`);
 for (const c of [...cambios.slice(0, 8), ...cambios.slice(-5)]) console.log(`  ${c[0]}: ${c[1]} → ${c[2]} (×${c[3].toFixed(2)})`);
 for (const n of ['Arroz', 'Leche', 'Tomate', 'Papa', 'Huevo', 'Carne vacuna', 'Pollo', 'Fideos secos', 'Harina de trigo', 'Aceite']) { const a = zona(V.get(n)), b = zona(N.get(n)); if (a || b) console.log(`  · ${n}: ${a} → ${b}`) }
-console.log('\n== Índice de cada cadena (mismos productos) por región');
-for (const [reg, m] of Object.entries(nuevo.cadenasIndice || {})) console.log(`  ${reg}: ` + Object.entries(m).sort((a, b) => a[1][0] - b[1][0]).map(([c, x]) => `${c} ${x[0]} (${x[1]})`).join(' · '));
+console.log('\n== Índice de cada cadena por región: lo que suele costar (ingredientes) · mismo producto');
+for (const [reg, m] of Object.entries(nuevo.cadenasIndice || {})) console.log(`  ${reg}: ` + Object.entries(m).sort((a, b) => a[1][0] - b[1][0]).map(([c, x]) => `${c} ${x[0]} (${x[1]})${x.length === 3 ? ' · ' + x[2] : ''}`).join(' | '));
 if (!nuevo.cadenasIndice) console.log('  (sin cadenasIndice)');
 console.log('\n== Precio por cadena en GBA: publicado → nuevo');
 for (const n of ['Arroz', 'Leche', 'Tomate', 'Fideos secos', 'Carne vacuna', 'Aceite', 'Yogur', 'Queso cremoso']) {

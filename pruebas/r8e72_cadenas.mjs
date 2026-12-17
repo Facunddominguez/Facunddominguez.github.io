@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { leerSepa, componer, validar, cadenaDeBandera, leerCadenas, cadenasConocidas, CADENA_MIN_OBS, CADENA_MIN_SUCURSALES, MAX_BYTES_JSON, CADENA_MIN_EAN_REGION } from '../herramientas/actualizar-precios.mjs';
+import { leerSepa, componer, validar, cadenaDeBandera, leerCadenas, cadenasConocidas, CADENA_MIN_OBS, CADENA_MIN_SUCURSALES, MAX_BYTES_JSON, CADENA_MIN_INGREDIENTES } from '../herramientas/actualizar-precios.mjs';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const filtro = process.argv[2] || '';
@@ -114,9 +114,9 @@ try {
   const muchos = { ...datos, items: datos.items };
   ok(`R8-Q-01 el tope de tamaño del archivo es de ${MAX_BYTES_JSON} bytes y el archivo real sigue por debajo`, Buffer.byteLength(JSON.stringify(previo)) < MAX_BYTES_JSON - 1000, String(Buffer.byteLength(JSON.stringify(previo))));
 
-  // ---------- v22.15.0: precio por cadena con los mismos productos y precio de la zona con cada empresa pesando igual ----------
+  // ---------- v22.15.0: precio por cadena con tope de 1,5 veces, índice de cada cadena y comparación con el mismo producto ----------
   // Arroz en GBA: 21 productos con código de barras que venden cuatro empresas. Día (12 sucursales) los tiene al precio base, Coto un 10 % más,
-  // Disco un 20 % más y un almacén sin bandera conocida un 15 % más. Disco vende además dos arroces premium (a más del doble) que nadie más tiene.
+  // Disco un 20 % más y un almacén sin bandera conocida un 15 % más. Disco vende además tres arroces premium que nadie más tiene.
   const EANS = Array.from({ length: 21 }, (_, i) => [String(7790000000000 + i), 2000 + 50 * i]);
   const empresa = (com, bandera, sucursales, factor, extras = []) => {
     const filas = [];
@@ -131,59 +131,50 @@ try {
     ];
     return zip(entradas, {});
   };
-  const PREMIUM = [['7799999000001', 6000], ['7799999000002', 6200], ['7799999000003', 6400]];
   const arrozZip = join(dir, 'arroz.zip');
   writeFileSync(arrozZip, zip([
     { nombre: '2026-11-02/', datos: Buffer.alloc(0) },
     { nombre: '2026-11-02/sepa_1_comercio-sepa-1_2026-11-02_09-05-10.zip', datos: empresa(1, 'Día %', 12, 1) },
     { nombre: '2026-11-02/sepa_1_comercio-sepa-2_2026-11-02_09-05-10.zip', datos: empresa(2, 'COTO CICSA', 4, 1.1) },
-    { nombre: '2026-11-02/sepa_1_comercio-sepa-3_2026-11-02_09-05-10.zip', datos: empresa(3, 'Disco', 3, 1.2, PREMIUM) },
+    { nombre: '2026-11-02/sepa_1_comercio-sepa-3_2026-11-02_09-05-10.zip', datos: empresa(3, 'Disco', 3, 1.2, [['7799999000001', 6000], ['7799999000002', 6200], ['7799999000003', 6400]]) },
     { nombre: '2026-11-02/sepa_1_comercio-sepa-4_2026-11-02_09-05-10.zip', datos: empresa(4, 'Almacén de barrio', 3, 1.15) },
   ], {}));
   const MAPA_ARROZ = { items: [{ n: 'Arroz', b: 'kg', cat: 'almacén', sepa: { q: ['arroz'], ini: true, t: [0.9, 6] } }] };
   const ra = await leerSepa(arrozZip, MAPA_ARROZ);
-  const ca = ra.cadenas.get('Arroz'), ix = id => ca && ca.get(id) && ca.get(id).get('GBA');
   const cerca = (a, b, t = 0.01) => Math.abs(a - b) <= t;
-  // Referencia de cada producto: la mediana de las 4 empresas = 1,125 × base. Día 1/1,125 = 0,889; Coto 1,1/1,125 = 0,978; Disco 1,2/1,125 = 1,067.
-  ok('V22150-cadenas cada cadena se compara con los mismos productos (mismo código de barras): Día 0,89, Coto 0,98 y Disco 1,07 del precio de referencia, con 21 productos cada una',
-    !!ix('dia') && !!ix('coto') && !!ix('disco') && cerca(ix('dia').indice, 0.889) && cerca(ix('coto').indice, 0.978) && cerca(ix('disco').indice, 1.067) && ix('disco').eans === 21,
-    JSON.stringify(['dia', 'coto', 'disco'].map(c => ix(c) && [c, ix(c).indice.toFixed(3), ix(c).eans])));
+  // Referencia de cada código: la mediana de las 4 empresas = 1,125 × base. Día 1/1,125 = 0,889; Coto 1,1/1,125 = 0,978; Disco 1,2/1,125 = 1,067.
+  const mp = ra.indicesCadena && ra.indicesCadena.get('GBA'), mpx = c => mp && mp.get(c);
+  ok('V22150-cadenas leerSepa compara cada cadena con el mismo producto (mismo código de barras, contra la mediana de las empresas): Día 0,89, Coto 0,98 y Disco 1,07, con 21 comparaciones; los arroces premium que solo vende Disco no entran',
+    !!mpx('dia') && cerca(mpx('dia').indice, 0.889) && cerca(mpx('coto').indice, 0.978) && cerca(mpx('disco').indice, 1.067) && mpx('disco').productos === 21,
+    JSON.stringify(['dia', 'coto', 'disco'].map(c => mpx(c) && [c, mpx(c).indice.toFixed(3), mpx(c).productos])));
   const zona = ra.items.get('Arroz').get('GBA');
-  // Medianas por empresa: Día 2500, Coto 2750, almacén 2875, Disco 3000 (sin los premium sería 3000 igual: son 3 de 24) → mediana de las 4 = 2812,5.
-  const todas = []; for (const [, b] of EANS) { for (let k = 0; k < 12; k++) todas.push(b); for (let k = 0; k < 4; k++) todas.push(b * 1.1); for (let k = 0; k < 3; k++) todas.push(b * 1.2, b * 1.15) }
-  todas.sort((a, b) => a - b);
-  const medPorSucursal = (todas[(todas.length - 1) >> 1] + todas[todas.length >> 1]) / 2;
-  ok('V22150-cadenas el precio de la zona es la mediana de las medianas de cada empresa: las 12 sucursales de Día ya no lo definen (antes daba ' + Math.round(medPorSucursal) + ')',
-    cerca(zona.med, 2812.5, 30) && zona.med > medPorSucursal + 100 && zona.com === 4, Math.round(zona.med) + ' · ' + JSON.stringify({ n: zona.n, com: zona.com }));
-  ok('V22150-cadenas el precio de la zona queda dentro del rango del 25 % al 75 % que se publica con él (si no, la validación rechaza el archivo)', zona.p25 <= zona.med && zona.med <= zona.p75, JSON.stringify([zona.p25, zona.med, zona.p75].map(Math.round)));
-  // Tres empresas con 3 sucursales a ~5.000 y una con 30 sucursales a ~2.000: la mediana de las empresas (5.000) cae fuera del rango de todas
-  // las observaciones (casi todas de la empresa grande) y queda en su borde.
-  const bordeZip = join(dir, 'borde.zip');
-  writeFileSync(bordeZip, sepaZip([[1, 'Día %', 30, [1900, 2000, 2100], 4], [2, 'COTO CICSA', 3, [4900, 5000, 5100], 4], [3, 'Disco', 3, [4900, 5000, 5100], 4], [4, 'Otro almacén', 3, [4900, 5000, 5100], 4]]));
-  const zb = (await leerSepa(bordeZip, MAPA)).items.get('Zanahoria').get('GBA');
-  ok('V22150-cadenas si la mediana de las empresas cae fuera de ese rango, queda en el borde (acá, en el 75 %)', zb.med === zb.p75 && zb.p25 <= zb.med, JSON.stringify([zb.p25, zb.med, zb.p75].map(Math.round)));
-  const baseA = { version: 1, mes: previo.mes, fuente: previo.fuente, items: [{ n: 'Arroz', b: 'kg', k: 'almacén', p: { GBA: 2700 } }], regiones: previo.regiones };
-  const { datos: da } = componer({ previo: baseA, indec: null, sepa: ra, mapa: MAPA_ARROZ, hoy: '2026-11-03' });
-  const ref = da.items.find(i => i.n === 'Arroz').s.GBA, disco = da.cadenas.Arroz.disco.GBA[0];
-  ok('V22150-cadenas los arroces premium que solo vende Disco no lo encarecen: su precio es el de la zona × 1,07, y no la mediana de lo que vende',
-    cerca(disco / ref, 1.067, 0.02) && disco < ix('disco').med, `zona ${ref} · Disco ${disco} · mediana de Disco ${Math.round(ix('disco').med)}`);
-  ok('V22150-cadenas componer() guarda el índice general de cada cadena por región en "cadenasIndice": { GBA: { dia: [0.89, 21], coto: [0.98, 21], disco: [1.07, 21] } }',
-    !!da.cadenasIndice && JSON.stringify(da.cadenasIndice.GBA) === JSON.stringify({ dia: [0.89, 21], coto: [0.98, 21], disco: [1.07, 21] }), JSON.stringify(da.cadenasIndice));
-  const catA = new Set(['Arroz']);
-  const maloI = f => { const d = clon(da); f(d); return validar(d, { catalogo: catA, hoy: '2026-11-03' }).some(x => /cadenasIndice/.test(x)) };
-  ok(`V22150-cadenas el índice pasa las validaciones y se rechaza uno fuera de 0,5 a 2, con menos de ${CADENA_MIN_EAN_REGION} productos, de una cadena desconocida o de una región inventada`,
-    validar(da, { catalogo: catA, hoy: '2026-11-03' }).length === 0 && maloI(d => { d.cadenasIndice.GBA.dia = [3, 21] }) && maloI(d => { d.cadenasIndice.GBA.dia = [0.9, 5] })
-    && maloI(d => { d.cadenasIndice.GBA.supermercadoX = [1, 30] }) && maloI(d => { d.cadenasIndice.Atlantida = { dia: [1, 30] } }), validar(da, { catalogo: catA, hoy: '2026-11-03' }).join(' | '));
-  const { datos: daSin } = componer({ previo: da, indec: null, sepa: null, mapa: MAPA_ARROZ, hoy: '2026-11-10' });
-  ok('V22150-cadenas si esa vez no se pudo bajar SEPA, se conserva el índice anterior', JSON.stringify(daSin.cadenasIndice) === JSON.stringify(da.cadenasIndice));
-  // Sin productos iguales (verdura suelta): la mediana de la cadena se publica solo si no se aparta más de 1,5 veces de la región.
-  const sueltaZip = join(dir, 'suelta.zip');
-  writeFileSync(sueltaZip, sepaZip([[1, 'COTO CICSA', 4, [5000, 5200, 5400], 4], [2, 'Día %', 3, [2400, 2500, 2600], 4], [3, 'Almacén de barrio', 3, [2600, 2700, 2800], 5], [4, 'Otro almacén', 3, [2500, 2600, 2700], 4]]));
-  const rs = await leerSepa(sueltaZip, MAPA);
-  const { datos: ds } = componer({ previo: base, indec: null, sepa: rs, mapa: { items: [{ n: 'Zanahoria', b: 'kg', cat: 'verduras' }] }, hoy: '2026-11-03' });
-  const zs = ds.items.find(i => i.n === 'Zanahoria').s.GBA, cs = (ds.cadenas && ds.cadenas.Zanahoria) || {};
-  ok('V22150-cadenas sin productos iguales para comparar, una cadena a más de 1,5 veces de la zona no se publica (Coto a ~5.200 con la zona a ~2.650) y una cercana sí (Día)',
-    !cs.coto && !!cs.dia && rs.cadenas.get('Zanahoria').get('coto') && !(rs.cadenas.get('Zanahoria').get('coto').get('GBA').indice), `zona ${zs} · ${JSON.stringify(cs)}`);
+  ok('V22150-cadenas el precio de la región sigue siendo la mediana de todas las observaciones (dentro de su rango del 25 % al 75 %)', zona.p25 <= zona.med && zona.med <= zona.p75 && zona.com === 4, JSON.stringify([zona.p25, zona.med, zona.p75].map(Math.round)));
+  // Índice de cada cadena (lo que suele costar ahí lo que usa la app): 20 ingredientes de prueba, Día a 0,9 de la región, Coto a 1,04, Disco a 1,2 en
+  // 19 de ellos y a 1,7 en uno (marca premium: no se publica), y Vea solo en 10 (no alcanza para el índice).
+  const ING = Array.from({ length: 20 }, (_, i) => ({ n: 'Ingrediente ' + i, b: 'kg', cat: 'almacén' }));
+  const regs = v => new Map([['GBA', { med: v, p25: v * 0.9, p75: v * 1.1, n: 50, com: 5 }]]);
+  const cad = (med) => new Map([['GBA', { med, n: 30, suc: 6 }]]);
+  const sepaFalsa = {
+    fecha: '2026-12-16', recurso: 'prueba', cuentas: { filas: 1, sucursales: 1, comercios: 1 },
+    items: new Map(ING.map((m, i) => [m.n, regs(1000 + 100 * i)])),
+    cadenas: new Map(ING.map((m, i) => { const z = 1000 + 100 * i, mm = new Map([['dia', cad(z * 0.9)], ['coto', cad(z * 1.04)], ['disco', cad(z * (i === 0 ? 1.7 : 1.2))]]); if (i < 10) mm.set('vea', cad(z)); return [m.n, mm] })),
+    indicesCadena: new Map([['GBA', new Map([['dia', { indice: 0.99, productos: 140 }], ['disco', { indice: 1.03, productos: 65 }]])]]),
+  };
+  const baseF = { version: 1, mes: previo.mes, fuente: previo.fuente, items: ING.map((m, i) => ({ n: m.n, b: 'kg', k: 'almacén', p: { GBA: 1000 + 100 * i } })), regiones: previo.regiones };
+  const { datos: df } = componer({ previo: baseF, indec: null, sepa: sepaFalsa, mapa: { items: ING }, hoy: '2026-12-16' });
+  ok('V22150-cadenas una cadena a más de 1,5 veces de la región en un ingrediente no publica ese precio (la marca premium de Disco); antes el tope era 2,5',
+    !df.cadenas['Ingrediente 0'].disco && !!df.cadenas['Ingrediente 1'].disco && !!df.cadenas['Ingrediente 0'].dia, JSON.stringify(df.cadenas['Ingrediente 0']));
+  ok('V22150-cadenas componer() guarda en "cadenasIndice" cuánto suele costar cada cadena contra la región (mediana entre ingredientes, con 20 o más) y, si hay, la comparación con el mismo producto',
+    // Día y Coto con 20 ingredientes; Disco queda con 19 (el premium no se publicó) y Vea con 10: ninguno de los dos llega.
+    !!df.cadenasIndice && JSON.stringify(df.cadenasIndice.GBA) === JSON.stringify({ dia: [0.9, 20, 0.99], coto: [1.04, 20] }),
+    JSON.stringify(df.cadenasIndice));
+  const catF = new Set(ING.map(m => m.n));
+  const maloI = f => { const d = clon(df); f(d); return validar(d, { catalogo: catF, hoy: '2026-12-16' }).some(x => /cadenasIndice/.test(x)) };
+  ok(`V22150-cadenas el índice pasa las validaciones y se rechaza uno fuera de 0,5 a 2, con menos de 20 ingredientes, con el "mismo producto" fuera de rango, de una cadena desconocida o de una región inventada`,
+    validar(df, { catalogo: catF, hoy: '2026-12-16' }).length === 0 && maloI(d => { d.cadenasIndice.GBA.dia = [3, 20] }) && maloI(d => { d.cadenasIndice.GBA.dia = [0.9, 5] }) && maloI(d => { d.cadenasIndice.GBA.dia = [0.9, 20, 4] })
+    && maloI(d => { d.cadenasIndice.GBA.supermercadoX = [1, 30] }) && maloI(d => { d.cadenasIndice.Atlantida = { dia: [1, 30] } }), validar(df, { catalogo: catF, hoy: '2026-12-16' }).join(' | '));
+  const { datos: dfSin } = componer({ previo: df, indec: null, sepa: null, mapa: { items: ING }, hoy: '2026-12-23' });
+  ok('V22150-cadenas si esa vez no se pudo bajar SEPA, se conserva el índice anterior', JSON.stringify(dfSin.cadenasIndice) === JSON.stringify(df.cadenasIndice));
 } finally { rmSync(dir, { recursive: true, force: true }) }
 console.log(`${corridas - fallas}/${corridas}`);
 if (filtro && corridas === 0) { console.log(`FALLA no hay pruebas ${filtro}`); process.exit(1) }

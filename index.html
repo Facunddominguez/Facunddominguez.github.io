@@ -19998,6 +19998,17 @@ textoIndiceCadena(x){
   if(Math.abs(pct)<3)return "En el promedio de tu zona";
   return "≈ "+Math.abs(pct)+" % más "+(pct<0?"barato":"caro")+" que el promedio de tu zona"
 },
+notaCadenas(region){
+  let m={};
+  try{const d=preciosDataset();m=(d&&d.meta&&d.meta.cadenasIndice&&d.meta.cadenasIndice[region])||{}}catch(e){}
+  const f=Perfil.fechaPreciosCadena(),mp=Object.values(m).filter(x=>Array.isArray(x)&&x.length===3).map(x=>Math.round(Math.abs(x[2]-1)*100));
+  let t="Comparo lo que suele costar en cada súper lo que usa la app"+(f?", con precios del "+f:"")+".";
+  if(mp.length){
+    const n=Math.max(...mp);
+    t+=n<2?" Con el mismo producto, los precios son casi iguales: la diferencia la hacen las marcas que vende cada uno.":" Con el mismo producto, la diferencia es de hasta "+n+" %: el resto lo hacen las marcas que vende cada uno."
+  }
+  return t
+},
 fechaPreciosCadena(){
   try{
     const d=preciosDataset(),f=d&&d.meta&&d.meta.sepa&&d.meta.sepa.fecha;
@@ -20423,8 +20434,7 @@ ArmadoInicial.registrar({
     const orden=conIndice.map((c,i)=>[...c,i]).sort((x,y)=>(x[2]?x[2][0]:9)-(y[2]?y[2][0]:9)||x[3]-y[3]);
     A.grupo(caja,null,[...orden.map(([id,nombre,x])=>A.tarjetaOpcion(nombre,x?Perfil.textoIndiceCadena(x):"Sin datos de tu zona",b.cadena===id,"cadena:"+id)),
       A.tarjetaOpcion("Otro o varios","Uso el promedio de tu zona",b.cadena==="otro","cadena:otro")],"armado__opciones armado__cadenas");
-    const f=Perfil.fechaPreciosCadena();
-    caja.append(ce("p","armado__nota armado__cadenas-nota","Comparando los mismos productos en las góndolas de tu zona"+(f?", con precios del "+f:"")+"."))
+    caja.append(ce("p","armado__nota armado__cadenas-nota",Perfil.notaCadenas(b.region)))
   },
   click(boton,b){
     const [k,v]=String(boton.dataset.opcion||"").split(":");
