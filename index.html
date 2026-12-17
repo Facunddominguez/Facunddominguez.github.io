@@ -4225,6 +4225,8 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__chip{min-height:48px;padding:10px 18px;border:1.5px solid var(--linea);border-radius:24px;background:var(--superficie);color:var(--tinta);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
 .armado__chip[aria-pressed="true"],.armado__opcion[aria-pressed="true"],.armado__opcion[aria-checked="true"]{border-color:var(--accion);background:var(--accion-suave);color:var(--tinta)}
 .armado__opciones{display:grid;gap:10px}
+/* v22.15.0: "¿En qué súper?" con la comparación de precios de tu zona: una nota con la fecha debajo de las tarjetas. */
+.armado__cadenas-nota{margin:12px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .armado__opcion{display:grid;gap:2px;min-height:64px;padding:12px 16px;border:1.5px solid var(--linea);border-radius:18px;background:var(--superficie);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
 .armado__opcion-titulo{font-size:17px;font-weight:700}
 .armado__opcion-ayuda{color:var(--secundario);font-size:14px;line-height:1.35}
@@ -19985,6 +19987,23 @@ cadena(){
   const p=Perfil.leer();
   return p?p.cadena:null
 },
+indiceCadena(id,region){
+  try{
+    const d=preciosDataset(),m=d&&d.meta&&d.meta.cadenasIndice&&d.meta.cadenasIndice[region],x=m&&m[id];
+    return Array.isArray(x)&&x[0]>0&&x[1]>0?x:null
+  }catch(e){return null}
+},
+textoIndiceCadena(x){
+  const pct=Math.round((x[0]-1)*100);
+  if(Math.abs(pct)<3)return "En el promedio de tu zona";
+  return "≈ "+Math.abs(pct)+" % más "+(pct<0?"barato":"caro")+" que el promedio de tu zona"
+},
+fechaPreciosCadena(){
+  try{
+    const d=preciosDataset(),f=d&&d.meta&&d.meta.sepa&&d.meta.sepa.fecha;
+    return /^\d{4}-\d{2}-\d{2}$/.test(f||"")?f.slice(8,10)+"/"+f.slice(5,7):""
+  }catch(e){return ""}
+},
 nombreCadena(id){
   if(id==="otro")return "Otro o varios";
   const c=CADENAS_DATOS.cadenas.find(x=>x.id===id);
@@ -20396,7 +20415,16 @@ ArmadoInicial.registrar({
   id:"super",titulo:"¿En qué súper?",ayuda:"Es opcional. Si lo sabés, uso sus precios cuando los tenga.",opcional:true,
   pintar(caja,b){
     const A=ArmadoInicial;
-    A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)))
+    const conIndice=A.CADENAS.filter(([id])=>id!=="otro").map(([id,nombre])=>[id,nombre,Perfil.indiceCadena(id,b.region)]);
+    if(!conIndice.some(c=>c[2])){
+      A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)));
+      return
+    }
+    const orden=conIndice.map((c,i)=>[...c,i]).sort((x,y)=>(x[2]?x[2][0]:9)-(y[2]?y[2][0]:9)||x[3]-y[3]);
+    A.grupo(caja,null,[...orden.map(([id,nombre,x])=>A.tarjetaOpcion(nombre,x?Perfil.textoIndiceCadena(x):"Sin datos de tu zona",b.cadena===id,"cadena:"+id)),
+      A.tarjetaOpcion("Otro o varios","Uso el promedio de tu zona",b.cadena==="otro","cadena:otro")],"armado__opciones armado__cadenas");
+    const f=Perfil.fechaPreciosCadena();
+    caja.append(ce("p","armado__nota armado__cadenas-nota","Comparando los mismos productos en las góndolas de tu zona"+(f?", con precios del "+f:"")+"."))
   },
   click(boton,b){
     const [k,v]=String(boton.dataset.opcion||"").split(":");

@@ -87,6 +87,27 @@ cadena(){
   const p=Perfil.leer();
   return p?p.cadena:null
 },
+// v22.15.0: cuánto más barata o cara es una cadena en una región, comparando los mismos productos (código de barras) con las demás empresas:
+// [índice, productos comparados] de datos/precios.json → cadenasIndice, o null si no hay datos.
+indiceCadena(id,region){
+  try{
+    const d=preciosDataset(),m=d&&d.meta&&d.meta.cadenasIndice&&d.meta.cadenasIndice[region],x=m&&m[id];
+    return Array.isArray(x)&&x[0]>0&&x[1]>0?x:null
+  }catch(e){return null}
+},
+// "≈ 11 % más barato que el promedio de tu zona"; a menos de 3 %, "En el promedio de tu zona".
+textoIndiceCadena(x){
+  const pct=Math.round((x[0]-1)*100);
+  if(Math.abs(pct)<3)return "En el promedio de tu zona";
+  return "≈ "+Math.abs(pct)+" % más "+(pct<0?"barato":"caro")+" que el promedio de tu zona"
+},
+// La fecha de los precios de góndola (SEPA) como "15/12", o "".
+fechaPreciosCadena(){
+  try{
+    const d=preciosDataset(),f=d&&d.meta&&d.meta.sepa&&d.meta.sepa.fecha;
+    return /^\d{4}-\d{2}-\d{2}$/.test(f||"")?f.slice(8,10)+"/"+f.slice(5,7):""
+  }catch(e){return ""}
+},
 // El nombre visible de un súper ("coto" → "Coto"); "otro" → "Otro o varios"; null si no se conoce.
 nombreCadena(id){
   if(id==="otro")return "Otro o varios";
