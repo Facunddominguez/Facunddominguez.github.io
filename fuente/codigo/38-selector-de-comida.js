@@ -297,9 +297,46 @@ function recetasSinCopia(items){
     return []
   }
 }
+// v22.15.0: títulos y ayudas de las secciones del Selector, y el renglón de detalle sin recortar.
+const TITULO_RECETARIO="Del recetario";
+const AYUDA_SECCION_SELECTOR={
+  recientes:"Lo que tuviste en tus semanas hace poco.",
+  mias:"Las que armaste o guardaste vos.",
+  recetas:"Tus recetas, con sus pasos.",
+  ideas:"Recetas de la app. Buscá por nombre o por ingrediente."
+};
+// Mis comidas: los ingredientes, separados por comas (antes, los grupos del plato en un renglón cortado con "…").
+function detalleSelector(it){
+  let ing=[];
+  try{ing=Semana.extractIngredients(it)}catch(e){}
+  ing=[...new Set(ing.filter(Boolean))];
+  return ing.length?ing.join(", "):savedItemLines(it).join(" · ")
+}
+// Del recetario: los minutos de la receta.
+function detalleIdeaSelector(b,idea){
+  let m=0;
+  try{m=Receta.minutos(idea)||idea.minutos||0}catch(e){m=idea.minutos||0}
+  if(m)b.append(ce("span","selector-item__detalle",m+" min"))
+}
+// Buscando o con "Ver todas": primero las que coinciden en el nombre, después por ingrediente; cada grupo por orden alfabético.
+function ordenarIdeasSelector(ideas,q){
+  const t=Explorar.palabras(q||""),enNombre=i=>{const p=" "+Explorar.palabras((i.corto||"")+" "+i.text).join(" ");return t.length&&t.every(x=>p.includes(" "+x))};
+  const nom=i=>normalizeSearchText(i.corto||i.text);
+  return [...ideas].sort((a,b)=>(enNombre(b)?1:0)-(enNombre(a)?1:0)||nom(a).localeCompare(nom(b),"es"))
+}
+function botonVerTodas(h,total){
+  const b=ce("button","button button--text selector__ver-todas","Ver las "+total+" recetas");
+  b.type="button";
+  b.dataset.selectorVerTodas="";
+  b.addEventListener("click",()=>{h.todas=true;if(h.pintar)h.pintar();const s=h.caja&&h.caja.querySelector('[data-selector-seccion="ideas"]');if(s)s.scrollIntoView({block:"start"})});
+  return b
+}
 function seccionesSelector(h,q){
   const pool=slotPool(h.slot),items=MisPlatos.loadSaved().filter(p=>p&&p.type===pool),labels=mealLabels(items),n=normalizeSearchText(String(q||"").trim());
   const nombre=it=>labels.get(it.id)||nombreCortoDeComida(it),coincide=t=>!n||normalizeSearchText(t).includes(n);
+  // v22.15.0: el recetario se busca como en Explorar: por comienzo de palabra en el nombre, los ingredientes y las etiquetas, sin tildes ni
+  // plurales ("pollo" ya no encuentra "repollo", como pasaba buscando un pedazo del texto).
+  const enBusqueda=n?new Set(Explorar.buscar(q)):null,coincideIdea=i=>!n||enBusqueda.has(i);
   // v19.4 (R5-C-04): una comida guardada que no cumple la dieta (o lo que evitás) se ve apagada y dice por qué; sigue a un toque por si querés usarla igual.
   const motivoDe=it=>{
     try{return dietaMotivo(mealName(it)+" "+Semana.extractIngredients(it).join(" "))||Equipos.motivoComida(it)}catch(e){return ""}
@@ -308,10 +345,13 @@ function seccionesSelector(h,q){
   const noGusta=new Set(items.filter(it=>{try{return Gustos.disgustada(Gustos.claveDe(mealName(it)))}catch(e){return false}}).map(it=>it.id));
   const fila=it=>{
     const motivo=motivoDe(it)||(noGusta.has(it.id)?"No te gustó":""),b=ce("button","selector-item"+(it.id===h.id?" is-actual":"")+(motivo?" is-apagado":""));b.type="button";b.dataset.selectorId=it.id;b.append(ce("span","selector-item__nombre",Semana.planPlateLabel(it,nombre(it))));
-    if(!motivo&&typeof Estacion!=="undefined"){let ing=[];try{ing=Semana.extractIngredients(it)}catch(e){}if(Estacion.deLista(ing).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"))}if(motivo){b.append(ce("span","selector-item__motivo",motivo));b.setAttribute("aria-label",nombre(it)+". "+motivo)}const d=savedItemLines(it).join(" · ");if(d)b.append(ce("span","selector-item__detalle",d));if(it.id===h.id)b.setAttribute("aria-current","true");return b
+    if(!motivo&&typeof Estacion!=="undefined"){let ing=[];try{ing=Semana.extractIngredients(it)}catch(e){}if(Estacion.deLista(ing).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"))}if(motivo){b.append(ce("span","selector-item__motivo",motivo));b.setAttribute("aria-label",nombre(it)+". "+motivo)}const d=detalleSelector(it);if(d)b.append(ce("span","selector-item__detalle",d));if(it.id===h.id)b.setAttribute("aria-current","true");return b
   };
   const seccion=(titulo,clave,filas,vacio)=>{
-    const s=ce("section","selector-seccion");s.dataset.selectorSeccion=clave;s.append(ce("h3","selector-seccion__titulo",titulo));if(filas.length)s.append(...filas);else s.append(ce("p","screen__hint",vacio));return s
+    const s=ce("section","selector-seccion");s.dataset.selectorSeccion=clave;s.append(ce("h3","selector-seccion__titulo",titulo));
+    // v22.15.0: cada sección dice en una línea qué hay ahí (Recientes, Mis comidas, Mis recetas y el recetario se confundían).
+    const ayuda=AYUDA_SECCION_SELECTOR[clave];if(ayuda&&filas.length&&!n)s.append(ce("p","selector-seccion__ayuda",ayuda));
+    if(filas.length)s.append(...filas);else s.append(ce("p","screen__hint",vacio));return s
   };
   const out=[];
   // Etapa 53 (R6-O-02): ninguna comida aparece dos veces: las de Recientes van primero y "Mis comidas" y "Mis recetas" muestran el resto.
@@ -333,27 +373,32 @@ function seccionesSelector(h,q){
   // Etapa 29: al elegir desayuno o merienda, también las ideas de desayuno (con sus cantidades y pasos).
   if(pool==="desayuno"){
     const yaEstan=new Set(items.map(it=>normalizeSearchText(mealName(it))));
-    let ideasD=(data.desayunoCatalog||[]).filter(i=>textoPermitido(textoDeIdea(i))&&coincide(i.text+" "+(i.tags||[]).join(" "))&&!yaEstan.has(normalizeSearchText(i.text)));
-    out.push(seccion("Ideas","ideas",ideasD.slice(0,n?20:6).map(i=>{
-      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=i.text;b.append(ce("span","selector-item__nombre",""+i.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((i.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
-    }),n?"Ninguna idea coincide.":"No hay ideas de desayuno que no tengan lo que evitás."))
+    let ideasD=(data.desayunoCatalog||[]).filter(i=>textoPermitido(textoDeIdea(i))&&coincideIdea(i)&&!yaEstan.has(normalizeSearchText(i.text)));
+    if(n||h.todas)ideasD=ordenarIdeasSelector(ideasD,q);
+    const totalD=ideasD.length;
+    out.push(seccion(TITULO_RECETARIO,"ideas",[...ideasD.slice(0,n||h.todas?Infinity:6).map(i=>{
+      const b=ce("button","selector-item");b.type="button";b.dataset.selectorIdea=i.text;b.append(ce("span","selector-item__nombre",""+i.text));if(typeof Estacion!=="undefined"&&Estacion.deLista((i.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));detalleIdeaSelector(b,i);return b
+    }),...(!n&&!h.todas&&totalD>6?[botonVerTodas(h,totalD)]:[])],n?"Ninguna receta del recetario coincide.":"No hay ideas de desayuno que no tengan lo que evitás."))
   }
   if(h.slot==="almuerzo"||h.slot==="cena"){
     let ideas=[];
     try{
       // Ronda 8 (K-02): lo que no se puede hacer con tu cocina también se ve, apagado y con el motivo ("Necesita horno"), después de lo que sí.
-      ideas=sugerenciasPara(h.slot,diaDeRutina(fechaDelDiaDelPlan(h.dia)),{conImposibles:true}).filter(x=>x.tipo==="idea"&&coincide(x.idea.text+" "+(x.idea.tags||[]).join(" ")))
+      ideas=sugerenciasPara(h.slot,diaDeRutina(fechaDelDiaDelPlan(h.dia)),{conImposibles:true}).filter(x=>x.tipo==="idea"&&coincideIdea(x.idea))
     }catch(e){
     }
     // Una idea que ya está en Mis comidas (guardada con su nombre) aparece una sola vez, ahí.
     const yaEstan=new Set(items.map(it=>normalizeSearchText(mealName(it)))),vistas=new Set();
     ideas=ideas.filter(x=>{const k=normalizeSearchText(x.idea.text);if(yaEstan.has(k)||vistas.has(k))return false;vistas.add(k);return true});
     ideas.sort((a,b)=>b.peso-a.peso);
+    // v22.15.0: sin buscar se proponen 6 y "Ver las N recetas" muestra todas; buscando (nombre, ingredientes o etiquetas) aparecen todas las que coinciden, sin tope.
+    if(n||h.todas){const orden=ordenarIdeasSelector(ideas.map(x=>x.idea),q),pos=new Map(orden.map((i,k)=>[i,k]));ideas.sort((a,b)=>pos.get(a.idea)-pos.get(b.idea))}
     const motivoIdea=x=>{try{return Equipos.motivoIdea(x.idea)}catch(e){return ""}},posibles=ideas.filter(x=>!motivoIdea(x)),imposibles=ideas.filter(x=>motivoIdea(x));
-    ideas=[...posibles.slice(0,n?20:6),...imposibles.slice(0,n?10:2)];
-    out.push(seccion("Ideas","ideas",ideas.map(x=>{
-      const motivo=motivoIdea(x),b=ce("button","selector-item"+(motivo?" is-apagado":""));b.type="button";b.dataset.selectorIdea=x.idea.text;b.append(ce("span","selector-item__nombre",""+x.idea.text));if(motivo)b.append(ce("span","selector-item__motivo",motivo));if(typeof Estacion!=="undefined"&&Estacion.deLista((x.idea.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));return b
-    }),n?"Ninguna idea coincide.":avisoSinSugerencias()));
+    const totalI=ideas.length,todas=n||h.todas;
+    ideas=[...posibles.slice(0,todas?Infinity:6),...imposibles.slice(0,todas?Infinity:2)];
+    out.push(seccion(TITULO_RECETARIO,"ideas",[...ideas.map(x=>{
+      const motivo=motivoIdea(x),b=ce("button","selector-item"+(motivo?" is-apagado":""));b.type="button";b.dataset.selectorIdea=x.idea.text;b.append(ce("span","selector-item__nombre",""+x.idea.text));if(motivo)b.append(ce("span","selector-item__motivo",motivo));if(typeof Estacion!=="undefined"&&Estacion.deLista((x.idea.cantidades||[]).map(c=>c[0])).length)b.append(Estacion.marca("marca-estacion selector-item__estacion"));detalleIdeaSelector(b,x.idea);return b
+    }),...(!todas&&totalI>ideas.length?[botonVerTodas(h,totalI)]:[])],n?"Ninguna receta del recetario coincide.":avisoSinSugerencias()));
     const pocas=dietaAvisoPocas();
     if(pocas)out.at(-1).append(ce("p","screen__hint",pocas))
   }
@@ -366,7 +411,7 @@ function abrirSelector(dia,slot){
   const pool=slotPool(slot),caja=ce("div","selector"),buscar=ce("input"),lista=ce("div","selector__lista"),acciones=ce("div","selector__acciones"),sug=ce("div","selector__sugerencia");
   buscar.type="search";
   buscar.id="selectorBuscar";
-  buscar.placeholder="Buscar en tus comidas e ideas";
+  buscar.placeholder="Buscar por nombre o ingrediente";
   buscar.autocomplete="off";
   buscar.setAttribute("aria-label","Buscar comida");
   // Con una copia fechada abierta, "Armar nueva" y el Sugerime de desayuno terminarían escribiendo en el plan de esta semana: no se ofrecen.
@@ -387,6 +432,7 @@ function abrirSelector(dia,slot){
     dia,slot,modo:"selector",caja,sug,id:(loadPlan()[dia]||{})[slot]||null
   };
   const pintar=()=>lista.replaceChildren(...seccionesSelector(h,buscar.value));
+  h.pintar=pintar;
   buscar.addEventListener("input",pintar);
   pintar();
   huecoAbierto=h;

@@ -3290,14 +3290,15 @@ body.con-hoja{
   font-weight:750;
   overflow-wrap:anywhere
 }
+/* v22.15.0: el detalle (ingredientes o minutos) se lee entero: sin recortar a un renglón con "…". */
 .selector-item__detalle{
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:1;
-  overflow:hidden;
+  display:block;
   font-size:12.5px;
-  color:var(--muted)
+  color:var(--muted);
+  overflow-wrap:anywhere
 }
+.selector-seccion__ayuda{margin:-2px 0 6px;font-size:13px;color:var(--muted)}
+.selector__ver-todas{width:100%;min-height:44px;margin-top:4px}
 /* Pantalla con las herramientas de la Semana (una a la vez, desde el menú ⋯) */
 #planHerramientas [data-herr][hidden]{
   display:none
