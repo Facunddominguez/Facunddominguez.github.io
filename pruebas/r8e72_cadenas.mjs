@@ -164,10 +164,14 @@ try {
   const { datos: df } = componer({ previo: baseF, indec: null, sepa: sepaFalsa, mapa: { items: ING }, hoy: '2026-12-16' });
   ok('V22150-cadenas una cadena a más de 1,5 veces de la región en un ingrediente no publica ese precio (la marca premium de Disco); antes el tope era 2,5',
     !df.cadenas['Ingrediente 0'].disco && !!df.cadenas['Ingrediente 1'].disco && !!df.cadenas['Ingrediente 0'].dia, JSON.stringify(df.cadenas['Ingrediente 0']));
-  ok('V22150-cadenas componer() guarda en "cadenasIndice" cuánto suele costar cada cadena contra la región (mediana entre ingredientes, con 20 o más) y, si hay, la comparación con el mismo producto',
+  ok('V22150-cadenas componer() guarda en "cadenasIndice" cuánto suele costar cada cadena contra la región (media geométrica entre ingredientes, con 20 o más) y, si hay, la comparación con el mismo producto',
     // Día y Coto con 20 ingredientes; Disco queda con 19 (el premium no se publicó) y Vea con 10: ninguno de los dos llega.
     !!df.cadenasIndice && JSON.stringify(df.cadenasIndice.GBA) === JSON.stringify({ dia: [0.9, 20, 0.99], coto: [1.04, 20] }),
     JSON.stringify(df.cadenasIndice));
+  // Media geométrica y no mediana: Carrefour igual a la región en 11 ingredientes y un 30 % más cara en 9. La mediana daría 1,00; el índice, 1,13.
+  const sepaG = { ...sepaFalsa, cadenas: new Map(ING.map((m, i) => { const z = 1000 + 100 * i; return [m.n, new Map([['carrefour', cad(i < 11 ? z : z * 1.3)]])] })) };
+  const { datos: dg } = componer({ previo: baseF, indec: null, sepa: sepaG, mapa: { items: ING }, hoy: '2026-12-16' });
+  ok('V22150-cadenas el índice es la media geométrica: una cadena igual en 11 ingredientes y un 30 % más cara en 9 da 1,13 (la mediana habría dado 1,00)', JSON.stringify(dg.cadenasIndice && dg.cadenasIndice.GBA && dg.cadenasIndice.GBA.carrefour) === '[1.13,20]', JSON.stringify(dg.cadenasIndice));
   const catF = new Set(ING.map(m => m.n));
   const maloI = f => { const d = clon(df); f(d); return validar(d, { catalogo: catF, hoy: '2026-12-16' }).some(x => /cadenasIndice/.test(x)) };
   ok(`V22150-cadenas el índice pasa las validaciones y se rechaza uno fuera de 0,5 a 2, con menos de 20 ingredientes, con el "mismo producto" fuera de rango, de una cadena desconocida o de una región inventada`,

@@ -914,7 +914,7 @@ export function componer({ previo, indec, sepa, mapa, hoy, excepciones = [] }) {
     if (Object.keys(porCad).length) cadenas[o.n] = porCad;
   }
   // v22.15.0: índice de cada cadena por región, para "¿En qué súper?": { región: { cadena: [índice, ingredientes, mismo producto?] } }.
-  // El índice es la mediana, entre los ingredientes que tienen precio de la cadena, de (precio de la cadena / precio de la región): cuánto
+  // El índice es la media geométrica, entre los ingredientes que tienen precio de la cadena, de (precio de la cadena / precio de la región): cuánto
   // suele costar ahí lo que usa la app, con las marcas que vende cada una. El tercero (si hay) es la comparación con el mismo código de barras.
   const cadenasIndice = {};
   if (sepa) {
@@ -925,7 +925,8 @@ export function componer({ previo, indec, sepa, mapa, hoy, excepciones = [] }) {
     }
     for (const [reg, porCad] of Object.entries(razones)) for (const [cad, r] of Object.entries(porCad)) {
       if (r.length < CADENA_MIN_INGREDIENTES) continue;
-      const ind = Math.round(mediana(r) * 100) / 100;
+      // Media geométrica: la mediana daba 1,00 en casi todas, porque en muchos ingredientes el precio de la región coincide con el de una cadena.
+      const ind = Math.round(Math.exp(r.reduce((t, x) => t + Math.log(x), 0) / r.length) * 100) / 100;
       if (ind < 0.5 || ind > 2) continue;
       const mp = sepa.indicesCadena && sepa.indicesCadena.get(reg) && sepa.indicesCadena.get(reg).get(cad);
       (cadenasIndice[reg] || (cadenasIndice[reg] = {}))[cad] = mp && mp.indice >= 0.5 && mp.indice <= 2 ? [ind, r.length, Math.round(mp.indice * 100) / 100] : [ind, r.length];
