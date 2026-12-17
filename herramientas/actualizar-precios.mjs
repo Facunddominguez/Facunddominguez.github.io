@@ -617,8 +617,11 @@ export async function leerSepa(archivo, mapa) {
         const v = a.v.filter(x => x >= bruto.med / 3 && x <= bruto.med * 3);
         if (v.length < SEPA_MIN_OBS || a.com.size < SEPA_MIN_COMERCIOS) { if (reg === 'GBA') cuentas.pocos.push(`${n}: ${v.length} obs, ${a.com.size} comercios`); continue }
         const e = estadistica(v);
+        // Acotada al rango del 25 % al 75 % de todas las observaciones (el que se publica con ella): si una empresa con pocas sucursales
+        // tira la mediana afuera, queda en el borde del rango.
         const porEmpresa = medianaPorEmpresa(a.porCom, bruto.med / 3, bruto.med * 3);
-        out.set(reg, { med: porEmpresa === null ? e.med : porEmpresa, p25: e.p25, p75: e.p75, n: a.vistos, com: a.com.size });
+        const med = porEmpresa === null ? e.med : Math.min(e.p75, Math.max(e.p25, porEmpresa));
+        out.set(reg, { med, p25: e.p25, p75: e.p75, n: a.vistos, com: a.com.size });
       }
       if (out.size) items.set(n, out);
     }

@@ -155,6 +155,13 @@ try {
   const medPorSucursal = (todas[(todas.length - 1) >> 1] + todas[todas.length >> 1]) / 2;
   ok('V22150-cadenas el precio de la zona es la mediana de las medianas de cada empresa: las 12 sucursales de Día ya no lo definen (antes daba ' + Math.round(medPorSucursal) + ')',
     cerca(zona.med, 2812.5, 30) && zona.med > medPorSucursal + 100 && zona.com === 4, Math.round(zona.med) + ' · ' + JSON.stringify({ n: zona.n, com: zona.com }));
+  ok('V22150-cadenas el precio de la zona queda dentro del rango del 25 % al 75 % que se publica con él (si no, la validación rechaza el archivo)', zona.p25 <= zona.med && zona.med <= zona.p75, JSON.stringify([zona.p25, zona.med, zona.p75].map(Math.round)));
+  // Tres empresas con 3 sucursales a ~5.000 y una con 30 sucursales a ~2.000: la mediana de las empresas (5.000) cae fuera del rango de todas
+  // las observaciones (casi todas de la empresa grande) y queda en su borde.
+  const bordeZip = join(dir, 'borde.zip');
+  writeFileSync(bordeZip, sepaZip([[1, 'Día %', 30, [1900, 2000, 2100], 4], [2, 'COTO CICSA', 3, [4900, 5000, 5100], 4], [3, 'Disco', 3, [4900, 5000, 5100], 4], [4, 'Otro almacén', 3, [4900, 5000, 5100], 4]]));
+  const zb = (await leerSepa(bordeZip, MAPA)).items.get('Zanahoria').get('GBA');
+  ok('V22150-cadenas si la mediana de las empresas cae fuera de ese rango, queda en el borde (acá, en el 75 %)', zb.med === zb.p75 && zb.p25 <= zb.med, JSON.stringify([zb.p25, zb.med, zb.p75].map(Math.round)));
   const baseA = { version: 1, mes: previo.mes, fuente: previo.fuente, items: [{ n: 'Arroz', b: 'kg', k: 'almacén', p: { GBA: 2700 } }], regiones: previo.regiones };
   const { datos: da } = componer({ previo: baseA, indec: null, sepa: ra, mapa: MAPA_ARROZ, hoy: '2026-11-03' });
   const ref = da.items.find(i => i.n === 'Arroz').s.GBA, disco = da.cadenas.Arroz.disco.GBA[0];
