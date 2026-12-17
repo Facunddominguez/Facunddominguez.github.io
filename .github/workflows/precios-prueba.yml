@@ -48,6 +48,8 @@ jobs:
           node herramientas/actualizar-precios.mjs --salida "$RUNNER_TEMP/salida/precios-descargado.json" | tee "$RUNNER_TEMP/salida/resumen.txt"
           node herramientas/actualizar-precios.mjs --verificar --archivo-json "$RUNNER_TEMP/salida/precios-descargado.json" | tee -a "$RUNNER_TEMP/salida/resumen.txt"
           node -e "const d=require(process.argv[1]);console.log('mes '+d.mes+' · '+d.items.length+' ingredientes · SEPA '+(d.sepa&&d.sepa.fecha)+' · arroz GBA INDEC '+d.items.find(i=>i.n==='Arroz').p.GBA)" "$RUNNER_TEMP/salida/precios-descargado.json" | tee -a "$RUNNER_TEMP/salida/resumen.txt"
+          # v22.15.0: qué cambia contra lo publicado (zona, índice de cada cadena y precios por cadena), para revisarlo en el log antes del merge.
+          node herramientas/comparar-precios.mjs "$RUNNER_TEMP/salida/precios-descargado.json" datos/precios.json | tee -a "$RUNNER_TEMP/salida/resumen.txt"
       - name: Avisar si la descarga falló
         if: steps.descarga.outcome == 'failure'
         run: echo "::warning title=Precios de SEPA e INDEC::No se pudo descargar o validar SEPA o INDEC. Si el portal está caído, reintentá más tarde; si cambió el formato, hay que revisar herramientas/actualizar-precios.mjs."
