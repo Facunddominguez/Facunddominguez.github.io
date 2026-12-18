@@ -72,7 +72,8 @@
   // Ronda 7 (O-02): sin datos, Recetas oculta el buscador, "Limpiar", los filtros y el orden (10 botones: vuelven con la primera comida y se cuentan con datos) y Compras oculta el período y el interruptor (2); no se eliminó ninguno.
   // Ronda 8 (U-04 y U-06): la Lista pasa de 52 a 49 botones con datos: el ⓘ de cada renglón se vuelve el nombre (sigue siendo un botón por renglón) y el formulario y los botones de editar y borrar de "Otros productos" pasan a la hoja de "+ Agregar algo" (un toque); no se eliminó ninguna función.
   // Ronda 8 (U-08): Recetas pasa de 26 a 19 botones con datos: el orden (Reciente, A–Z, Tipo, Más comido) y "Qué mostrar" salen de la vista y están en el ⋯ y en la hoja de "Filtrar", a un toque; no se eliminó ninguna función.
-  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 19, compras: 49, mas: 9 }, vacio: { hoy: 8, semana: 4, comidas: 3, compras: 6, mas: 9 } };
+  // v22.17.0: la Lista pasa de 49 a 51 botones con datos: la píldora del período (1 botón que abría una hoja) es ahora la barra de 3 partes (Esta semana, La próxima, Las dos) siempre a la vista; sin datos la barra sigue oculta (6). No se eliminó ninguna función.
+  const ANTES = { normal: { hoy: 10, semana: 5, comidas: 19, compras: 51, mas: 9 }, vacio: { hoy: 8, semana: 4, comidas: 3, compras: 6, mas: 9 } };
   const PRINCIPAL = { normal: { hoy: /^(Cocinar|Lo comí)$/, semana: /^Repetir el plan$/, comidas: /^\+ Nueva$/, compras: /^Terminé$/, mas: /Registro/ }, vacio: { hoy: /^Armame la semana$/, semana: /^Armame la semana$/, comidas: /^\+ Nueva$/, compras: /^Armar mi semana$/, mas: /Registro/ } };
   for (const [estado, datos] of [["normal", normal()], ["vacio", {}]]) {
     await H.abrirEn("2026-11-24", datos);
