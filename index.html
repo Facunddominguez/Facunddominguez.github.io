@@ -13371,7 +13371,7 @@ var resetTabs=null;
   for(const b of [bar,document.getElementById("masBoton")])b.addEventListener("click",e=>{
     const t=e.target.closest("[data-section-tab]");
     if(!t)return;
-    if(t.id==="masBoton"&&activeTab==="mas")return switchTab(TABS[antesDeMas]&&antesDeMas!=="mas"?antesDeMas:"hoy");
+    if(t.id==="masBoton"&&activeTab==="mas"){switchTab(TABS[antesDeMas]&&antesDeMas!=="mas"?antesDeMas:"hoy");delete memories.mas;return}
     switchTab(t.dataset.sectionTab)
   });
   const observer=new MutationObserver(records=>{

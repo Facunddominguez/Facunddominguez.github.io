@@ -114,7 +114,8 @@ var resetTabs=null;
     const t=e.target.closest("[data-section-tab]");
     if(!t)return;
     // v22.17.0: tocar ☰ con Más abierto (en su inicio o en una de sus pantallas) lo cierra y vuelve a la pestaña de antes, como la dejaste.
-    if(t.id==="masBoton"&&activeTab==="mas")return switchTab(TABS[antesDeMas]&&antesDeMas!=="mas"?antesDeMas:"hoy");
+    // Cerrado así, Más se vuelve a abrir en su inicio (no en la pantalla de Más donde quedó).
+    if(t.id==="masBoton"&&activeTab==="mas"){switchTab(TABS[antesDeMas]&&antesDeMas!=="mas"?antesDeMas:"hoy");delete memories.mas;return}
     switchTab(t.dataset.sectionTab)
   });
   const observer=new MutationObserver(records=>{

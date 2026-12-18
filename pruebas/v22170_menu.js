@@ -28,6 +28,9 @@
     ok("V22170-menu dentro de una pantalla de Más (Preferencias) el botón sigue siendo la cruz", activa() === "preferencias" && icono() === "#i-cerrar", activa());
     await tocar();
     ok("V22170-menu tocarla ahí cierra Más y vuelve a Semana", pestana() === "semana" && activa() === "plan", pestana() + " · " + activa());
+    await tocar();
+    ok("V22170-menu cerrado desde Preferencias, Más se vuelve a abrir en su inicio (no en Preferencias)", activa() === "home" && doc().getElementById("home").dataset.homeTab === "mas", activa());
+    await tocar();
     // Si Más se abrió desde el código (openTab("mas")), también vuelve a donde estabas.
     ev('openTab("miscomidas")'); await espera(300); ev('openTab("mas")'); await espera(300);
     await tocar();
