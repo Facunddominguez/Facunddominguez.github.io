@@ -337,6 +337,8 @@ palabrasDeAlergias(ids){
 },
 // Los renglones de "Armando tu semana": se tildan a medida que avanza el cálculo de verdad.
 PASOS_DE_ARMADO:["Mirando lo de estación","Eligiendo recetas","Calculando la lista","Revisando el presupuesto","Listo"],
+// v22.16.0: cuánto se queda cada renglón tildado antes de pasar al siguiente (ms). Suman 2,2 s: con el cálculo, la pantalla dura menos de 3.
+RITMO_ARMADO:[450,450,450,450,400],
 // Con "reducir movimiento" no hay animación ni esperas de por medio.
 sinMovimiento(){
   try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}
@@ -346,22 +348,29 @@ async armarLaSemana(tildar){
   const A=ArmadoInicial,modo=A.b.modoSemana==="todo"?"todo":"vacios";
   let res=null;
   // 1. Lo de estación entra en las preferencias de Armame (v20.11): acá solo se mira qué temporada es.
-  try{if(typeof Estacion!=="undefined")Estacion.temporada()}catch(e){}
-  await tildar(0);
+  // v22.16.0: cada renglón, al tildarse, dice el dato real de ese paso ("Es verano: durazno, damasco o frutilla", "28 comidas"…).
+  let estacion="";
+  try{if(typeof Estacion!=="undefined"){const t=Estacion.temporada(),f=Estacion.ejemplosFruta();if(t)estacion="Es "+t+(f?": "+f:"")}}catch(e){}
+  await tildar(0,estacion);
   // 2. Se escribe todo y se eligen las comidas.
   A.guardar();
   try{
     if(typeof ArmameSemana!=="undefined"&&(modo==="todo"||ArmameSemana.huecosVacios()>0))res=ArmameSemana.armar({modo})
   }catch(e){res=null}
-  await tildar(1);
+  const n=res&&res.llenos>0?res.llenos:0;
+  await tildar(1,n?n+(n===1?" comida":" comidas"):"");
   // 3. Se escribe el plan y se calcula la lista.
-  try{if(res)res=ArmameSemana.aplicar(res);costoSemanaPlan()}catch(e){res=null}
-  await tildar(2);
+  let c=null;
+  try{if(res)res=ArmameSemana.aplicar(res);c=costoSemanaPlan()}catch(e){res=null}
+  const prods=c&&Array.isArray(c.productos)?c.productos.length:0;
+  await tildar(2,prods?prods+(prods===1?" producto":" productos"):"");
   // 4. Se revisa contra el presupuesto y contra lo que evitás.
   A.armada=res;
   try{A.limites=A.diagnosticar(res)}catch(e){A.limites=null}
-  await tildar(3);
-  await tildar(4)
+  let presu="";
+  try{const total=c&&c.total>0?Math.round(c.total):0,tope=ArmameSemana.presupuestoSemanal();if(total)presu="≈ "+A.pesos(total)+(tope?" de "+A.pesos(tope):"")}catch(e){}
+  await tildar(3,presu);
+  await tildar(4,"")
 },
 // K-06: si lo que evitás o la falta de un equipo dejan pocas opciones (o huecos sin llenar), dice qué limita y qué se ganaría aflojándolo.
 // Devuelve null si hay opciones de sobra; si no, {texto, ofertas:[{texto, aplicar(b), confirma}]}.
@@ -880,25 +889,50 @@ ArmadoInicial.registrar({
   pintar(caja){
     const A=ArmadoInicial,ol=ce("ol","armado__pasos");
     ol.id="armadoPasos";
+    ol.setAttribute("aria-live","polite");
     if(A.sinMovimiento())ol.dataset.sinMovimiento="";
+    // v22.16.0: arriba, el platito de la app se va armando por cuartos a medida que avanza (verdura, proteína, almidón y fruta) y al final
+    // lleva el tilde en el centro. Es decorativo: lo que pasa lo dicen los renglones.
+    const plato=ce("div","armado__plato");
+    plato.id="armadoPlato";
+    plato.setAttribute("aria-hidden","true");
+    const R=20,C=2*Math.PI*R,cuarto=C/4,hueco=2.5;
+    plato.innerHTML=`<svg class="platito armado__plato-svg" viewBox="0 0 56 56" width="112" height="112"><circle class="platito__pista" cx="28" cy="28" r="${R}"/>`+
+      Platito.GRUPOS.map(([k],i)=>`<circle class="platito__seg platito__seg--${k} armado__seg" data-seg="${i}" cx="28" cy="28" r="${R}" style="--largo:${(cuarto-hueco).toFixed(2)}" stroke-dashoffset="${(-i*cuarto).toFixed(2)}" transform="rotate(-90 28 28)"/>`).join("")+
+      `</svg><span class="armado__plato-tilde">${Iconos.svg("check")}</span>`;
     for(const t of A.PASOS_DE_ARMADO){
-      const li=ce("li","armado__paso"),tilde=ce("span","armado__tilde");
+      const li=ce("li","armado__paso"),tilde=ce("span","armado__tilde"),textos=ce("span","armado__paso-textos");
       tilde.setAttribute("aria-hidden","true");
       tilde.innerHTML=Iconos.svg("check","ico--sm");
-      li.append(tilde,ce("span","armado__paso-texto",t));
+      textos.append(ce("span","armado__paso-texto",t),ce("span","armado__paso-detalle",""));
+      li.append(tilde,textos);
       ol.append(li)
     }
-    caja.append(ol)
+    caja.append(plato,ol)
   },
   alEntrar(){
     const A=ArmadoInicial,quieto=A.sinMovimiento();
-    const tildar=async i=>{
-      const li=document.querySelectorAll("#armadoPasos .armado__paso")[i];
-      if(li){li.classList.add("is-hecho");li.setAttribute("data-hecho","")}
-      // Un respiro para que se vea cada tilde (menos de un segundo en total); con "reducir movimiento", ninguno.
-      await new Promise(r=>setTimeout(r,quieto?0:160))
+    const lis=()=>[...document.querySelectorAll("#armadoPasos .armado__paso")];
+    const actual=i=>lis().forEach((li,k)=>li.classList.toggle("is-actual",k===i&&!li.classList.contains("is-hecho")));
+    const tildar=async(i,detalle)=>{
+      const li=lis()[i];
+      if(li){
+        li.classList.remove("is-actual");
+        li.classList.add("is-hecho");
+        li.setAttribute("data-hecho","");
+        const d=li.querySelector(".armado__paso-detalle");
+        if(d&&detalle)d.textContent=detalle
+      }
+      const seg=document.querySelector('#armadoPlato [data-seg="'+i+'"]');
+      if(seg)seg.classList.add("is-visible");
+      if(i>=A.PASOS_DE_ARMADO.length-1){const p=document.getElementById("armadoPlato");if(p)p.classList.add("is-listo")}
+      actual(i+1);
+      // v22.16.0: un respiro para que se lea cada renglón con su dato (unos 2 segundos en total; antes, 0,8). Los tildes siguen al cálculo:
+      // la espera va después de cada paso, nunca antes. Con "reducir movimiento", ninguna.
+      await new Promise(r=>setTimeout(r,quieto?0:A.RITMO_ARMADO[i]||0))
     };
     (async()=>{
+      actual(0);
       await new Promise(r=>setTimeout(r,0));
       if(!A.abierto||A.actual().id!=="armando")return;
       try{

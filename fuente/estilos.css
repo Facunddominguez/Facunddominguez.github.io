@@ -4265,6 +4265,20 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 .armado__paso.is-hecho .armado__tilde{border-color:var(--accion);color:var(--accion-texto);background:var(--accion-suave);animation:armadoTildar 220ms ease-out}
 @keyframes armadoTildar{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.armado__paso.is-hecho .armado__tilde{animation:none}}
+/* v22.16.0: "Armando tu semana" con el platito que se arma por cuartos, el renglón en curso con un circulito que gira y el dato real de cada paso. */
+.armado__plato{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:12px auto 8px}
+.armado__seg{fill:none;stroke-width:9;stroke-dasharray:0 200;transition:stroke-dasharray 420ms ease-out}
+.armado__seg.is-visible{stroke-dasharray:var(--largo) 200}
+.armado__plato-tilde{position:absolute;inset:0;display:grid;place-items:center;color:var(--accion);opacity:0;transform:scale(.6);transition:opacity 260ms ease-out,transform 260ms ease-out}
+.armado__plato-tilde .ico{width:34px;height:34px}
+.armado__plato.is-listo .armado__plato-tilde{opacity:1;transform:none}
+.armado__paso-textos{display:grid;gap:1px}
+.armado__paso-detalle{font-size:14px;color:var(--secundario)}
+.armado__paso-detalle:empty{display:none}
+.armado__paso.is-actual{color:var(--tinta)}
+.armado__paso.is-actual .armado__tilde{border:2.5px solid var(--hundido);border-top-color:var(--accion);animation:armadoGirar 800ms linear infinite}
+@keyframes armadoGirar{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.armado__seg,.armado__plato-tilde{transition:none}.armado__paso.is-actual .armado__tilde{animation:none;border-color:var(--accion)}}
 .armado__costo{display:grid;gap:8px}
 .armado__barra-costo{height:10px;border-radius:5px;background:var(--hundido);overflow:hidden}
 .armado__barra-costo span{display:block;height:100%;width:var(--uso,0%);border-radius:5px;background:var(--accion)}
