@@ -4175,7 +4175,15 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .bienvenida__borde{fill:var(--superficie);stroke:var(--linea)}
 #misplatos.is-vacia .menu-search,#misplatos.is-vacia #savedKindRow,#misplatos.is-vacia #sortRow{display:none}
 #misplatos.is-vacia #savedList .empty-state{padding:36px 8px 24px}
-#compras.is-vacia #comprasPildora,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
+#compras.is-vacia #comprasPeriodoGrupo,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
+/* v22.17.0: el período de la Lista es una barra de 3 partes siempre a la vista (como los filtros de la despensa) con las fechas debajo. */
+#compras .compras-periodo{margin:4px 0 10px}
+#compras .compras-periodo__botones{grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--hundido)}
+#compras .compras-periodo__boton,#compras .compras-periodo__boton[aria-pressed="false"]{min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:var(--secundario);font-size:15px;font-weight:650;box-shadow:none}
+#compras .compras-periodo__boton[aria-pressed="true"]{background:var(--superficie);border:0;color:var(--tinta);box-shadow:0 1px 4px var(--sombra)}
+[data-theme="dark"] #compras .compras-periodo__boton[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--secundario)}
+.compras-periodo__rango{margin:6px 2px 0;font-size:14px;color:var(--tinta)}
+.compras-periodo__rango:empty{display:none}
 .empty-state__title{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.2}
 .empty-state__text{margin-bottom:0;color:var(--secundario);font-size:15px}
 /* Ronda 7 · Etapa 63 (D-02): ningún texto de menos de 13 px (solo las etiquetas en mayúsculas llegan a 12 px). */

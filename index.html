@@ -4176,7 +4176,15 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .bienvenida__borde{fill:var(--superficie);stroke:var(--linea)}
 #misplatos.is-vacia .menu-search,#misplatos.is-vacia #savedKindRow,#misplatos.is-vacia #sortRow{display:none}
 #misplatos.is-vacia #savedList .empty-state{padding:36px 8px 24px}
-#compras.is-vacia #comprasPildora,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
+#compras.is-vacia #comprasPeriodoGrupo,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
+/* v22.17.0: el período de la Lista es una barra de 3 partes siempre a la vista (como los filtros de la despensa) con las fechas debajo. */
+#compras .compras-periodo{margin:4px 0 10px}
+#compras .compras-periodo__botones{grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--hundido)}
+#compras .compras-periodo__boton,#compras .compras-periodo__boton[aria-pressed="false"]{min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:var(--secundario);font-size:15px;font-weight:650;box-shadow:none}
+#compras .compras-periodo__boton[aria-pressed="true"]{background:var(--superficie);border:0;color:var(--tinta);box-shadow:0 1px 4px var(--sombra)}
+[data-theme="dark"] #compras .compras-periodo__boton[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--secundario)}
+.compras-periodo__rango{margin:6px 2px 0;font-size:14px;color:var(--tinta)}
+.compras-periodo__rango:empty{display:none}
 .empty-state__title{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.2}
 .empty-state__text{margin-bottom:0;color:var(--secundario);font-size:15px}
 /* Ronda 7 · Etapa 63 (D-02): ningún texto de menos de 13 px (solo las etiquetas en mayúsculas llegan a 12 px). */
@@ -4411,8 +4419,7 @@ body.armando .app-shell{padding-top:0;padding-bottom:0}
 <div class="semana-vacia" id="planVacia" hidden><p class="semana-vacia__frase" id="planVaciaFrase"></p><button class="button button--primary" type="button" data-armame>Armame la semana</button></div>
 <div class="semana-dia" id="currentPlanPanel"><button class="button button--soft armame-planes" type="button" data-planes-guardados hidden aria-label="Usar un plan guardado">Mis planes</button><h3 class="semana-dia__titulo" id="planDiaTitulo"></h3><p class="screen__hint" id="planDiaCosto" hidden></p><p class="screen__hint" id="planPreciosEstado" hidden></p><p class="screen__hint" id="planHint" hidden></p><div class="semana-huecos" id="planList"></div></div></section>
 <section class="screen card" id="compras"><div class="semana-cabeza lista-cabeza"><div class="semana-cabeza__fila"><p class="screen__kicker" id="comprasEtiqueta"></p><div class="semana-cabeza__botones"><button class="redondo" type="button" data-compras-compartir aria-label="Compartir la lista"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-compartir"/></svg></button><button class="redondo semana-menu" type="button" data-compras-menu aria-label="Más opciones de compras" aria-haspopup="dialog">⋯</button></div></div><h2 class="screen__title">La lista</h2></div>
-<div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="true">Lista</button><button type="button" class="segmento__boton" id="comprasDespensa" data-open-pantry aria-pressed="false">Despensa</button></div><button type="button" class="pildora" id="comprasPildora" data-compras-periodo-abrir aria-haspopup="dialog"><span id="comprasPildoraTexto">Esta semana</span><svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-abajo"/></svg></button>
-<div class="compras-periodo" id="comprasPeriodoGrupo" hidden role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La semana que viene</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span id="comprasDescontarTexto">Ya descontado lo que tenés</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><p class="screen__hint" id="comprasDiferencia" hidden></p><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p>
+<div class="segmento" role="group" aria-label="Compras"><button type="button" class="segmento__boton" data-compras-vista="lista" aria-pressed="true">Lista</button><button type="button" class="segmento__boton" id="comprasDespensa" data-open-pantry aria-pressed="false">Despensa</button></div><div class="compras-periodo" id="comprasPeriodoGrupo" role="group" aria-labelledby="comprasPeriodoTitulo"><div class="compras-periodo__cabeza"><p class="compras-periodo__titulo" id="comprasPeriodoTitulo">Comprar para</p><p class="screen__hint compras-periodo__hint" id="comprasHint"></p></div><div class="compras-periodo__botones"><button type="button" class="compras-periodo__boton" data-compras-periodo="esta" aria-pressed="false">Esta semana</button><button type="button" class="compras-periodo__boton" data-compras-periodo="proxima" aria-pressed="false">La próxima</button><button type="button" class="compras-periodo__boton" data-compras-periodo="dos" aria-pressed="false">Las dos</button></div><p class="compras-periodo__rango" id="comprasRango" aria-live="polite"></p></div><button type="button" class="compras-presupuesto" id="comprasPresupuesto" data-compras-herr="presupuesto"></button><div class="compras-controles"><label class="interruptor" for="comprasDescontar"><input type="checkbox" id="comprasDescontar" role="switch" checked><span id="comprasDescontarTexto">Ya descontado lo que tenés</span></label></div><p class="screen__hint" id="comprasSummary" aria-live="polite"></p><p class="screen__hint" id="comprasDiferencia" hidden></p><p class="screen__hint" id="comprasBoughtStatus" aria-live="polite"></p>
 <div id="comprasList"></div><div class="compras-seccion" id="comprasExtras"><h3 class="compras-seccion__titulo">Otros productos</h3><div id="manualShopList"></div><button class="button button--text compras-agregar-algo" type="button" data-manual-abrir="">+ Agregar algo</button></div><div class="home-group compras-agregar" id="manualShoppingPanel" hidden><h3 class="plan-day__title">Agregar producto</h3><form id="manualShoppingForm"><div class="portion-field"><label for="manualShopName">Producto</label><input id="manualShopName" type="text" maxlength="100" required placeholder="Ej.: detergente"></div><div class="portion-field"><label for="manualShopAmount">Cantidad</label><input id="manualShopAmount" type="text" maxlength="80" placeholder="Ej.: 1 botella"></div><div class="summary-actions"><button class="button button--soft" type="submit" id="manualShopSubmit">Agregar</button><button class="button button--soft is-hidden" type="button" data-manual-cancel>Cancelar edición</button></div></form></div><p id="manualShopStatus" class="screen__hint" aria-live="polite"></p><p class="screen__hint" id="comprasStatus" aria-live="polite"></p><div class="compras-barra" id="comprasBarra"><div class="compras-barra__texto"><strong class="compras-barra__total" id="comprasBarraTotal"></strong><span class="compras-barra__estado" id="comprasBarraEstado"></span></div><button class="button button--primary" type="button" id="comprasBought" aria-label="Terminé de comprar">Terminé</button></div></section>
 <section class="screen card" id="bf_fruit"><p class="screen__kicker">Paso 1 de 4</p><h2 class="screen__title">Frutas</h2><h3 class="home-section-label" id="fruitAskWhich">¿Qué fruta?</h3><p class="screen__hint" id="fruitCount">Elegí hasta 3.</p><div class="grid grid--one" id="fruit"></div><h3 class="home-section-label" id="fruitAskHow">¿Cómo?</h3><div class="filter-row" id="fruitForms" role="group" aria-labelledby="fruitAskHow"></div><div class="filter-row" id="fruitPreps" role="group" aria-label="Qué preparación" hidden></div></section>
 <section class="screen card" id="bf_prot"><p class="screen__kicker">Paso 2 de 4</p><h2 class="screen__title">Proteína</h2><p class="screen__hint">Elegí una opción.</p><div class="grid grid--one" id="bfprot"></div></section>
@@ -8204,8 +8211,19 @@ elegirPeriodo(periodo){
 pintarPeriodo(){
   const periodo=Compras.periodoActual();
   for(const b of document.querySelectorAll("[data-compras-periodo]"))b.setAttribute("aria-pressed",String(b.dataset.comprasPeriodo===periodo));
-  const t=document.getElementById("comprasPildoraTexto");
-  if(t)t.textContent=periodo==="proxima"?"Semana que viene":periodo==="dos"?"Las dos semanas":"Esta semana"
+  const r=document.getElementById("comprasRango");
+  if(r)r.textContent=Compras.textoRango(periodo)
+},
+textoRango(periodo){
+  const dias=["dom","lun","mar","mié","jue","vie","sáb"],f=d=>dias[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
+  const hoy=new Date(Rutina.localTrainingDate(new Date())+"T12:00:00"),lun=new Date(Semana.semanaActual()+"T12:00:00"),dom=new Date(lun),sig=new Date(Semana.lunesSiguiente()+"T12:00:00"),finSig=new Date(sig);
+  dom.setDate(dom.getDate()+6);
+  finSig.setDate(finSig.getDate()+6);
+  const esLunes=hoy.getDay()===1,esDomingo=hoy.getDay()===0;
+  if(periodo==="proxima")return "Del "+f(sig)+" al "+f(finSig)+".";
+  if(periodo==="dos")return "Del "+f(hoy)+" al "+f(finSig)+(esLunes?": esta semana y la próxima.":": lo que falta de esta semana y toda la próxima.");
+  if(esDomingo)return "Hoy, "+f(hoy)+": el último día de esta semana.";
+  return "Del "+f(hoy)+" al "+f(dom)+(esLunes?".":": lo que falta de esta semana.")
 },
 rangoDelPeriodo(periodo){
   const f=d=>d.getDate()+"/"+(d.getMonth()+1),hoy=new Date(Rutina.localTrainingDate(new Date())+"T12:00:00"),dom=new Date(Semana.semanaActual()+"T12:00:00"),sig=new Date(Semana.lunesSiguiente()+"T12:00:00");
@@ -15620,20 +15638,6 @@ document.addEventListener("click",e=>{
   if(!b)return;
   const d=b.dataset;
   if(d.comprasMenu!==undefined)return ComprasDespensa.abrirMenuCompras();
-  if(d.comprasPeriodoAbrir!==undefined){
-    const caja=ce("div","hueco-hoja__acciones"),actual=Compras.periodoActual();
-    caja.append(ce("p","screen__hint","Ahora: del "+Compras.rangoDelPeriodo(actual).replace(" al "," al ")+"."));
-    for(const [v,t] of [["esta","Esta semana"],["proxima","La semana que viene"],["dos","Las dos"]]){
-      const b=ce("button","button "+(v===actual?"button--primary":"button--secondary"),t);
-      b.type="button";
-      b.dataset.comprasPeriodo=v;
-      b.setAttribute("aria-pressed",String(v===actual));
-      b.addEventListener("click",()=>hoja.cerrar());
-      caja.append(b)
-    }
-    hoja.abrir({titulo:"Comprar para",contenido:[caja],botones:[],foco:false});
-    return
-  }
   if(d.comprasPeriodo)return Compras.elegirPeriodo(d.comprasPeriodo);
   if(d.comprasCompartir!==undefined)return Compras.shareCompras();
   if(d.volverALista){
@@ -16574,26 +16578,45 @@ function costoDelDiaPlan(diaDado){
 }
 function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
   if(!(totalLista>0)||!(totalSemana>0))return "";
-  const dif=totalSemana-totalLista;
-  if(Math.abs(dif)<=Math.max(100,totalSemana*0.02))return "";
-  const n=(k,u,p)=>k+" "+(k===1?u:p),tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,razones=[];
-  if(dif>0){
-    if(tenes)razones.push("ya tenés en casa "+n(tenes,"producto","productos"));
-    if(comprados)razones.push("ya compraste "+n(comprados,"producto","productos"));
-    if(!razones.length)razones.push("la Lista solo suma lo que todavía falta comprar")
-  }else{
-    let enteros=0,soloLista=0;
-    for(const x of items){
-      if(x.group!=="pendiente")continue;
-      const l=costoDeProducto(x,"lista").costo,s=costoDeProducto(x,"semana").costo;
-      if(l>0&&!(s>0))soloLista++;
-      else if(l>s*1.001+1)enteros++
+  const n=(k,u,p)=>k+" "+(k===1?u:p),razones=[];
+  let base=totalSemana,rango=null;
+  const hoy=DAYS.findIndex(d=>d[0]===todayPlanDay());
+  if(hoy>0){
+    let resto=0;
+    try{for(const [d] of DAYS.slice(hoy))resto+=costoDelDiaPlan(d)}catch(e){resto=0}
+    if(resto>0&&resto<totalSemana-Math.max(100,totalSemana*0.02)){
+      try{rango=Compras.rangoDelPeriodo("esta")}catch(e){rango=""}
+      base=resto
     }
-    if(enteros)razones.push("se compran paquetes enteros ("+n(enteros,"producto rinde","productos rinden")+" más de lo que usa la semana)");
-    if(soloLista)razones.push("la Lista suma "+n(soloLista,"producto","productos")+" que no usan las comidas del plan");
-    if(!razones.length)razones.push("la Lista y la Semana redondean distinto los paquetes")
   }
-  const motivo=razones.join(" y ");
+  const dif=base-totalLista;
+  if(Math.abs(dif)>Math.max(100,base*0.02)){
+    const tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,otras=[];
+    if(dif>0){
+      if(tenes)otras.push("ya tenés en casa "+n(tenes,"producto","productos"));
+      if(comprados)otras.push("ya compraste "+n(comprados,"producto","productos"));
+      if(!otras.length)otras.push("la Lista solo suma lo que todavía falta comprar")
+    }else{
+      let enteros=0,soloLista=0;
+      for(const x of items){
+        if(x.group!=="pendiente")continue;
+        const l=costoDeProducto(x,"lista").costo,s=costoDeProducto(x,"semana").costo;
+        if(l>0&&!(s>0))soloLista++;
+        else if(l>s*1.001+1)enteros++
+      }
+      if(enteros)otras.push("se compran paquetes enteros ("+n(enteros,"producto rinde","productos rinden")+" más de lo que se usa)");
+      if(soloLista)otras.push("la Lista suma "+n(soloLista,"producto","productos")+" que no usan las comidas del plan");
+      if(!otras.length&&rango===null)otras.push("la Lista y la Semana redondean distinto los paquetes")
+    }
+    razones.push(...otras)
+  }
+  const y=r=>r.length>1?r.slice(0,-1).join(", ")+" y "+r.at(-1):r[0];
+  if(rango!==null){
+    const dias=rango?"lo que falta de esta semana, del "+rango:"lo que falta de esta semana",mas=razones.length?" Además, "+y(razones)+".":"";
+    return donde==="lista"?"La Semana suma los 7 días ("+formatoPesos(totalSemana)+"); la Lista, "+dias+" ("+formatoPesos(totalLista)+")."+mas:"La Lista ("+formatoPesos(totalLista)+") es de "+dias+"; acá se suman los 7 días."+mas
+  }
+  if(!razones.length)return "";
+  const motivo=y(razones);
   return donde==="lista"?"Semana "+formatoPesos(totalSemana)+" y Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
 }
 function costoDeLaComida(item,porciones,dia,slot){
