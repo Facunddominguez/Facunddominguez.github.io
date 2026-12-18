@@ -10,6 +10,8 @@ var resetTabs=null;
 (()=>{
   const home=document.getElementById("home"),bar=document.getElementById("sectionNav"),theme=document.getElementById("themeToggle");
   let switching=false;
+  // v22.17.0: la pestaña donde estabas al abrir Más, para que el botón ☰ lo cierre volviendo ahí.
+  let antesDeMas="hoy";
   const memories={
   };
   function measure(){
@@ -33,6 +35,14 @@ var resetTabs=null;
     home.querySelector(".screen__title").textContent=activeTab==="mas"?title:Hoy.tituloDelDia();
     home.querySelector(".screen__hint").textContent=hint;
     theme.classList.toggle("is-hidden",!(stack.at(-1)==="home"&&activeTab==="mas"));
+    // v22.17.0: el botón ☰ abre y cierra Más; abierto, muestra una cruz y dice "Cerrar Más".
+    const mas=document.getElementById("masBoton");
+    if(mas){
+      const abierto=activeTab==="mas",etiqueta=abierto?"Cerrar Más":"Más",uso=mas.querySelector("use");
+      mas.setAttribute("aria-label",etiqueta);
+      mas.title=etiqueta;
+      if(uso)uso.setAttribute("href",abierto?"#i-cerrar":"#i-menu")
+    }
     el.homeTop.classList.toggle("is-visible",!Armado.esRaizDePestana(stack.at(-1)));
     el.homeTop.textContent="← "+TABS[activeTab].label;
     el.homeTop.setAttribute("aria-label","Volver al inicio de "+TABS[activeTab].label);
@@ -74,6 +84,7 @@ var resetTabs=null;
       if(tab==="semana"&&typeof semanaVista!=="undefined"&&semanaVista===1){semanaVista=0;planDiaElegido=todayPlanDay();deshacerPlan=null}
     }
     else{
+      if(tab==="mas")antesDeMas=activeTab;
       activeTab=tab;
       // Etapa 27: al abrir Semana desde otra pestaña, el mensaje temporal anterior ("Registrado como comido hoy…") ya no corresponde.
       if(tab==="semana"){const st=document.getElementById("planStatus");if(st)st.textContent=""}
@@ -101,7 +112,11 @@ var resetTabs=null;
   // N-02 (Ronda 7): Más es un botón redondo del encabezado, no una pestaña de la barra; abre la misma pantalla de siempre.
   for(const b of [bar,document.getElementById("masBoton")])b.addEventListener("click",e=>{
     const t=e.target.closest("[data-section-tab]");
-    if(t)switchTab(t.dataset.sectionTab)
+    if(!t)return;
+    // v22.17.0: tocar ☰ con Más abierto (en su inicio o en una de sus pantallas) lo cierra y vuelve a la pestaña de antes, como la dejaste.
+    // Cerrado así, Más se vuelve a abrir en su inicio (no en la pantalla de Más donde quedó).
+    if(t.id==="masBoton"&&activeTab==="mas"){switchTab(TABS[antesDeMas]&&antesDeMas!=="mas"?antesDeMas:"hoy");delete memories.mas;return}
+    switchTab(t.dataset.sectionTab)
   });
   const observer=new MutationObserver(records=>{
     if(!switching&&records.some(r=>r.target!==theme))paint()

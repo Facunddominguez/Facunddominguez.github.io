@@ -19,7 +19,7 @@
     ["modo cocina", 'openTab("miscomidas"); { ' + IDEA + 'Comidas.abrirComida("plato", g.id); ModoCocina.abrir() }'],
     ["nueva comida", 'openTab("miscomidas"); Comidas.abrirNuevaComida()'],
     ["lista ⋯", 'openTab("compras"); document.querySelector("#compras [data-compras-menu]").click()'],
-    ["lista período", 'openTab("compras"); document.querySelector("#compras [data-compras-periodo-abrir]").click()'],
+    ["lista período", 'openTab("compras"); document.querySelector("#compras [data-compras-periodo=proxima]").click()'],
     ["semana ⋯", 'openTab("semana"); document.querySelector("#plan [data-plan-menu]").click()'],
     ["despensa", 'openTab("compras"); go("ingredientes")'],
     ["ideas", 'openTab("miscomidas"); abrirIdeas(false)'],

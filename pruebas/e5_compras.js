@@ -22,7 +22,11 @@
   const qa = s => [...doc().querySelectorAll(s)];
   const $ = id => q("#" + id);
   const tocar = async el => { el.click(); toques++; await espera(120) };
-  const irA = async pestana => { await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]')) };
+  // v22.17.0: el botón ☰ cierra Más si está abierto; dentro de una pantalla de Más, se vuelve a su inicio con "← Más".
+  const irA = async pestana => {
+    if (pestana === "mas" && ev('activeTab === "mas"')) { if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q("#homeTop")); return }
+    await tocar(q('[data-section-tab="' + pestana + '"]')); if (ev("stack.at(-1) !== Armado.activeTabRoot()")) await tocar(q('[data-section-tab="' + pestana + '"]'))
+  };
   const pantalla = () => ev("stack.at(-1)");
   const visible = e => !!e && e.getClientRects().length > 0;
   const seVe = (e, texto) => visible(e) && e.innerText.includes(texto);

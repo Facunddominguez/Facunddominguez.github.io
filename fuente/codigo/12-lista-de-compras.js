@@ -59,9 +59,22 @@ elegirPeriodo(periodo){
 pintarPeriodo(){
   const periodo=Compras.periodoActual();
   for(const b of document.querySelectorAll("[data-compras-periodo]"))b.setAttribute("aria-pressed",String(b.dataset.comprasPeriodo===periodo));
-  // Ronda 7 (L-01): el período va en una píldora que abre las 3 opciones de siempre.
-  const t=document.getElementById("comprasPildoraTexto");
-  if(t)t.textContent=periodo==="proxima"?"Semana que viene":periodo==="dos"?"Las dos semanas":"Esta semana"
+  // v22.17.0: el período es una barra de 3 partes siempre a la vista (antes, una píldora oscura que abría una hoja y no decía las fechas);
+  // debajo, de qué día a qué día es la lista, para que se sepa en qué semana estás parado.
+  const r=document.getElementById("comprasRango");
+  if(r)r.textContent=Compras.textoRango(periodo)
+},
+// "Del vie 18/12 al dom 20/12: lo que falta de esta semana." · "Del lun 21/12 al dom 27/12." · "Del vie 18/12 al dom 27/12: lo que falta de esta semana y toda la próxima."
+textoRango(periodo){
+  const dias=["dom","lun","mar","mié","jue","vie","sáb"],f=d=>dias[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
+  const hoy=new Date(Rutina.localTrainingDate(new Date())+"T12:00:00"),lun=new Date(Semana.semanaActual()+"T12:00:00"),dom=new Date(lun),sig=new Date(Semana.lunesSiguiente()+"T12:00:00"),finSig=new Date(sig);
+  dom.setDate(dom.getDate()+6);
+  finSig.setDate(finSig.getDate()+6);
+  const esLunes=hoy.getDay()===1,esDomingo=hoy.getDay()===0;
+  if(periodo==="proxima")return "Del "+f(sig)+" al "+f(finSig)+".";
+  if(periodo==="dos")return "Del "+f(hoy)+" al "+f(finSig)+(esLunes?": esta semana y la próxima.":": lo que falta de esta semana y toda la próxima.");
+  if(esDomingo)return "Hoy, "+f(hoy)+": el último día de esta semana.";
+  return "Del "+f(hoy)+" al "+f(dom)+(esLunes?".":": lo que falta de esta semana.")
 },
 rangoDelPeriodo(periodo){
   const f=d=>d.getDate()+"/"+(d.getMonth()+1),hoy=new Date(Rutina.localTrainingDate(new Date())+"T12:00:00"),dom=new Date(Semana.semanaActual()+"T12:00:00"),sig=new Date(Semana.lunesSiguiente()+"T12:00:00");

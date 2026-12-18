@@ -471,8 +471,10 @@ ArmadoInicial.registrar({
       A.grupo(caja,null,A.CADENAS.map(([id,nombre])=>A.chip(nombre,b.cadena===id,"cadena:"+id)));
       return
     }
-    const orden=conIndice.map((c,i)=>[...c,i]).sort((x,y)=>(x[2]?x[2][0]:9)-(y[2]?y[2][0]:9)||x[3]-y[3]);
-    A.grupo(caja,null,[...orden.map(([id,nombre,x])=>A.tarjetaOpcion(nombre,x?Perfil.textoIndiceCadena(x):"Sin datos de tu zona",b.cadena===id,"cadena:"+id)),
+    // v22.17.0: los súper sin datos en tu zona no se muestran (antes decían "Sin datos de tu zona"). Si el que ya tenías elegido es uno de
+    // ellos, sigue a la vista, marcado y sin leyenda, para que tu elección no desaparezca.
+    const orden=conIndice.map((c,i)=>[...c,i]).filter(c=>c[2]||b.cadena===c[0]).sort((x,y)=>(x[2]?x[2][0]:9)-(y[2]?y[2][0]:9)||x[3]-y[3]);
+    A.grupo(caja,null,[...orden.map(([id,nombre,x])=>A.tarjetaOpcion(nombre,x?Perfil.textoIndiceCadena(x):"",b.cadena===id,"cadena:"+id)),
       A.tarjetaOpcion("Otro o varios","Uso el promedio de tu zona",b.cadena==="otro","cadena:otro")],"armado__opciones armado__cadenas");
     caja.append(ce("p","armado__nota armado__cadenas-nota",Perfil.notaCadenas(b.region)))
   },

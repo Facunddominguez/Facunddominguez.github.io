@@ -49,7 +49,7 @@ export const ESCENAS = [
   { id: 'lista-encabezado', items: ['L-01', 'L-03', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
   { id: 'lista-cantidades', items: ['L-02'], ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar },
   { id: 'lista-carrito', items: ['L-04', 'L-05'], oscuro: true, fija: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + 'for (let k = 0; k < 3; k++) { const c = document.querySelector("#comprasList .compras-seccion:not(.compras-seccion--carrito) .shop-item input, #comprasList .shop-item input"); if (c) c.click(); await new Promise(r => setTimeout(r, 300)) } ' + esperar },
-  { id: 'lista-periodo', items: ['L-01'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + '{ const b = document.querySelector("#comprasPildora"); if (b) b.click(); } ' + esperar, medir: '.hoja' },
+  { id: 'lista-periodo', items: ['L-01'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar, medir: '#comprasPeriodoGrupo' },
   { id: 'lista-menu', items: ['L-06'], oscuro: true, ir: HOY('2026-11-26') + armarSemana + 'openTab("compras"); ' + esperar + '{ const b = document.querySelector("#compras [data-compras-menu]"); if (b) b.click(); } ' + esperar, medir: '.hoja' },
   { id: 'lista-vacia', items: ['L-04', 'O-02'], oscuro: true, estado: 'vacio', ir: 'openTab("compras"); ' + esperar },
   // Etapa 61 · Recetas y ficha

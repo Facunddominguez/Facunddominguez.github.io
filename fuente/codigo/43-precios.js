@@ -587,29 +587,52 @@ function costoDelDiaPlan(diaDado){
 }
 // Ronda 8 (U-07): si el total de la Lista y el de la Semana no coinciden, cada pantalla lo explica en una línea con el motivo real.
 // `donde` es "lista" o "semana". La Lista suma lo que falta comprar (descuenta lo que tenés en la Despensa y lo ya comprado); la Semana, lo que usan las comidas del plan.
+// v22.17.0: la Lista de "Esta semana" es de hoy al domingo y la Semana suma los 7 días. Antes la diferencia se explicaba con la Despensa aunque
+// el motivo fuera ese ("Semana ≈ $59.522 y Lista ≈ $30.446: ya tenés en casa 2 productos", un viernes). Ahora, si hoy no es lunes, el primer
+// motivo son los días, y la Lista se compara con lo que cuestan en la Semana esos mismos días para ver si queda otra diferencia.
 function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
   if(!(totalLista>0)||!(totalSemana>0))return "";
-  const dif=totalSemana-totalLista;
-  if(Math.abs(dif)<=Math.max(100,totalSemana*0.02))return "";
-  const n=(k,u,p)=>k+" "+(k===1?u:p),tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,razones=[];
-  if(dif>0){
-    if(tenes)razones.push("ya tenés en casa "+n(tenes,"producto","productos"));
-    if(comprados)razones.push("ya compraste "+n(comprados,"producto","productos"));
-    if(!razones.length)razones.push("la Lista solo suma lo que todavía falta comprar")
-  }else{
-    // El motivo sale de los datos: productos que se compran en paquete entero (cuestan más que lo que usa la semana) y productos que solo están en la Lista.
-    let enteros=0,soloLista=0;
-    for(const x of items){
-      if(x.group!=="pendiente")continue;
-      const l=costoDeProducto(x,"lista").costo,s=costoDeProducto(x,"semana").costo;
-      if(l>0&&!(s>0))soloLista++;
-      else if(l>s*1.001+1)enteros++
+  const n=(k,u,p)=>k+" "+(k===1?u:p),razones=[];
+  let base=totalSemana,rango=null;
+  const hoy=DAYS.findIndex(d=>d[0]===todayPlanDay());
+  if(hoy>0){
+    let resto=0;
+    try{for(const [d] of DAYS.slice(hoy))resto+=costoDelDiaPlan(d)}catch(e){resto=0}
+    if(resto>0&&resto<totalSemana-Math.max(100,totalSemana*0.02)){
+      try{rango=Compras.rangoDelPeriodo("esta")}catch(e){rango=""}
+      base=resto
     }
-    if(enteros)razones.push("se compran paquetes enteros ("+n(enteros,"producto rinde","productos rinden")+" más de lo que usa la semana)");
-    if(soloLista)razones.push("la Lista suma "+n(soloLista,"producto","productos")+" que no usan las comidas del plan");
-    if(!razones.length)razones.push("la Lista y la Semana redondean distinto los paquetes")
   }
-  const motivo=razones.join(" y ");
+  const dif=base-totalLista;
+  if(Math.abs(dif)>Math.max(100,base*0.02)){
+    const tenes=items.filter(x=>x.group==="tenes").length,comprados=items.filter(x=>x.group==="comprado").length,otras=[];
+    if(dif>0){
+      if(tenes)otras.push("ya tenés en casa "+n(tenes,"producto","productos"));
+      if(comprados)otras.push("ya compraste "+n(comprados,"producto","productos"));
+      if(!otras.length)otras.push("la Lista solo suma lo que todavía falta comprar")
+    }else{
+      // El motivo sale de los datos: productos que se compran en paquete entero (cuestan más que lo que usa la semana) y productos que solo están en la Lista.
+      let enteros=0,soloLista=0;
+      for(const x of items){
+        if(x.group!=="pendiente")continue;
+        const l=costoDeProducto(x,"lista").costo,s=costoDeProducto(x,"semana").costo;
+        if(l>0&&!(s>0))soloLista++;
+        else if(l>s*1.001+1)enteros++
+      }
+      if(enteros)otras.push("se compran paquetes enteros ("+n(enteros,"producto rinde","productos rinden")+" más de lo que se usa)");
+      if(soloLista)otras.push("la Lista suma "+n(soloLista,"producto","productos")+" que no usan las comidas del plan");
+      // Sin un motivo de los datos: con la diferencia de días ya explicada, no se agrega uno de relleno.
+      if(!otras.length&&rango===null)otras.push("la Lista y la Semana redondean distinto los paquetes")
+    }
+    razones.push(...otras)
+  }
+  const y=r=>r.length>1?r.slice(0,-1).join(", ")+" y "+r.at(-1):r[0];
+  if(rango!==null){
+    const dias=rango?"lo que falta de esta semana, del "+rango:"lo que falta de esta semana",mas=razones.length?" Además, "+y(razones)+".":"";
+    return donde==="lista"?"La Semana suma los 7 días ("+formatoPesos(totalSemana)+"); la Lista, "+dias+" ("+formatoPesos(totalLista)+")."+mas:"La Lista ("+formatoPesos(totalLista)+") es de "+dias+"; acá se suman los 7 días."+mas
+  }
+  if(!razones.length)return "";
+  const motivo=y(razones);
   return donde==="lista"?"Semana "+formatoPesos(totalSemana)+" y Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
 }
 // ≈ costo de una comida del plan para todo el hogar, o "" si no hay precios o cantidades. Con estimados lo dice.
