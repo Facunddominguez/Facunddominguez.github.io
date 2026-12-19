@@ -4175,7 +4175,7 @@ body,[data-theme="dark"] body{background:var(--papel)}
 .bienvenida__borde{fill:var(--superficie);stroke:var(--linea)}
 #misplatos.is-vacia .menu-search,#misplatos.is-vacia #savedKindRow,#misplatos.is-vacia #sortRow{display:none}
 #misplatos.is-vacia #savedList .empty-state{padding:36px 8px 24px}
-#compras.is-vacia #comprasPeriodoGrupo,#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
+#compras.is-vacia #comprasPresupuesto.es-invitacion,#compras.is-vacia .compras-controles{display:none}
 /* v22.17.0: el período de la Lista es una barra de 3 partes siempre a la vista (como los filtros de la despensa) con las fechas debajo. */
 #compras .compras-periodo{margin:4px 0 10px}
 #compras .compras-periodo__botones{grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--hundido)}
