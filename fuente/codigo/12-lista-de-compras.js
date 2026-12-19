@@ -579,13 +579,18 @@ function renderCompras(){
   }catch(e){
   }
   summary.textContent=pending.length+" pendientes · "+tachados+" tachados"+resumenPrecios(precios);
-  // Ronda 8 (U-07): si el total de la Lista no coincide con el de la Semana, una línea dice por qué (solo con el período de esta semana).
+  // Ronda 8 (U-07): si el total de la Lista no coincide con el de la Semana, una línea dice por qué.
+  // v22.17.1: en los 3 períodos (antes solo con "Esta semana"; con "Las dos" los totales no coincidían y no se decía por qué).
   {
-    const dif=document.getElementById("comprasDiferencia");
+    const dif=document.getElementById("comprasDiferencia"),per=Compras.periodoActual();
     let t="";
     try{
-      const c=precios&&Compras.periodoActual()==="esta"?costosDelPlan():null;
-      if(c)t=explicarDiferenciaTotales("lista",precios.total,c.semana,items)
+      const c=precios?costosDelPlan():null,esta=c?c.semana:0;
+      if(precios&&per==="dos")t=explicarListaDeDos("lista",precios.total,esta,costoProximaSemana());
+      else if(precios){
+        const sem=per==="proxima"?costoProximaSemana():esta;
+        if(sem>0)t=explicarDiferenciaTotales("lista",precios.total,sem,items,per)
+      }
     }catch(e){}
     if(dif){dif.textContent=t;dif.hidden=!t}
   }

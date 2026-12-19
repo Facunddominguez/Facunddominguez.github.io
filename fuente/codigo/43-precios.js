@@ -590,11 +590,13 @@ function costoDelDiaPlan(diaDado){
 // v22.17.0: la Lista de "Esta semana" es de hoy al domingo y la Semana suma los 7 días. Antes la diferencia se explicaba con la Despensa aunque
 // el motivo fuera ese ("Semana ≈ $59.522 y Lista ≈ $30.446: ya tenés en casa 2 productos", un viernes). Ahora, si hoy no es lunes, el primer
 // motivo son los días, y la Lista se compara con lo que cuestan en la Semana esos mismos días para ver si queda otra diferencia.
-function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
+// v22.17.1: `periodo` es el de la Lista ("esta" si no se pasa). Con "proxima" la Lista se compara con la Semana que viene (sin días que falten);
+// "dos" se explica aparte (explicarListaDeDos).
+function explicarDiferenciaTotales(donde,totalLista,totalSemana,items,periodo){
   if(!(totalLista>0)||!(totalSemana>0))return "";
   const n=(k,u,p)=>k+" "+(k===1?u:p),razones=[];
   let base=totalSemana,rango=null;
-  const hoy=DAYS.findIndex(d=>d[0]===todayPlanDay());
+  const hoy=periodo==="proxima"?0:DAYS.findIndex(d=>d[0]===todayPlanDay());
   if(hoy>0){
     let resto=0;
     try{for(const [d] of DAYS.slice(hoy))resto+=costoDelDiaPlan(d)}catch(e){resto=0}
@@ -633,7 +635,30 @@ function explicarDiferenciaTotales(donde,totalLista,totalSemana,items){
   }
   if(!razones.length)return "";
   const motivo=y(razones);
+  if(periodo==="proxima"&&donde==="lista")return "La Semana que viene "+formatoPesos(totalSemana)+" y la Lista "+formatoPesos(totalLista)+": "+motivo+".";
   return donde==="lista"?"Semana "+formatoPesos(totalSemana)+" y Lista "+formatoPesos(totalLista)+": "+motivo+".":"La Lista da "+formatoPesos(totalLista)+": "+motivo+"."
+}
+// v22.17.1: lo que cuesta en la Semana (por lo que usan las comidas, sin redondear a paquetes) el plan entero de la semana que viene,
+// sin depender de qué semana se esté viendo.
+function costoProximaSemana(){
+  try{
+    const p=preciosDeLaLista(shoppingDisplayItems("proxima"),"semana");
+    return p?p.total:0
+  }catch(e){
+    return 0
+  }
+}
+// v22.17.1: con "Las dos" la Lista junta lo que falta de esta semana y toda la próxima, y la Semana muestra una por vez: sus totales nunca
+// coinciden, así que la línea siempre dice por qué y con qué números de la Semana se compara.
+function explicarListaDeDos(donde,totalLista,esta,prox){
+  if(!(totalLista>0))return "";
+  let rango="";
+  try{rango=Compras.rangoDelPeriodo("dos")}catch(e){}
+  const hoy=DAYS.findIndex(d=>d[0]===todayPlanDay()),partes=[];
+  if(esta>0)partes.push("esta "+formatoPesos(esta)+(hoy>0?" (los 7 días)":""));
+  if(prox>0)partes.push("la próxima "+formatoPesos(prox));
+  const semana=partes.length?(donde==="lista"?" En la Semana se ve una por vez: ":" Acá se ve una por vez: ")+partes.join(" y ")+".":"";
+  return "La Lista ("+formatoPesos(totalLista)+") junta "+(hoy>0?"lo que falta de esta semana":"esta semana")+" y toda la próxima"+(rango?", del "+rango:"")+"."+semana
 }
 // ≈ costo de una comida del plan para todo el hogar, o "" si no hay precios o cantidades. Con estimados lo dice.
 function costoDeLaComida(item,porciones,dia,slot){
@@ -685,9 +710,20 @@ function pintarCostoDia(){
     const dif=document.getElementById("planDiferencia");
     let t="";
     try{
-      if(dif&&u&&!Semana.viendoProxima()){
-        const items=shoppingDisplayItems("esta"),pr=preciosDeLaLista(items);
-        if(pr)t=explicarDiferenciaTotales("semana",pr.total,u.semana,items)
+      // v22.17.1: la Lista se mira en el período que tiene elegido (antes, siempre "esta semana", aunque mostrara las dos).
+      const per=dif&&u?Compras.periodoActual():null,prox=Semana.viendoProxima();
+      if(per==="dos"){
+        const pr=preciosDeLaLista(shoppingDisplayItems("dos"));
+        if(pr)t=prox?explicarListaDeDos("semana",pr.total,0,u.semana):explicarListaDeDos("semana",pr.total,u.semana,costoProximaSemana())
+      }else if(per&&(per==="proxima")===prox){
+        const items=shoppingDisplayItems(per),pr=preciosDeLaLista(items);
+        if(pr)t=explicarDiferenciaTotales("semana",pr.total,u.semana,items,per)
+      }else if(per){
+        // La Lista está en la otra semana: se dice cuál, con sus fechas, para que no se comparen totales de semanas distintas.
+        const pr=preciosDeLaLista(shoppingDisplayItems(per));
+        let r="";
+        try{r=Compras.rangoDelPeriodo(per)}catch(e){}
+        if(pr&&pr.total>0)t="La Lista ("+formatoPesos(pr.total)+") está en "+(per==="proxima"?"la semana que viene":"esta semana")+(r?", del "+r:"")+"; acá se ve "+(prox?"la que viene":"esta")+"."
       }
     }catch(e){}
     if(dif){dif.textContent=t;dif.hidden=!t}
