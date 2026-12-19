@@ -492,11 +492,11 @@ shareCompras(){
 }
 };
 // v19.8 (R5-K-12): "Porciones, existencias y costos" salió de Compras; el presupuesto compara el plan tal cual está (multiplicador 1).
-function shoppingMissingRows(){
+function shoppingMissingRows(periodo){
   const totals=new Map(),unknown=new Set(),recipes=loadRecipeDetails(),amounts=loadRecipeAmounts(),stock=loadStockQuantities();
   for(const {
     item,portions,day,slot
-  } of Semana.entradasDelPeriodo(Compras.periodoActual())){
+  } of Semana.entradasDelPeriodo(periodo||Compras.periodoActual())){
     if(!item||!item.recipeSourceId)continue;
     // Etapa 51: sin quién-come cargado el multiplicador es 1 como siempre; con él, las porciones de esa comida.
     const multiplier=factorEnHueco(day,slot);
