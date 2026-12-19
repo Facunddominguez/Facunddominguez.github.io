@@ -4080,6 +4080,12 @@ body,[data-theme="dark"] body{background:var(--papel)}
 #compras .segmento{margin:4px 0 6px}
 #compras .pildora{margin:2px 0 4px}
 #compras .compras-presupuesto{margin:4px 0}
+/* v22.18.0: con "Las dos", un renglón por semana con su presupuesto. */
+.compras-presupuesto__titulo,.compras-presupuesto__faltan{display:block;font-size:13px}
+.compras-presupuesto__semana{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-top:4px}
+.compras-presupuesto__semana span+span{margin-left:auto;text-align:right}
+.compras-presupuesto__pasa{flex-basis:100%;text-align:right;color:var(--peligro)}
+.compras-presupuesto__faltan{margin-top:4px}
 #compras .compras-controles{margin:0 0 2px}
 #comprasList .compras-seccion{margin:0}
 #comprasList .compras-seccion__titulo{margin:10px 0 0}

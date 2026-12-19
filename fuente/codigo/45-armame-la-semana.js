@@ -57,7 +57,7 @@ var ArmameSemana=(function(){
   function presupuestoSemanal(){
     const b=shoppingBudgetRead();
     if(!b||b.currency!=="ARS"||!(b.limit>0))return null;
-    return b.period==="mes"?b.limit*7/30:b.limit
+    return Existencias.limiteSemanal(b)
   }
   function estadoBase(tipo){
     const st=JSON.parse(JSON.stringify(state));

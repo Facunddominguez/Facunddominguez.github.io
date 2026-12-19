@@ -25,6 +25,41 @@ startupGuard(label,fn){
     box.textContent="No se pudieron cargar algunos datos guardados ("+names.join(", ")+"). El resto de la app funciona y no se modificó ningún dato. Antes de seguir, descargá un respaldo desde Más → Respaldo y restauración."
   }
 },
+// v22.18.0: el presupuesto de una semana (uno mensual, pasado a 7 días): es contra lo que se compara cada semana de la Lista.
+limiteSemanal(budget){
+  return budget.period==="mes"?budget.limit*7/30:budget.limit
+},
+// v22.18.0: con "Las dos" en la Lista, cuánto es de cada semana. "Esta" es lo de su lista; "la próxima", lo que se suma al comprar también para ella.
+// Así las dos partes dan el total de la Lista: calculadas por separado descontarían dos veces la misma despensa y contarían dos veces un paquete que alcanza para las dos.
+repartirEnSemanas(leer,costo,alMenos){
+  const dos=leer("dos"),esta=leer("esta"),a=Math.min(costo(esta),costo(dos));
+  return {
+    dos,semanas:[["esta","Esta semana",a,alMenos(esta)],["proxima","La próxima",costo(dos)-a,alMenos(dos)&&!alMenos(esta)]].map(([cual,nombre,total,menos])=>({
+      cual,nombre,total,menos,armada:Semana.planTieneComidas(Semana.planDeLaSemana(cual))
+    }))
+  }
+},
+// Los renglones de la barra: "Esta semana ≈ $30.446 de $60.000" y, si no entra, "Te pasás $…".
+pintarPresupuestoDeDos(bar,budget,fmt){
+  const auto=budget.currency==="ARS"&&!!totalAutomaticoLista(),limite=Existencias.limiteSemanal(budget),
+    leer=per=>auto?preciosDeLaLista(shoppingDisplayItems(per)):Existencias.estimadoDeLaLista(shoppingMissingRows(per),budget.currency),
+    faltanDe=e=>auto?e.faltan:e.unpriced+e.otherCurrency,
+    {dos,semanas}=Existencias.repartirEnSemanas(leer,e=>auto?e.total:e.estimated,e=>auto?e.sinEstimar>0:faltanDe(e)>e.covered),faltan=faltanDe(dos),nodos=[ce("span","compras-presupuesto__titulo","Presupuesto por semana")];
+  let pasa=false;
+  for(const s of semanas){
+    const fila=ce("span","compras-presupuesto__semana"),de=s.total-limite;
+    fila.dataset.semana=s.cual;
+    fila.append(ce("span",null,s.nombre)," ",ce("span",null,s.armada?(s.menos?"al menos ":"")+"≈ "+fmt(s.total)+" de "+fmt(limite):"sin armar"));
+    if(s.armada&&Math.round(de)>0){
+      pasa=true;
+      fila.append(" ",ce("span","compras-presupuesto__pasa","Te pasás "+fmt(de)))
+    }
+    nodos.push(" ",fila)
+  }
+  if(faltan)nodos.push(" ",ce("span","compras-presupuesto__faltan",faltan===1?"Falta 1 precio":"Faltan "+faltan+" precios"));
+  bar.replaceChildren(...nodos);
+  bar.classList.toggle("is-excedido",pasa)
+},
 estimadoDeLaLista(rows,currency){
   const prices=Object.values(loadReferencePrices());
   let estimated=0,covered=0,unpriced=0,otherCurrency=0;
@@ -124,19 +159,23 @@ function renderPresupuestoCompras(){
     bar.textContent="Poner un presupuesto";
     return
   }
+  // v22.18.0: con un presupuesto por mes, la barra usa lo que toca por semana, como la pestaña Semana (antes, el mes entero contra una semana).
+  const limite=Existencias.limiteSemanal(budget),textoLimite="Presupuesto "+fmt(limite)+(budget.period==="mes"?" por semana":"");
   let e;
   try{
+    // v22.18.0: con "Las dos", cada semana con su presupuesto (antes, el total de las dos contra el de una).
+    if(Compras.periodoActual()==="dos")return Existencias.pintarPresupuestoDeDos(bar,budget,fmt);
     const auto=budget.currency==="ARS"?totalAutomaticoLista():null;
     e=auto?{
       estimated:auto.total,unpriced:auto.faltan,otherCurrency:0,alMenos:auto.sinEstimar!==undefined?auto.sinEstimar>0:auto.faltan*2>auto.pendientes
     }:Existencias.estimadoDeLaLista(shoppingMissingRows(),budget.currency)
   }catch(err){
-    bar.textContent="Presupuesto "+fmt(budget.limit);
+    bar.textContent=textoLimite;
     return
   }
   const faltan=e.unpriced+e.otherCurrency;
-  bar.textContent="Presupuesto "+fmt(budget.limit)+" · "+(e.alMenos||(e.covered!==undefined&&faltan>e.covered)?"al menos ":"")+"≈ "+fmt(e.estimated)+(faltan?" (faltan "+faltan+" precio"+(faltan===1?"":"s")+")":"");
-  bar.classList.toggle("is-excedido",e.estimated>budget.limit)
+  bar.textContent=textoLimite+" · "+(e.alMenos||(e.covered!==undefined&&faltan>e.covered)?"al menos ":"")+"≈ "+fmt(e.estimated)+(faltan?" (faltan "+faltan+" precio"+(faltan===1?"":"s")+")":"");
+  bar.classList.toggle("is-excedido",e.estimated>limite)
 }
 function shoppingBudgetRender(){
   const box=document.getElementById("shoppingBudgetResult");
@@ -157,14 +196,20 @@ function shoppingBudgetRender(){
   const fmt=n=>n.toLocaleString("es-AR",{
     minimumFractionDigits:2,maximumFractionDigits:2
   });
-  box.append(ce("p","shop-item","Presupuesto: "+fmt(budget.limit)+" "+currency),ce("p","shop-item","Costo parcial estimado: "+fmt(estimated)+" "+currency));
-  const difference=budget.limit-estimated;
-  box.append(ce("p","shop-item",difference>=0?"Margen: "+fmt(difference)+" "+currency:"Te pasás por "+fmt(-difference)+" "+currency));
+  // v22.18.0: igual que la barra de la Lista: cada semana contra el presupuesto de una semana.
+  const limite=Existencias.limiteSemanal(budget),margen=total=>limite-total>=0?"Margen: "+fmt(limite-total)+" "+currency:"Te pasás por "+fmt(total-limite)+" "+currency,dos=Compras.periodoActual()==="dos";
+  let deEsta=estimated;
+  box.append(ce("p","shop-item","Presupuesto: "+fmt(budget.limit)+" "+currency+(budget.period==="mes"?" por mes ("+fmt(limite)+" por semana)":dos?" por semana":"")));
+  if(dos){
+    const {semanas}=Existencias.repartirEnSemanas(per=>Existencias.estimadoDeLaLista(shoppingMissingRows(per),currency),e=>e.estimated,()=>false);
+    deEsta=semanas[0].total;
+    for(const s of semanas)box.append(ce("p","shop-item",s.nombre+": "+(s.armada?"costo parcial estimado "+fmt(s.total)+" "+currency+" · "+margen(s.total):"sin armar")))
+  }else box.append(ce("p","shop-item","Costo parcial estimado: "+fmt(estimated)+" "+currency),ce("p","shop-item",margen(estimated)));
   box.append(ce("p","screen__hint",covered+" ingredientes valorizados; "+unpriced+" sin costo completo; "+otherCurrency+" con precio en otra moneda."));
   if(unpriced||otherCurrency)box.append(ce("p","screen__hint","Comparación parcial: faltan precios."));
   else box.append(ce("p","screen__hint","Con tus precios guardados."));
   if(typeof antiguedadPrecios==="function"&&preciosActivos()&&totalAutomaticoLista()&&antiguedadPrecios())box.append(ce("p","screen__hint presupuesto-antiguedad",[fuentePrecios(undefined,"sepa").replace(" · mediana",""),antiguedadPrecios()].filter(Boolean).join(" · ")));
-  budgetRealLines(box,budget,estimated)
+  budgetRealLines(box,budget,deEsta)
 }
 let budgetScenarioText="";
 function budgetCompareRender(){
@@ -186,6 +231,8 @@ function budgetCompareRender(){
   const model=Existencias.budgetCompareData(missingRows,Object.values(loadReferencePrices()),budget.currency),fmt=n=>n.toLocaleString("es-AR",{
     minimumFractionDigits:2,maximumFractionDigits:2
   }),controls=[];
+  // v22.18.0: las alternativas se comparan con el presupuesto de las semanas de la Lista (con "Las dos", el de dos).
+  const dos=Compras.periodoActual()==="dos",limite=Existencias.limiteSemanal(budget)*(dos?2:1);
   // v19.9 (R5-X-03): además de tus precios guardados, el promedio de tu región es otra opción (en pesos).
   if(budget.currency==="ARS"&&typeof opcionPrecioAutomatico==="function")for(const entry of model.entries){
     const auto=opcionPrecioAutomatico(entry.row.name,entry.row.unit);
@@ -232,10 +279,10 @@ function budgetCompareRender(){
         compared++
       }
     }
-    result.replaceChildren(ce("p","shop-item","Escenario parcial: "+fmt(total)+" "+budget.currency),ce("p","screen__hint","Margen: "+fmt(budget.limit-total)+" "+budget.currency));
+    result.replaceChildren(ce("p","shop-item","Escenario parcial: "+fmt(total)+" "+budget.currency),ce("p","screen__hint","Margen"+(dos?" por las dos semanas":"")+": "+fmt(limite-total)+" "+budget.currency));
     if(compared)result.append(ce("p","screen__hint","Ahorro en "+compared+" ingredientes: "+fmt(baseTotal-comparableTotal)+" "+budget.currency+"."));
     result.append(ce("p","screen__hint",model.pending.length+" sin precio; "+unselected+" sin elegir."));
-    budgetScenarioText=["Mi Plato Fácil · Escenario de presupuesto","Presupuesto: "+fmt(budget.limit)+" "+budget.currency,"Costo parcial seleccionado: "+fmt(total)+" "+budget.currency,"Diferencia parcial: "+fmt(budget.limit-total)+" "+budget.currency,...controls.filter(x=>x.select.value!=="").map(x=>{
+    budgetScenarioText=["Mi Plato Fácil · Escenario de presupuesto","Presupuesto"+(dos?" de las dos semanas":"")+": "+fmt(limite)+" "+budget.currency,"Costo parcial seleccionado: "+fmt(total)+" "+budget.currency,"Diferencia parcial: "+fmt(limite-total)+" "+budget.currency,...controls.filter(x=>x.select.value!=="").map(x=>{
       const p=x.entry.options[Number(x.select.value)];return x.entry.row.name+": "+x.entry.row.missing+" "+x.entry.row.unit+" · "+fmt(x.entry.row.missing*p.price/p.amount)+" "+budget.currency
     }),"Sin referencia: "+model.pending.length+"; sin selección: "+unselected,"Estimación incompleta. No modifica planificación ni precios."].join("\n");
     if(model.pending.length)result.append(ce("p","screen__hint","Sin precio: "+model.pending.map(x=>x.slice(0,x.lastIndexOf(": "))).join(", ")))
