@@ -62,7 +62,26 @@ pintarPeriodo(){
   // v22.17.0: el período es una barra de 3 partes siempre a la vista (antes, una píldora oscura que abría una hoja y no decía las fechas);
   // debajo, de qué día a qué día es la lista, para que se sepa en qué semana estás parado.
   const r=document.getElementById("comprasRango");
-  if(r)r.textContent=Compras.textoRango(periodo)
+  if(r)r.textContent=Compras.textoRango(periodo);
+  // v22.17.2: la barra solo se oculta cuando no hay nada que elegir: ninguna comida en las dos semanas y "Esta semana" (lo de siempre) a la vista.
+  // Antes dependía de que la lista tuviera productos: con la semana que viene sin armar desaparecía y no se podía volver.
+  const grupo=document.getElementById("comprasPeriodoGrupo");
+  if(grupo)grupo.hidden=periodo==="esta"&&!["esta","proxima"].some(c=>Semana.planTieneComidas(Semana.planDeLaSemana(c)))
+},
+// v22.17.2: qué semana falta armar cuando la lista está vacía. En "La próxima", la que viene; en "Las dos", también, si esta ya tiene comidas
+// (por ejemplo, las de los días que pasaron) y la que viene no; si no, esta.
+semanaParaArmar(){
+  const periodo=Compras.periodoActual(),hay=c=>Semana.planTieneComidas(Semana.planDeLaSemana(c));
+  return periodo==="proxima"||(periodo==="dos"&&hay("esta")&&!hay("proxima"))?"proxima":"esta"
+},
+// El botón de la lista vacía: abre la Semana en la semana que falta armar. La que viene, además, se arma ahí mismo (con Deshacer).
+armarDesdeLista(cual){
+  openTab("semana");
+  // La pestaña recuerda su recorrido: si había quedado en otra pantalla (Semanas anteriores…), se vuelve a su inicio para no escribir en otra semana.
+  if(stack.at(-1)!=="plan")openTab("semana");
+  const n=cual==="proxima"?1:0;
+  if(semanaVista!==n)Semana.verSemana(n);
+  if(n)ArmameSemana.abrir()
 },
 // "Del vie 18/12 al dom 20/12: lo que falta de esta semana." · "Del lun 21/12 al dom 27/12." · "Del vie 18/12 al dom 27/12: lo que falta de esta semana y toda la próxima."
 textoRango(periodo){
@@ -613,15 +632,17 @@ function renderCompras(){
     for(const x of lista)box.append(Compras.shoppingRow(x,i++,false,x.text.endsWith(" · revisá")&&x.suggestion?""+x.suggestion.text:""));
     nodes.push(box)
   }
-  // Ronda 7 (O-02): sin lista, solo la frase y "Armar mi semana"; el período, el presupuesto y el interruptor no tienen nada que mostrar.
+  // Ronda 7 (O-02): sin lista, solo la frase y el botón de armar; la invitación al presupuesto y el interruptor no tienen nada que mostrar.
+  // v22.17.2: el período no depende de esto (pintarPeriodo): queda a la vista si hay algo armado en alguna de las dos semanas.
   const pantallaCompras=document.getElementById("compras");
   if(pantallaCompras)pantallaCompras.classList.toggle("is-vacia",!items.length);
   if(!pending.length){
     if(items.length)nodes.push(ce("p","screen__hint","No queda nada por comprar."));
     else{
-      const vacio=Interfaz.emptyState("carrito","Todavía no hay nada para comprar","Con comidas en la semana, la lista se arma sola.",{label:"Armar mi semana",key:"comprasArmar",value:"1"});
+      const cual=Compras.semanaParaArmar(),prox=cual==="proxima",sinArmar=prox&&!Semana.planTieneComidas(Semana.planDeLaSemana("proxima"));
+      const vacio=Interfaz.emptyState("carrito",sinArmar?"La semana que viene está sin armar":"Todavía no hay nada para comprar","Con comidas en la semana, la lista se arma sola.",{label:prox?"Armame la semana que viene":"Armar mi semana",key:"comprasArmar",value:cual});
       vacio.querySelector("button").className="button button--primary";
-      vacio.querySelector("button").addEventListener("click",()=>openTab("semana"));
+      vacio.querySelector("button").addEventListener("click",()=>Compras.armarDesdeLista(cual));
       nodes.push(vacio)
     }
   }
